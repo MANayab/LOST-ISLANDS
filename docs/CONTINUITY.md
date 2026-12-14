@@ -85,7 +85,7 @@ PR #1 merged to main using a regular merge commit `4e838881ee1479c182c427fbdf3d1
 
 ## Remaining tasks
 1. Phase 1 is merged and its post-merge CI is green; no Phase 1 implementation tasks remain.
-2. Begin Phase 2 only after the owner explicitly authorizes it.
+2. Complete Phase 2B after owner review of PR #9; then begin Phase 2C only after the required next-step authorization. Phase 3+ remains out of scope.
 
 ## Known bugs and limitations
 - No local Godot executable was available to the implementation session; validation was performed on GitHub-hosted CI using Godot 4.8 stable.
@@ -134,7 +134,7 @@ See [DECISIONS.md](DECISIONS.md): D-001 engine; D-002 test framework; D-003 rend
 - Graphics/reduced-motion runtime effects and durable economy history are known Phase 1 limitations scheduled for Phase 2.
 
 ## NEXT EXACT TASK
-Owner review of Phase 2A PR #8 after confirming the current head and green PR check. Do not start 2B until separately authorized.
+Owner review of Phase 2B PR #9 after confirming its current head and required checks. Phase 2C remains the next planned submilestone after 2B acceptance.
 
 ## Instructions for the next session
 1. Fetch latest `main`; Phase 1 branch `feature/phase1-foundation` is merged and must not be treated as an active work branch.
@@ -149,16 +149,16 @@ Owner review of Phase 2A PR #8 after confirming the current head and green PR ch
 
 - PR #7 docs closeout is merged by regular merge commit `ee4860e35e60f3a5fa15d270f33829796a309b0f`. Main was verified at that SHA before Phase 2A branch creation.
 - 2A branch: `feature/phase2a-save-schema`, created fresh from that main SHA.
-- Current 2A PR: https://github.com/MANayab/LOST-ISLANDS/pull/8 (open for owner review; not merged). Current implementation/test head: `840e4fb4c07d87a298c184449adf7d09b015dfdf`; current PR branch tip: `072a253fcb97e72203c87c0bf6e80e9dd35039a0` (documentation-only follow-up).
+- Phase 2A PR #8 merged by regular merge commit `3b40fc5c9cece14240d2054937b824a8c8b41832`. Final verified PR head was `596b3d82a83d41d78195e740e1f2e637b593a026`; PR CI passed in run https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202797391 and push CI passed in run https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202792568.
 - CI on implementation/test head `840e4fb`: push run https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202517981 (success); PR run https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202525457 (success on exact PR head). Both ran Godot 4.8 headless import, boot/menu smoke test and GdUnit4: 20 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans. Test report artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202517981/artifacts/16713167444. The current docs-only branch tip `072a253` also passed push run https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202651554 and PR run https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202656672 with the same 20/20 test result; artifact https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202651554/artifacts/16713172750.
 - Phase 2A code includes pure typed schema validation, ordered v0→v1→v2 migration, SaveManager v2 validation/recovery, preservation of corrupt main/backup files, stale-temp ignoring and a Phase 1-format fixture proving the original player payload survives load and rewrite.
 - Compatibility decision D-008: Phase 1 schema v1 remains the flat `heartlight/inventory/progress` envelope; typed sections use schema v2. Original Phase 1 payload is retained under `legacy_phase1`.
-- Applied transaction IDs are persisted as a schema field only. Transaction behavior, atomic transaction application, ID pruning and lifecycle/debounced autosave are not started (2B). Navigation/settings UI/runtime effects are not started (2C).
+- Phase 2A introduced typed schema v2 and durable transaction-ID storage. Phase 2B now implements atomic EconomyManager transactions, the 1,024-entry FIFO duplicate window and debounced lifecycle autosave. Navigation/back-policy redesign and settings UI/runtime effects remain Phase 2C.
 - Android APK workflow did not run for this 2A change; no new APK evidence is claimed. Physical Android device testing remains NOT VERIFIED.
 - Local clone attempt remains unavailable (DNS resolution failure for github.com); GitHub Actions is the test runner. No local Godot tests are claimed.
 - Test coverage also includes missing envelope keys, wrong envelope field types, empty save files, a blocked temp-path write failure, and persistence of the applied-transaction-ID array. The blocked temp-path test verifies graceful write failure, not OS-level read-only permission semantics.
 - Earlier CI failures were corrected before the current green head: a GDScript static type inference error in a migration test; stale Phase 1 flat-shape assertions in the old save tests; and a fresh-profile assertion still reading the old flat Heartlight field. Current head has green push and PR CI.
-- 2A status: merged in PR #8. 2B status: implementation complete on PR #9, awaiting owner review. 2C has not started.
+- 2A status: merged in PR #8. 2B status: implementation and documentation complete on PR #9, awaiting owner review. 2C has not started.
 
 ## Phase 2A and Phase 2B verified main / merge record — 2026-12-14
 

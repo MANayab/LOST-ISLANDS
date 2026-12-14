@@ -8,7 +8,7 @@ All notable project changes are recorded here. The project has not made a public
 - Preserved Phase 1 schema-v1 player data during migration by mapping Heartlight and retaining the complete original payload under `legacy_phase1`.
 - Integrated schema validation and corrupt-main/backup recovery into SaveManager; stale temporary writes are ignored and invalid save files are preserved.
 - Added a Phase 1-format fixture and load/rewrite regression test, plus malformed/missing/wrong-type envelopes, empty-file, blocked-write, transaction-ID structure, recovery and numeric-bound tests.
-- CI on PR #8 current head `072a253fcb97e72203c87c0bf6e80e9dd35039a0`: 20 GdUnit4 test cases, 0 errors/failures; headless import and boot/menu smoke test passed. PR remains open for owner review. PR run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202656672; push run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202651554; test artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202651554/artifacts/16713172750.
+- CI on final PR #8 head `596b3d82a83d41d78195e740e1f2e637b593a026`: 20 GdUnit4 test cases, 0 errors/failures; headless import and boot/menu smoke test passed. PR #8 was merged by regular merge commit `3b40fc5c9cece14240d2054937b824a8c8b41832`. PR run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202797391; push run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202792568; test artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202517981/artifacts/16713167444.
 
 ## Unreleased — Phase 2B economy and autosave
 
