@@ -26,6 +26,7 @@ Hybrid 2D+3D adventure/puzzle/world-restoration game. Five islands: Verdant Have
 - `project.godot`, `export_presets.cfg`, `.gitignore`, `.gitattributes`, `.gitmodules`
 - `scenes/boot/Boot.tscn`, `scenes/ui/main_menu.tscn`
 - `scripts/core/boot.gd`
+- `scripts/dev/install_test_framework.sh`, `scripts/dev/godot-headless`
 - `scripts/managers/foundation_autoload.gd` (separate named autoload instances share this thin script)
 - `scripts/ui/main_menu.gd`
 - `scripts/services/service_adapters.gd`
@@ -37,7 +38,7 @@ Hybrid 2D+3D adventure/puzzle/world-restoration game. Five islands: Verdant Have
 - Empty target directories are intentionally not committed. Puzzle, islands, creatures, quests, assets and integration-test folders will be added only when real approved files exist.
 
 ## Current phase
-**Phase 1 — GitHub repository foundation and Godot project setup. INCOMPLETE pending actual validation.** Do not start Phase 2+ gameplay implementation.
+**Phase 1 — GitHub repository foundation and Godot project setup. INCOMPLETE pending Android debug APK export verification.** Do not start Phase 2+ gameplay implementation.
 
 ## Completed work with evidence
 Repository inspection:
@@ -61,12 +62,10 @@ GitHub Actions evidence: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49
 - Keep PR #1 open for owner review until Android export status is clear.
 
 ## Remaining tasks
-1. Validate the GdUnit4 submodule checkout and test runner in GitHub Actions.
-2. Validate headless import and menu startup.
-3. Validate the Android Gradle debug APK workflow.
-4. Fix any real failures, update this continuity record with evidence.
-5. Open a PR to main with commit list, run links, tests and limitations.
-6. Merge only if CI is green; then Phase 2 may begin.
+1. Trigger the manual Android debug APK workflow from the GitHub Actions UI.
+2. Verify Android SDK/template installation, Gradle export, APK artifact and target API 36; record the run URL or exact failure.
+3. Update PR #1 and this continuity file with the Android export evidence.
+4. Keep the PR open until the owner reviews the Android export limitation or the workflow succeeds.
 
 ## Known bugs and limitations
 - No local Godot executable was available to the implementation session; validation was performed on GitHub-hosted CI using Godot 4.8 stable.
@@ -80,10 +79,13 @@ GitHub Actions evidence: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49
 
 ## Test results
 - Seven GdUnit4 test cases are authored: save/load round-trip; corrupt-main backup fallback; both-corrupt fresh profile/preservation; v0-to-v1 migration; settings persistence; economy idempotency; negative-balance rejection.
-- Test command: `GODOT_REAL_BIN=/path/to/godot GODOT_BIN=scripts/dev/godot-headless ./addons/gdUnit4/runtest.sh -a tests/unit -rd artifacts`.
-- Actual pass/fail counts: NOT VERIFIED (not run).
-- Headless import: NOT VERIFIED.
-- Android debug APK export: NOT VERIFIED.
+- Exact CI test command: `GODOT_REAL_BIN=/tmp/godot/Godot_v4.8-stable_linux.x86_64 GODOT_BIN=scripts/dev/godot-headless bash addons/gdUnit4/runtest.sh -a tests/unit -rd artifacts`.
+- Actual result: **7 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans**.
+- Headless import: PASSED.
+- Boot/menu smoke command: `Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 30`; PASSED.
+- Successful PR CI run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49183837787.
+- Uploaded test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49183837787/artifacts/16704829812.
+- Android debug APK export: NOT VERIFIED (manual workflow not triggered).
 - Physical device test: NOT RUN / NOT VERIFIED.
 
 ## Architecture decisions
@@ -105,6 +107,6 @@ Trigger the manual Android debug APK workflow in GitHub Actions, capture its run
 2. Inspect workflow run status for the latest feature-branch SHA before editing.
 3. If tests fail, reproduce with Godot 4.8 stable and pinned GdUnit4 submodule; report exact failure output.
 4. Do not claim a test, import, APK export or device test passed without evidence.
-5. Keep changes on a focused feature branch and open a PR to main.
+5. Keep changes on the existing feature branch and update the already-open PR #1.
 6. Do not add a project licence, paid service, real ad/billing SDK, secret, keystore or Phase 2+ gameplay.
 7. After Phase 1 CI and acceptance are green and the PR is merged, the next roadmap phase is Phase 2: Game architecture, navigation, save system and settings.
