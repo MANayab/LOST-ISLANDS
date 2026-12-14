@@ -28,15 +28,15 @@ The phase sequence and titles below are owner-approved and must not be reordered
 
 ## Phase 2 Game architecture, navigation, save system and settings.
 
-- **Objectives:** Refine the foundation into stable, documented runtime architecture before gameplay systems begin.
-- **Tasks:** Define module boundaries and ownership; formalize scene/navigation graph and transition lifecycle; define save-data contracts and migration policy; harden backup/restore and failure handling; define settings semantics and connect persisted settings to audio, rendering and reduced-motion behavior; define application lifecycle handling for suspend/resume and Android Back; establish architecture-level test fixtures.
-- **Deliverables:** Approved architecture diagrams/contracts, modular managers, navigation implementation, full save-system specification and implementation, complete settings UI and automated regression tests.
-- **Dependencies:** Phase 1 accepted and merged; research-lead clarification where product behavior is not specified.
-- **Acceptance criteria:** TO BE DEFINED by research lead before Phase 2.
-- **Tests:** TO BE DEFINED by research lead before Phase 2.
-- **Completion evidence:** TO BE DEFINED by research lead before Phase 2.
-- **Risks:** TO BE DEFINED by research lead before Phase 2.
-- **Exit conditions:** TO BE DEFINED by research lead before Phase 2.
+- **Objectives:** Turn the Phase 1 foundation into a cohesive, maintainable runtime architecture and finish the player-facing navigation, persistence and settings behavior before gameplay systems begin.
+- **Tasks:** Confirm module boundaries and manager responsibilities; document the scene graph, navigation routes and transition lifecycle; define the canonical save-data contract, revision policy and ordered migration rules; harden atomic save/backup recovery and failure handling; complete settings semantics and connect persisted master/music/SFX volumes, Low/Medium/High graphics profile and reduced-motion preference to actual runtime behavior; define suspend/resume and Android Back behavior; add architecture-level integration tests and a supported-device validation plan. Exact product-specific values and UX details remain TO BE DEFINED by the research lead in Phase 2.
+- **Deliverables:** Architecture and navigation diagrams; modular manager/API contracts; tested full save/load/recovery/migration implementation; functional settings UI wired to audio/rendering/reduced-motion behavior; integration and regression test coverage; updated technical architecture and continuity documentation.
+- **Dependencies:** Phase 1 foundation accepted and merged; approved game-design clarifications from the research lead before any unspecified behavior is implemented.
+- **Acceptance criteria:** Manager responsibilities and scene routes are documented; all intended navigation paths work without dead ends; save/load preserves profile data across process restarts; interrupted or corrupt writes recover from a valid backup without silently destroying recoverable data; supported migrations preserve compatible progress; settings persist after restart and affect their documented runtime controls; Android Back and suspend/resume return the player to a safe state; automated unit/integration tests pass on the supported Godot version; research lead and owner accept the phase deliverables.
+- **Tests:** Unit tests for save envelope validation, checksum, revision, backup rotation, corruption recovery and every migration; settings default/load/save/application tests; scene-navigation tests for each route and Android Back behavior; lifecycle tests for pause/resume; regression run of all Phase 1 tests; manual Android device checks for orientation, safe areas, storage and process restart. Exact fixtures, device matrix and performance budgets are TO BE DEFINED by the research lead in Phase 2.
+- **Completion evidence:** TO BE DEFINED during Phase 2; record merged commit SHA, CI run URLs, test counts/artifacts and owner/research-lead acceptance.
+- **Risks:** Save migration or backup bugs could lose player progress; Android process termination and storage behavior vary by device; settings that persist but are not applied can mislead players; navigation/back handling can strand or unexpectedly exit the player; expanding architecture prematurely can slow later gameplay work.
+- **Exit conditions:** Architecture contracts are approved; navigation, save and settings behavior meet the acceptance criteria; automated regression and manual device checks are documented; no unresolved critical data-loss or navigation defects remain; Phase 2 is accepted before Phase 3 begins.
 
 ## Phase 3 Original puzzle engine.
 
