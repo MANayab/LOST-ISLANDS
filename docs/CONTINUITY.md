@@ -54,8 +54,10 @@ Implementation commits on feature branch:
 - `22b7064b99cd11f20ff177f4c50791a0ea3e9422` — align round-trip assertions with Godot JSON numeric decoding.
 - `227c8908f77401591b8bdab34006e968e7589132` — add a CI boot/menu smoke test.
 - `68a440be8f85c40d88003f76e28dfa2e5f07c62e` — strengthen Android debug workflow setup (export templates, SDK and ephemeral debug signing).
+- `8ba4bf77d67bb1765196e4f8a45c27cb8096c4af` — split ad/billing interfaces and development Null adapters into the requested service files.
+- `3f22da2c0e7e4c191d31d0ee5d17bab13035e77c` — add a unit test verifying the default Null adapters.
 
-GitHub Actions evidence: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49183837787. This PR run verified Godot 4.8 archive SHA-256, headless import, boot/menu startup and all seven unit tests. It uploaded the report artifact at https://github.com/MANayab/LOST-ISLANDS/actions/runs/49183837787/artifacts/16704829812. Android export is not covered by this run.
+GitHub Actions evidence: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184184655. This PR run verified Godot 4.8 archive SHA-256, headless import, boot/menu startup and all eight unit tests. It uploaded the report artifact at https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184184655/artifacts/16705043324. Android export is not covered by this run.
 
 ## Work in progress
 - Complete final documentation synchronization and decision records.
@@ -79,13 +81,13 @@ GitHub Actions evidence: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49
 - No puzzle, island, creature, quest or gameplay demo feature has been created.
 
 ## Test results
-- Seven GdUnit4 test cases are authored: save/load round-trip; corrupt-main backup fallback; both-corrupt fresh profile/preservation; v0-to-v1 migration; settings persistence; economy idempotency; negative-balance rejection.
+- Eight GdUnit4 test cases are authored: save/load round-trip; corrupt-main backup fallback; both-corrupt fresh profile/preservation; v0-to-v1 migration; settings persistence; economy idempotency; negative-balance rejection; default Null service adapters.
 - Exact CI test command: `GODOT_REAL_BIN=/tmp/godot/Godot_v4.8-stable_linux.x86_64 GODOT_BIN=scripts/dev/godot-headless bash addons/gdUnit4/runtest.sh -a tests/unit -rd artifacts`.
-- Actual result: **7 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans**.
+- Actual result: **8 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans**.
 - Headless import: PASSED.
 - Boot/menu smoke command: `Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 30`; PASSED.
-- Successful PR CI run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49183837787.
-- Uploaded test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49183837787/artifacts/16704829812.
+- Successful PR CI run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184184655.
+- Uploaded test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184184655/artifacts/16705043324.
 - Android debug APK export: NOT VERIFIED (manual workflow not triggered).
 - Physical device test: NOT RUN / NOT VERIFIED.
 
@@ -94,7 +96,7 @@ See [DECISIONS.md](DECISIONS.md): D-001 engine; D-002 test framework; D-003 rend
 
 ## Risks
 - Godot 4.8 is newly released; actual Gradle export must be demonstrated.
-- GdUnit4's published compatibility list reaches 4.8.dev7; CI must confirm stable 4.8.
+- GdUnit4's published compatibility list reaches 4.8.dev7; the pinned framework also passed the actual Godot 4.8 stable CI run.
 - Android SDK installation and debug export may expose template/preset issues.
 - Performance cannot be judged without representative-device profiling.
 - No project licence has been granted; external contributions are not authorized.
