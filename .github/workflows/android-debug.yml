@@ -56,15 +56,16 @@ jobs:
       - name: Create ephemeral debug signing key
         run: |
           mkdir -p "$HOME/.android"
-          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          DEBUG_PASSWORD="$(openssl rand -hex 24)"
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass "$DEBUG_PASSWORD" -alias androiddebugkey -keypass "$DEBUG_PASSWORD" -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          {
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/.android/debug.keystore"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=$DEBUG_PASSWORD"
+          } >> "$GITHUB_ENV"
       - name: Export debug APK
-        env:
-          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/debug.keystore
-          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
-          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p build/android
-          cp "$HOME/.android/debug.keystore" "$RUNNER_TEMP/debug.keystore"
           Godot_v4.8-stable_linux.x86_64 --headless --path . --export-debug "Android" build/android/LOST-ISLANDS-debug.apk
       - name: Upload debug APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
