@@ -14,7 +14,7 @@ func test_save_load_round_trip() -> void:
 	SaveManager.current_data = {"heartlight": 12, "inventory": ["mossling"], "progress": {"verdant": 1}}
 	assert_bool(SaveManager.save_game()).is_true()
 	var loaded := SaveManager.load_game()
-	assert_int(loaded.heartlight).is_equal(12)
+	assert_int(int(loaded.heartlight)).is_equal(12)
 	assert_array(loaded.inventory).contains("mossling")
 
 func test_corrupt_main_falls_back_to_backup() -> void:
@@ -25,7 +25,7 @@ func test_corrupt_main_falls_back_to_backup() -> void:
 	var file := FileAccess.open("user://save.json", FileAccess.WRITE)
 	file.store_string("{corrupt")
 	file.close()
-	assert_int(SaveManager.load_game().heartlight).is_equal(4)
+	assert_int(int(SaveManager.load_game().heartlight)).is_equal(4)
 	assert_bool(FileAccess.file_exists("user://save.corrupt.json")).is_true()
 
 func test_both_corrupt_create_fresh_profile_and_preserve_main() -> void:
@@ -35,7 +35,7 @@ func test_both_corrupt_create_fresh_profile_and_preserve_main() -> void:
 	var backup := FileAccess.open("user://save.bak", FileAccess.WRITE)
 	backup.store_string("broken-backup")
 	backup.close()
-	assert_int(SaveManager.load_game().heartlight).is_equal(0)
+	assert_int(int(SaveManager.load_game().heartlight)).is_equal(0)
 	assert_bool(FileAccess.file_exists("user://save.corrupt.json")).is_true()
 	var preserved := FileAccess.open("user://save.corrupt.json", FileAccess.READ)
 	assert_str(preserved.get_as_text()).is_equal("broken-main")
