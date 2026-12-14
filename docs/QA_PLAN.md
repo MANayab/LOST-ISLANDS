@@ -23,7 +23,7 @@ Command:
 GODOT_REAL_BIN=/path/to/godot GODOT_BIN=scripts/dev/godot-headless bash addons/gdUnit4/runtest.sh -a tests/unit -rd artifacts
 ```
 
-Verified 2026-12-14 in GitHub Actions: 8 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped and 0 orphans. Headless import and boot/menu smoke test also passed. PR run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184474784. Test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184474784/artifacts/16705617320.
+Verified 2026-12-14 in GitHub Actions: 8 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped and 0 orphans. Headless import and boot/menu smoke test also passed. PR run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184555134. Test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184555134/artifacts/16704888520.
 
 ## Headless project validation
 
