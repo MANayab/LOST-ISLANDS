@@ -4,6 +4,9 @@ func before_test() -> void:
 	for path in ["user://save.json", "user://save.bak", "user://save.tmp", "user://save.corrupt.json", "user://save.backup.corrupt.json", "user://settings.cfg"]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var temp_directory := ProjectSettings.globalize_path("user://save.tmp")
+	if DirAccess.dir_exists_absolute(temp_directory):
+		DirAccess.remove_absolute(temp_directory)
 	SaveManager.current_data = {}
 	SaveManager.revision = 0
 	SaveManager.main_save_invalid = false
@@ -155,3 +158,38 @@ func test_schema_rejects_non_finite_and_unsafe_large_numbers() -> void:
 	assert_bool(SaveSchema.validate_data(malformed)).is_false()
 	malformed.profile.play_time = 1.0e100
 	assert_bool(SaveSchema.validate_data(malformed)).is_false()
+
+func test_missing_envelope_key_is_rejected_and_preserved() -> void:
+	var file := FileAccess.open("user://save.json", FileAccess.WRITE)
+	file.store_string(JSON.stringify({"schema_version": 2, "checksum": "invalid", "data": {}}))
+	file.close()
+	assert_int(int(SaveManager.load_game().economy.balances.heartlight)).is_equal(0)
+	assert_bool(FileAccess.file_exists("user://save.corrupt.json")).is_true()
+
+func test_wrong_envelope_field_types_are_rejected() -> void:
+	var file := FileAccess.open("user://save.json", FileAccess.WRITE)
+	file.store_string(JSON.stringify({"schema_version": "2", "revision": 0, "checksum": "invalid", "data": {}}))
+	file.close()
+	assert_int(int(SaveManager.load_game().economy.balances.heartlight)).is_equal(0)
+	assert_bool(FileAccess.file_exists("user://save.corrupt.json")).is_true()
+
+func test_empty_save_file_falls_back_without_crashing() -> void:
+	var file := FileAccess.open("user://save.json", FileAccess.WRITE)
+	file.close()
+	assert_bool(SaveManager.load_game().has("profile")).is_true()
+	assert_bool(FileAccess.file_exists("user://save.corrupt.json")).is_true()
+
+func test_applied_transaction_id_schema_field_round_trips() -> void:
+	SaveManager.current_data = SaveSchema.default_data()
+	SaveManager.current_data.economy.applied_transaction_ids.append("phase2a-schema-fixture-id")
+	assert_bool(SaveManager.save_game()).is_true()
+	var loaded := SaveManager.load_game()
+	assert_array(loaded.economy.applied_transaction_ids).contains("phase2a-schema-fixture-id")
+
+func test_blocked_temp_path_returns_write_failure_without_crashing() -> void:
+	var temp_directory := ProjectSettings.globalize_path("user://save.tmp")
+	assert_int(DirAccess.make_dir_absolute(temp_directory)).is_equal(OK)
+	SaveManager.current_data = SaveSchema.default_data()
+	assert_bool(SaveManager.save_game()).is_false()
+	assert_bool(DirAccess.dir_exists_absolute(temp_directory)).is_true()
+	assert_int(DirAccess.remove_absolute(temp_directory)).is_equal(OK)
