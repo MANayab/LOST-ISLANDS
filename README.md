@@ -14,7 +14,7 @@ Phase 1 foundation is under implementation. This repository is not a playable co
 - GDScript and native Godot scenes/resources.
 - Android export through Gradle; Android target API 36, minimum API 24.
 - OpenJDK 17 and Android SDK command-line tools.
-- GdUnit4 test framework (MIT), pinned as a Git submodule under `addons/gdUnit4`.
+- GdUnit4 test framework (MIT), pinned under `vendor/gdUnit4-source` and materialized into `addons/gdUnit4` for Godot.
 - JSON local save data with schema versioning, SHA-256 corruption detection and backup recovery.
 
 All engine, framework and Android toolchain decisions are recorded in [docs/DECISIONS.md](docs/DECISIONS.md).
@@ -34,8 +34,9 @@ After installing Godot 4.8 and initializing submodules:
 
 ```sh
 git submodule update --init --recursive
+bash scripts/dev/install_test_framework.sh
 godot --headless --editor --path . --import
-GODOT_BIN=/path/to/godot ./addons/gdUnit4/runtest.sh -a tests/unit -rd artifacts
+GODOT_REAL_BIN=/path/to/godot GODOT_BIN=scripts/dev/godot-headless ./addons/gdUnit4/runtest.sh -a tests/unit -rd artifacts
 ```
 
 The test command is configured in GitHub Actions. Execution has not yet been independently verified in this implementation environment; see [docs/CONTINUITY.md](docs/CONTINUITY.md).
