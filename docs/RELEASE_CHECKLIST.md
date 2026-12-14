@@ -7,6 +7,7 @@ This document is a planning checklist only. Phase 1 does not produce a signed re
 - [ ] Owner confirms final package ID. Current placeholder: `com.sayanjaligames.lostislands`.
 - [ ] Owner selects project licence and contribution/IP policy.
 - [ ] Review current Google Play target API policy; API 36+ is the verified baseline as of 2026-12-14.
+- [ ] Create and approve the original Android launcher/app icon; Godot currently logs a non-blocking missing-project-icon message during debug export.
 - [ ] Review current Google Play Billing Library support; v8 is the minimum supported baseline on 2026-12-14 because v7's new-app/update deadline passed on 2026-08-31. Re-check before Phase 10.
 - [ ] Complete privacy/data-safety, content rating, ads declaration and purchase disclosures.
 - [ ] Confirm all assets have commercial-use rights and entries in ASSET_LICENSES.md.
