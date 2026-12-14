@@ -47,10 +47,13 @@ func clear_to_root(screen_id: String, data: Dictionary = {}) -> bool:
 	return await navigate(screen_id, NavigationOperation.CLEAR_TO_ROOT, data)
 
 func pop() -> bool:
-	if navigation_stack.size() <= 1:
+	var target := pop_target(navigation_stack)
+	if target.is_empty():
 		return false
-	var target: Dictionary = navigation_stack[navigation_stack.size() - 2]
-	return await navigate(str(target.screen_id), NavigationOperation.POP, target.data)
+	return await navigate(str(target.get("screen_id", "")), NavigationOperation.POP, target.get("data", {}))
+
+static func pop_target(stack: NavigationStack) -> Dictionary:
+	return stack.previous()
 
 func navigate(screen_id: String, operation: NavigationOperation = NavigationOperation.PUSH, data: Dictionary = {}) -> bool:
 	if _transition_active or not ScreenRegistry.has_screen(screen_id):

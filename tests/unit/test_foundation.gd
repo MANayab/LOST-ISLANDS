@@ -384,3 +384,12 @@ func test_exit_forces_pending_autosave_flush() -> void:
 	assert_bool(SceneManager.flush_for_exit()).is_true()
 	assert_bool(SaveManager._autosave_pending).is_false()
 	assert_bool(FileAccess.file_exists("user://save.json")).is_true()
+
+func test_scene_manager_pop_target_uses_previous_entry() -> void:
+	var stack := NavigationStack.new()
+	stack.clear_to_root("main_menu", {"origin": "boot"})
+	stack.push("settings", {"tab": "audio"})
+	var target := SceneManager.pop_target(stack)
+	assert_str(str(target.get("screen_id", ""))).is_equal("main_menu")
+	assert_str(str(target.get("data", {}).get("origin", ""))).is_equal("boot")
+	assert_str(stack.current().screen_id).is_equal("settings")
