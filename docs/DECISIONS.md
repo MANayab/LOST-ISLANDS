@@ -15,7 +15,7 @@
   - Godot 4.8 stable release, published 2026-12-10: https://godotengine.org/download/archive/4.8-stable/
   - Official Godot 4.8 Android export guide: https://docs.godotengine.org/en/4.8/tutorials/export/exporting_for_android.html
   - Official Godot 4.8 Gradle Android build guide (AAB use case): https://docs.godotengine.org/en/4.8/tutorials/export/android_gradle_build.html
-  - Official Godot 4.8 release asset/checksum: https://github.com/godotengine/godot-builds/releases/tag/4.8-stable
+  - Official Godot 4.8 release asset/checksum (Linux x86_64 editor ZIP SHA-256: `df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893`; Android export templates SHA-256: `b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78`): https://github.com/godotengine/godot-builds/releases/tag/4.8-stable
 
 ## D-002 — Test framework
 
@@ -23,7 +23,7 @@
 - **Status:** Accepted provisionally; CI compatibility check pending
 - **Context:** The selected engine is Godot 4.8 stable. The test framework must support GDScript, headless execution and an acceptable licence.
 - **Decision:** Use **GdUnit4 v7.0.0 development line**, pinned as a Git submodule at `vendor/gdUnit4-source` and materialized into `addons/gdUnit4` by the setup script, pinned to upstream commit `74af94006ed0adb2acc199031469f0b76801c851`. Upstream compatibility information lists the v7.0.0 line as compatible with Godot 4.7, 4.7.1 and 4.8.dev7. This is the closest published compatibility evidence for the newly released 4.8 stable; CI must confirm actual behavior.
-- **Licence:** MIT, included by the submodule at `addons/gdUnit4/LICENSE`.
+- **Licence:** MIT, included by the pinned source submodule at `vendor/gdUnit4-source/LICENSE`; the runtime copy is materialized under `addons/gdUnit4`.
 - **Alternatives:** GUT 9.x supports Godot 4.x, but the surfaced version table specifically lists 9.7.1 for Godot 4.7.x; it is a less direct match for Godot 4.8 at this time.
 - **Consequences:** The framework is pinned to a specific upstream commit and fetched recursively by CI. If the 4.8 stable test run fails due to framework incompatibility, stop and assess the latest compatible framework or engine patch; do not silently change engine versions.
 - **Sources (accessed 2026-12-14):**
