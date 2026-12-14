@@ -47,7 +47,9 @@ func _build_settings() -> void:
 	var master := _add_slider(settings_column, "Master volume", "master_volume")
 	var music := _add_slider(settings_column, "Music volume", "music_volume")
 	var sfx := _add_slider(settings_column, "SFX volume", "sfx_volume")
-	settings_column.add_child(Label.new())
+	var graphics_label := Label.new()
+	graphics_label.text = "Graphics profile"
+	settings_column.add_child(graphics_label)
 	var graphics := OptionButton.new()
 	for profile in ["Low", "Medium", "High"]:
 		graphics.add_item(profile)
@@ -90,7 +92,7 @@ func _add_button(parent: VBoxContainer, label: String, callback: Callable) -> vo
 func _on_continue() -> void:
 	if SaveManager.has_profile():
 		SaveManager.load_game()
-		status_label.text = "Saved profile loaded. Island gameplay is planned for later phases."
+		status_label.text = "Saved profile loaded. Island gameplay is planned for later phases." if SaveManager.profile_loaded else "No valid save found. A fresh profile is ready."
 	else:
 		status_label.text = "No saved journey yet. Choose New Game to create one."
 
@@ -107,3 +109,9 @@ func _show_main_menu() -> void:
 	for child in menu_column.get_children():
 		if child != settings_column:
 			child.visible = true
+
+func handle_android_back() -> bool:
+	if settings_column != null and settings_column.visible:
+		_show_main_menu()
+		return true
+	return false
