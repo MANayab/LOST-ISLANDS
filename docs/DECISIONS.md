@@ -7,7 +7,7 @@
 - **Date:** 2026-12-14
 - **Status:** Accepted, export verification pending
 - **Context:** The project is a 2D+3D Android game. Godot 4.8 stable was released 10 December 2026. The owner requires Gradle Android export, AAB capability and target API 36, with fallback to latest 4.7.x only if 4.8 is blocked.
-- **Decision:** Select **Godot 4.8 stable**. Official 4.8 documentation describes Gradle Android builds and explicitly lists AAB export as a Gradle use case. Android export documentation specifies OpenJDK 17 and SDK components. No documented blocker was found that justifies falling back to 4.7.x. Actual project Gradle/APK/AAB export has NOT been run here, so compatibility is a documented capability, not a demonstrated successful build.
+- **Decision:** Select **Godot 4.8 stable**. Official 4.8 documentation describes Gradle Android builds and explicitly lists AAB export as a Gradle use case. Android export documentation specifies OpenJDK 17 and SDK components. No documented blocker was found that justifies falling back to 4.7.x. GitHub Actions verified the official editor archive checksum, headless project import, boot/menu smoke test and GdUnit4 suite on Godot 4.8 stable. Project-specific Android Gradle/APK/AAB export has NOT been run, so Android export remains unverified.
 - **Android toolchain baseline:** OpenJDK 17; Android SDK command-line tools latest; platform-tools; build-tools 36.1.0; platform android-36; NDK 29.0.14206865; CMake 3.22.1. Godot 4.8 Android export documentation gives this SDK package command. Minimum API is set to 24 as a project compatibility choice; target API is 36 to meet Play submission policy.
 - **Alternatives:** Latest Godot 4.7.x if a reproducible 4.8 Android Gradle export blocker is found. Do not downgrade based solely on the fact that 4.8 is new.
 - **Consequences:** Pin 4.8 stable and verify its official release archive SHA-256 in CI. Gradle AAB support is documented; project-specific APK/AAB export remains NOT VERIFIED. Signed AAB generation is deferred to release preparation.
@@ -20,9 +20,9 @@
 ## D-002 — Test framework
 
 - **Date:** 2026-12-14
-- **Status:** Accepted provisionally; CI compatibility check pending
+- **Status:** Accepted; CI compatibility verified
 - **Context:** The selected engine is Godot 4.8 stable. The test framework must support GDScript, headless execution and an acceptable licence.
-- **Decision:** Use **GdUnit4 v7.0.0 development line**, pinned as a Git submodule at `vendor/gdUnit4-source` and materialized into `addons/gdUnit4` by the setup script, pinned to upstream commit `74af94006ed0adb2acc199031469f0b76801c851`. Upstream compatibility information lists the v7.0.0 line as compatible with Godot 4.7, 4.7.1 and 4.8.dev7. This is the closest published compatibility evidence for the newly released 4.8 stable; CI must confirm actual behavior.
+- **Decision:** Use **GdUnit4 v7.0.0 development line**, pinned as a Git submodule at `vendor/gdUnit4-source` and materialized into `addons/gdUnit4` by the setup script, pinned to upstream commit `74af94006ed0adb2acc199031469f0b76801c851`. Upstream compatibility information lists the v7.0.0 line as compatible with Godot 4.7, 4.7.1 and 4.8.dev7. This is the closest published compatibility evidence for the newly released 4.8 stable; GitHub Actions successfully ran the pinned framework on Godot 4.8 stable on 2026-12-14.
 - **Licence:** MIT, included by the pinned source submodule at `vendor/gdUnit4-source/LICENSE`; the runtime copy is materialized under `addons/gdUnit4`.
 - **Alternatives:** GUT 9.x supports Godot 4.x, but the surfaced version table specifically lists 9.7.1 for Godot 4.7.x; it is a less direct match for Godot 4.8 at this time.
 - **Consequences:** The framework is pinned to a specific upstream commit and fetched recursively by CI. If the 4.8 stable test run fails due to framework incompatibility, stop and assess the latest compatible framework or engine patch; do not silently change engine versions.
