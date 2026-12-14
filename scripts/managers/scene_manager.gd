@@ -53,8 +53,9 @@ func navigate(screen_id: String, operation: NavigationOperation = NavigationOper
 	if not ResourceLoader.exists(scene_path):
 		return false
 	_transition_active = true
-	SaveManager.request_autosave()
-	SaveManager.flush_autosave(true)
+	if not flush_for_scene_change():
+		_transition_active = false
+		return false
 	var request_error := ResourceLoader.load_threaded_request(scene_path, "PackedScene")
 	if request_error != OK and request_error != ERR_BUSY:
 		_transition_active = false
@@ -100,6 +101,13 @@ func navigate(screen_id: String, operation: NavigationOperation = NavigationOper
 	_transition_active = false
 	return true
 
+func flush_for_scene_change() -> bool:
+	SaveManager.request_autosave()
+	return SaveManager.flush_autosave(true)
+
+func flush_for_exit() -> bool:
+	return SaveManager.flush_autosave(true)
+
 func _update_game_state(screen_id: String) -> void:
 	if screen_id == "boot":
 		GameManager.transition_to(GameManager.State.BOOT)
@@ -136,6 +144,9 @@ func handle_back() -> String:
 	var action := back_action()
 	match action:
 		BackButtonPolicy.CLOSE_MODAL:
+			var current := get_tree().current_scene
+			if current != null and current.has_method("close_back_modal"):
+				current.close_back_modal()
 			modal_open = false
 			return action
 		BackButtonPolicy.POP_SCREEN:
@@ -147,7 +158,7 @@ func handle_back() -> String:
 	return action
 
 func quit_after_confirmation() -> void:
-	SaveManager.flush_autosave(true)
+	flush_for_exit()
 	get_tree().quit()
 
 func _notification(what: int) -> void:
