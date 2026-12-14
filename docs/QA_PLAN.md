@@ -56,13 +56,13 @@ Performance budgets, device matrix, accessibility, gameplay balance, purchase fl
 
 ## Phase 2B automated acceptance matrix
 
-The final Phase 2B code suite was executed on commit `037afe2ae09fa34517dc7a2db33c8871a65a887f` using Godot 4.8 stable in GitHub Actions:
+The final Phase 2B suite was re-run on current PR head `92a9227e4dcc6a60e78d52bf92024b02fc4d24e5` using Godot 4.8 stable in GitHub Actions:
 
-- Push CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49273798211
-- PR CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49273809046
-- Android debug APK PR run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49273809047
-- Android APK artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49271869666/artifacts/16743996812
-- Test report artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49271856906/artifacts/16743394481
+- Push CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49275563432
+- PR CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49275574262
+- Android debug APK PR run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49275574219
+- Android APK artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49275574219/artifacts/16745310906
+- Test report artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49275563432/artifacts/16743728268
 
 **Observed result:** 33 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans. Counts by feature area: 9 economy transaction tests; 6 autosave/lifecycle tests; 18 existing save-schema, migration/recovery, settings and service-baseline tests. No coverage percentage is claimed.
 

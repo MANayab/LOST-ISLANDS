@@ -29,3 +29,10 @@ All notable project changes are recorded here. The project has not made a public
 - Added project, technical, design, QA, monetization, roadmap and release documentation.
 
 GitHub Actions verified Godot 4.8 headless import, boot/menu startup and all eight GdUnit4 tests (0 errors/failures). The Gradle debug APK export and debug AAB output check passed; the APK manifest reports min API 29 and target API 36. The AAB check used an ephemeral debug key only; no release signing workflow is included.
+
+## Phase 2B verification closeout (2026-12-14)
+
+- Re-ran the complete suite on PR #9 head `92a9227e4dcc6a60e78d52bf92024b02fc4d24e5`: 33 GdUnit4 cases, 0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans.
+- Push CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49275563432; PR CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49275574262.
+- Android debug APK PR run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49275574219; artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49275574219/artifacts/16745310906.
+- PR #9 remains open for owner review. No merge, 2C or Phase 3+ work has been started.
