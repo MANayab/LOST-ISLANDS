@@ -1,31 +1,35 @@
 extends GdUnitTestSuite
 
 func before_test() -> void:
-	for path in ["user://save.json", "user://save.bak", "user://save.tmp", "user://save.corrupt.json", "user://settings.cfg"]:
+	for path in ["user://save.json", "user://save.bak", "user://save.tmp", "user://save.corrupt.json", "user://save.backup.corrupt.json", "user://settings.cfg"]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	SaveManager.current_data = {}
 	SaveManager.revision = 0
 	SaveManager.main_save_invalid = false
+	SaveManager.main_save_preserved = false
 	EconomyManager.balances = {"heartlight": 0}
 	EconomyManager.applied_transactions = {}
 
 func test_save_load_round_trip() -> void:
-	SaveManager.current_data = {"heartlight": 12, "inventory": ["mossling"], "progress": {"verdant": 1}}
+	SaveManager.current_data = SaveSchema.default_data()
+	SaveManager.current_data.economy.balances.heartlight = 12
+	SaveManager.current_data.legacy_phase1 = {"inventory": ["mossling"], "progress": {"verdant": 1}}
 	assert_bool(SaveManager.save_game()).is_true()
 	var loaded := SaveManager.load_game()
-	assert_int(int(loaded.heartlight)).is_equal(12)
-	assert_array(loaded.inventory).contains("mossling")
+	assert_int(int(loaded.economy.balances.heartlight)).is_equal(12)
+	assert_array(loaded.legacy_phase1.inventory).contains("mossling")
 
 func test_corrupt_main_falls_back_to_backup() -> void:
-	SaveManager.current_data = {"heartlight": 4, "inventory": [], "progress": {}}
+	SaveManager.current_data = SaveSchema.default_data()
+	SaveManager.current_data.economy.balances.heartlight = 4
 	assert_bool(SaveManager.save_game()).is_true()
-	SaveManager.current_data.heartlight = 9
+	SaveManager.current_data.economy.balances.heartlight = 9
 	assert_bool(SaveManager.save_game()).is_true()
 	var file := FileAccess.open("user://save.json", FileAccess.WRITE)
 	file.store_string("{corrupt")
 	file.close()
-	assert_int(int(SaveManager.load_game().heartlight)).is_equal(4)
+	assert_int(int(SaveManager.load_game().economy.balances.heartlight)).is_equal(4)
 	assert_bool(FileAccess.file_exists("user://save.corrupt.json")).is_true()
 
 func test_both_corrupt_create_fresh_profile_and_preserve_main() -> void:
