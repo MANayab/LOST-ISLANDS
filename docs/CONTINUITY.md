@@ -196,3 +196,18 @@ The following Android debug PR workflow attempts initially failed and succeeded 
 Recorded failure signature from the initial attempts: `org.jetbrains.kotlin.android` / Kotlin Gradle plugin `2.1.21` — plugin artifact not found in the configured Gradle plugin repositories. The subsequent reruns completed Gradle template installation, debug APK export and artifact upload. This retry history is retained as a known CI reliability issue; it is not represented as a source-code test failure.
 
 Current PR #9 head `8de3ab5b97e2a7f615ec5f51c9308451baaacd08` passed its Android PR workflow on the first attempt: [49281592682](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49281592682), artifact ID `16747069808`.
+
+
+## Phase 2B owner-approved closeout — 2026-12-14
+
+- PR #9 exact reviewed head: `6367e4de5dc4f2b3c7c28052cfbca0987666cd3b`.
+- Exact-head push Godot CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49289571899 — success.
+- Exact-head PR Godot CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49289583850 — success; 33 GdUnit4 cases, 0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans.
+- Exact-head PR Android debug APK: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49289583851 — success; export, AAB output verification and artifact upload all completed.
+- Android artifact: `lost-islands-android-debug`, ID `16753446142`, run https://github.com/MANayab/LOST-ISLANDS/actions/runs/49289583851.
+- PR #9 merged using the regular merge method (not squash/rebase) at `b66ea6042ee272c95c44c11e10865a222c6441d4`. GitHub PR metadata confirms merged state and this merge SHA. Latest repository commit listing identifies this as the newest main commit.
+- PR #7 merge SHA: `ee4860e35e60f3a5fa15d270f33829796a309b0f`; PR #8 merge SHA: `3b40fc5c9cece14240d2054937b824a8c8b41832`; PR #9 merge SHA: `b66ea6042ee272c95c44c11e10865a222c6441d4`.
+- Schema remains v2. Phase 2B module counts: EconomyManager 9; autosave/lifecycle 6; save/schema/recovery/settings/service baseline 18; total 33. No coverage percentage is claimed.
+- Earlier Android Gradle/Kotlin resolution retries are recorded above. Exact-head run 49289583851 passed; no CI hardening change was made or claimed.
+- Phase 2C branch `feature/phase2c-navigation-settings` was created from merge SHA `b66ea6042ee272c95c44c11e10865a222c6441d4`. No Phase 3+ work is authorized.
+- No local Godot test run or physical-device validation is claimed.
