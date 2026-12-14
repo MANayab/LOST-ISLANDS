@@ -6,7 +6,7 @@ LOST ISLANDS: THE AWAKENING is an original hybrid 2D+3D Android adventure, puzzl
 
 ## Project status
 
-Phase 1 foundation is under implementation. This repository is not a playable content release. The current build is limited to boot, a minimal functional menu, settings persistence, save infrastructure and economy primitives. Puzzle, island, story and collection gameplay are scheduled for later roadmap phases.
+Phase 1 foundation has been merged to `main`. This repository is not a playable content release. The current build is limited to boot, a minimal functional menu, settings persistence, save infrastructure and economy primitives. Puzzle, island, story and collection gameplay are scheduled for later roadmap phases.
 
 ## Technology
 
