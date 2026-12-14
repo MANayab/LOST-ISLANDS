@@ -74,3 +74,21 @@ The final Phase 2B suite was re-run on current PR head `92a9227e4dcc6a60e78d52bf
 | Android | Gradle debug APK export and temporary debug AAB non-empty output verification in PR CI |
 
 **NOT VERIFIED:** Physical-device pause/kill timing, actual Android Back lifecycle on device, storage failure behavior on a real read-only filesystem, and power-loss interruption during OS-level rename. CI tests exercise the notification handlers and blocked temporary path in the headless runner; they do not substitute for device QA.
+
+
+## Phase 2C-1 navigation foundation acceptance matrix
+
+| Module | Automated checks required | Current status |
+|---|---|---|
+| NavigationStack | push, pop, replace, clear-to-root, root pop guard | Implemented; CI result pending on current PR head |
+| ScreenRegistry | known ID resolves expected path; unknown ID rejected | Implemented; CI result pending |
+| BackButtonPolicy | boot ignore; root menu confirmation; sub-screen pop; modal close precedence | Implemented; CI result pending |
+| SceneManager transition | reduced-motion fade duration is shorter and non-zero | Implemented; CI result pending |
+| GameManager | boot → menu → playing → paused → playing → menu; invalid transition rejected | Implemented; CI result pending |
+| Autosave lifecycle | force flush before scene change and on confirmed exit; existing pause/focus/close/Android Back tests retained | Implemented; CI result pending |
+| Integration smoke | headless import and boot → main menu startup | Workflow smoke test; exact PR-head result pending |
+| Android | Gradle debug APK export and artifact upload | Exact PR-head result pending |
+
+Phase 2B baseline is 33 GdUnit4 tests (9 EconomyManager, 6 autosave/lifecycle, 18 save/schema/recovery/settings/service baseline). Phase 2C-1 adds 10 tests: 1 NavigationStack, 1 ScreenRegistry, 4 BackButtonPolicy, 1 reduced-motion transition, 1 GameManager state machine, and 2 autosave flush tests. Expected total: 43. Counts and pass/fail conclusions must be refreshed from the final exact-head CI log; no coverage percentage is claimed.
+
+**NOT VERIFIED until CI and owner/device evidence exist:** Android hardware Back/quit dialog behavior; touch and safe-area rendering on physical devices; visual fade quality and reduced-motion accessibility; actual interactive navigation under exported Android APK; OS termination during suspension. No device behavior is claimed.
