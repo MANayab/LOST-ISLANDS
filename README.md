@@ -12,7 +12,7 @@ Phase 1 foundation is under implementation. This repository is not a playable co
 
 - Godot Engine 4.8 stable; Mobile renderer selected, device performance not yet measured.
 - GDScript and native Godot scenes/resources.
-- Android export through Gradle; Android target API 36, minimum API 24.
+- Android export through Gradle; Android target API 36, minimum API 29 (verified APK manifest).
 - OpenJDK 17 and Android SDK command-line tools.
 - GdUnit4 test framework (MIT), pinned under `vendor/gdUnit4-source` and materialized into `addons/gdUnit4` for Godot.
 - JSON local save data with schema versioning, SHA-256 corruption detection and backup recovery.
@@ -39,7 +39,7 @@ godot --headless --editor --path . --import
 GODOT_REAL_BIN=/path/to/godot GODOT_BIN=scripts/dev/godot-headless bash addons/gdUnit4/runtest.sh -a tests/unit -rd artifacts
 ```
 
-GitHub Actions has verified Godot 4.8 headless import, boot/menu startup and all eight GdUnit4 tests (0 errors/failures). Local execution and Android debug APK export remain NOT VERIFIED; see [docs/CONTINUITY.md](docs/CONTINUITY.md).
+GitHub Actions has verified Godot 4.8 headless import, boot/menu startup and all eight GdUnit4 tests (0 errors/failures). The Android Gradle debug APK and a debug AAB output check also passed; the APK manifest was inspected (package ID placeholder, min API 29, target API 36, arm64-v8a). The AAB check used only an ephemeral debug key and is not a release-signed AAB. Local GUI/device execution remains NOT VERIFIED; see [docs/CONTINUITY.md](docs/CONTINUITY.md).
 
 ## Roadmap and project documents
 

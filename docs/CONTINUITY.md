@@ -16,7 +16,7 @@ Hybrid 2D+3D adventure/puzzle/world-restoration game. Five islands: Verdant Have
 ## Technical stack and verified versions
 - Godot Engine 4.8 stable (official release 2026-12-10); headless import, boot/menu smoke test and GdUnit4 execution verified in GitHub Actions.
 - Mobile renderer selected; performance NOT VERIFIED.
-- Android target API 36, minimum API 24 in export preset; actual APK export NOT VERIFIED.
+- Android target API 36, minimum API 29; verified from the exported APK manifest. Gradle debug APK and temporary debug AAB export passed in CI.
 - Android toolchain baseline from Godot 4.8 docs: OpenJDK 17, command-line tools latest, platform-tools, build-tools 36.1.0, android-36, NDK 29.0.14206865, CMake 3.22.1.
 - GdUnit4 v7.0.0 development line pinned at upstream commit 74af94006ed0adb2acc199031469f0b76801c851; MIT; verified running against Godot 4.8 stable in CI.
 - GDScript, Godot scenes, JSON save envelope, ConfigFile settings.
@@ -39,7 +39,7 @@ Hybrid 2D+3D adventure/puzzle/world-restoration game. Five islands: Verdant Have
 - Empty target directories are intentionally not committed. Puzzle, islands, creatures, quests, assets and integration-test folders will be added only when real approved files exist.
 
 ## Current phase
-**Phase 1 — GitHub repository foundation and Godot project setup. INCOMPLETE pending Android debug APK export verification.** Do not start Phase 2+ gameplay implementation.
+**Phase 1 — GitHub repository foundation and Godot project setup. Implementation and CI/export validation complete; PR #1 is ready for regular merge.** Phase 2+ implementation has not started.
 
 ## Completed work with evidence
 Repository inspection:
@@ -62,24 +62,21 @@ Implementation commits on feature branch:
 - `7a02f6b624da9f0d601749f5f2e55a15f99224d8` — disable edge-to-edge in the Android preset where supported.
 - `a56670dc3ed6dff6c0d4ebd5eeaf429950ed4f5c` — generate an ephemeral random debug-signing password in the Android workflow.
 
-Latest verified feature-head CI evidence: commit `141515e12999c09e0457f94503777b5d2151ab30`; PR run https://github.com/MANayab/LOST-ISLANDS/actions/runs/49185237296 and push run https://github.com/MANayab/LOST-ISLANDS/actions/runs/49185230603. Both completed successfully. The PR run verified the Godot 4.8 archive checksum, headless import, boot/menu smoke test and all eight unit tests: 8 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans. Test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49185237296/artifacts/16705024017. Android export is not covered by this run.
+Latest verified feature head: `1bf937fe83c601c569727f8fd5786d8e11eda0ea`. PR CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188205338 (success); push CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188199603 (success). The PR run verified the Godot 4.8 archive checksum, headless import, boot/menu smoke test and all eight unit tests: 8 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans. Test report artifact: see the `godot-test-reports` artifact attached to the PR run. Android Gradle debug APK and AAB output verification: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188199644 (success, attempt 2). APK artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188199644/artifacts/16707108704.
 
 ## Work in progress
-- Documentation and manager modularization have been synchronized on the feature branch.
-- Verify the Android debug APK workflow after enabling feature-branch push as an additional trigger; capture the artifact/run URL or exact failure.
-- Keep PR #1 open for owner review until Android export status is clear.
+- Phase 1 implementation and automated validation are complete on the feature branch.
+- PR #1 is open and green; owner-authorized regular merge commit is the remaining repository action.
+- Physical-device validation remains outside this CI evidence and has not been performed.
 
 ## Remaining tasks
-1. The available GitHub integration has no workflow-dispatch action. The Android workflow retains manual dispatch and phase1-* tag triggers, and now also runs on pushes to feature/phase1-foundation so export can be verified in CI.
-2. Verify Android SDK/template installation, Gradle export, APK artifact and target API 36; record the run URL or exact failure.
-3. Run the updated PR CI after the latest documentation and Android-workflow trigger changes.
-4. Update PR #1 and this continuity file with the latest evidence.
-5. Keep the PR open until the owner reviews the Android export limitation or the workflow succeeds.
+1. Merge PR #1 into main using the regular merge method (not squash or rebase); CI is green and the owner authorized self-merge when green.
+2. Do not begin Phase 2 until the Phase 1 merge is complete and the owner starts that phase.
 
 ## Known bugs and limitations
 - No local Godot executable was available to the implementation session; validation was performed on GitHub-hosted CI using Godot 4.8 stable.
 - Save backup rotation and recovery passed their GdUnit4 tests in CI; physical-device storage behavior remains unverified.
-- Android debug APK export remains NOT VERIFIED; the workflow trigger change is committed, but its export job has not yet completed.
+- Android debug APK export passed in CI; APK artifact is available from the run. The debug AAB output check also passed. No release-signed AAB was created.
 - The graphics profile and reduced-motion setting are persisted, but do not yet alter rendering or animation.
 - The menu scales DisplayServer safe-area insets into viewport margins and the Android preset disables edge-to-edge where supported; notch/cutout behavior is NOT VERIFIED on a device.
 - Null ad/billing adapters intentionally do not provide real integrations.
@@ -92,9 +89,12 @@ Latest verified feature-head CI evidence: commit `141515e12999c09e0457f94503777b
 - Actual result: **8 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans**.
 - Headless import: PASSED.
 - Boot/menu smoke command: `Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 30`; PASSED.
-- Latest successful PR CI run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49185237296 (feature head `141515e12999c09e0457f94503777b5d2151ab30`).
-- Uploaded test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49185141871/artifacts/16706300252.
-- Android debug APK export: NOT VERIFIED (manual workflow not triggered).
+- Latest successful PR CI run: ${runCI} (feature head `1bf937fe83c601c569727f8fd5786d8e11eda0ea`).
+- Uploaded test report: see the `godot-test-reports` artifact on ${runCI}.
+- Android debug APK Gradle export: PASSED; artifact: ${artifact}.
+- Gradle debug AAB output check: PASSED; the temporary debug-signed AAB was deleted after the non-empty-file check.
+- APK manifest: package `com.sayanjaligames.lostislands`, minSdk 29, targetSdk 36, compileSdk 36; APK contains arm64-v8a native libraries.
+- Android workflow run: ${runAPK} (success, attempt 2).
 - Physical device test: NOT RUN / NOT VERIFIED.
 
 ## Architecture decisions
@@ -106,10 +106,10 @@ See [DECISIONS.md](DECISIONS.md): D-001 engine; D-002 test framework; D-003 rend
 - Android SDK installation and debug export may expose template/preset issues.
 - Performance cannot be judged without representative-device profiling.
 - No project licence has been granted; external contributions are not authorized.
-- The repository is public: every committed file is world-readable. No credentials or private data may be committed.
+- The repository is public: every committed file is world-readable. No credentials or private data may be committed. Git LFS is not configured; binary assets are not yet present.
 
 ## NEXT EXACT TASK
-Verify the Android debug APK workflow on the feature branch, capture its run URL and APK artifact (or exact failure), and update PR #1. The latest pre-trigger CI run is green for eight unit tests. Do not begin Phase 2 until Phase 1 acceptance is evidenced or the owner explicitly accepts the remaining NOT VERIFIED export limitation.
+Merge PR #1 into main using a regular merge commit (owner-authorized because CI is green). Phase 2 is the next roadmap phase but must not start until the owner explicitly begins it.
 
 ## Instructions for the next session
 1. Fetch latest `main` and `feature/phase1-foundation`; do not assume branch heads from this note remain current.

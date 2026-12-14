@@ -7,7 +7,7 @@ This document is a planning checklist only. Phase 1 does not produce a signed re
 - [ ] Owner confirms final package ID. Current placeholder: `com.sayanjaligames.lostislands`.
 - [ ] Owner selects project licence and contribution/IP policy.
 - [ ] Review current Google Play target API policy; API 36+ is the verified baseline as of 2026-12-14.
-- [ ] Review current Google Play Billing Library support; version 8+ is required on the current date.
+- [ ] Review current Google Play Billing Library support; v8 is the minimum supported baseline on 2026-12-14 because v7's new-app/update deadline passed on 2026-08-31. Re-check before Phase 10.
 - [ ] Complete privacy/data-safety, content rating, ads declaration and purchase disclosures.
 - [ ] Confirm all assets have commercial-use rights and entries in ASSET_LICENSES.md.
 - [ ] Complete QA, security, performance and device compatibility phases.
@@ -16,7 +16,7 @@ This document is a planning checklist only. Phase 1 does not produce a signed re
 
 ## Signed AAB workflow plan (deferred)
 
-A signed-AAB GitHub Actions workflow is explicitly NOT part of Phase 1.
+A signed-AAB GitHub Actions workflow is explicitly NOT part of Phase 1. A temporary debug-signed AAB export was exercised only to verify Gradle AAB output; it was not uploaded as a release artifact and was deleted after the check.
 
 When authorized in the release-preparation phase:
 
@@ -33,6 +33,8 @@ No secrets or keystores are created or requested in this phase.
 ## Current Phase 1 evidence
 
 - Android debug APK workflow exists at `.github/workflows/android-debug.yml`.
-- Workflow has not been run/verified yet.
-- Signed AAB workflow does not exist by design.
+- Gradle debug APK workflow passed on feature head `1bf937fe83c601c569727f8fd5786d8e11eda0ea`: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188199644.
+- Debug APK artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188199644/artifacts/16707108704.
+- APK manifest inspection: package placeholder `com.sayanjaligames.lostislands`, minSdk 29, targetSdk 36, compileSdk 36, arm64-v8a.
+- Temporary debug AAB export-format check passed in the same run; no release-signing workflow exists by design.
 - No physical-device or Play Console test is claimed.

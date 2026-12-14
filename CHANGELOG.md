@@ -10,4 +10,4 @@ All notable project changes are recorded here. The project has not made a public
 - Added GdUnit4 test suite and GitHub Actions workflows for headless tests and Android debug APK export.
 - Added project, technical, design, QA, monetization, roadmap and release documentation.
 
-GitHub Actions verified Godot 4.8 headless import, boot/menu startup and all eight GdUnit4 tests (0 errors/failures). Android debug APK export remains NOT VERIFIED.
+GitHub Actions verified Godot 4.8 headless import, boot/menu startup and all eight GdUnit4 tests (0 errors/failures). The Gradle debug APK export and debug AAB output check passed; the APK manifest reports min API 29 and target API 36. The AAB check used an ephemeral debug key only; no release signing workflow is included.

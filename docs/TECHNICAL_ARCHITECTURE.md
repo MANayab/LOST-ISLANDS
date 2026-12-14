@@ -5,15 +5,15 @@
 - Godot Engine 4.8 stable.
 - GDScript, Godot scenes and resources.
 - Mobile renderer selected as the initial renderer; performance suitability is not yet measured.
-- Android export uses Gradle. Target API 36; minimum API 24.
+- Android export uses Gradle. Target API 36; minimum API 29 (verified from the exported APK manifest; satisfies the owner's minimum API 24+ guidance).
 - OpenJDK 17; Android SDK command-line tools, platform-tools, build-tools 36.1.0, platform android-36, NDK 29.0.14206865 and CMake 3.22.1.
 - GdUnit4 source pinned as a Git submodule in `vendor/gdUnit4-source`; `scripts/dev/install_test_framework.sh` copies the plugin payload into the ignored runtime directory `addons/gdUnit4` before Godot import and tests.
 
-Exact source URLs and access dates are in [DECISIONS.md](DECISIONS.md).
+Exact source URLs and access dates are in [DECISIONS.md](DECISIONS.md). Git LFS is not configured; binary art/audio/model assets are not yet introduced.
 
 ## Startup, safe area and navigation
 
-The main menu reads `DisplayServer.get_display_safe_area()`, scales safe insets into viewport margins and applies minimum content padding. Android edge-to-edge is disabled in the export preset where supported. Hardware cutout behavior still requires physical-device validation.
+The main menu reads `DisplayServer.get_display_safe_area()`, scales safe insets into viewport margins and applies minimum content padding. Android edge-to-edge is disabled in the export preset where supported. Hardware cutout behavior still requires physical-device validation. The debug APK export passed on GitHub Actions; a non-blocking missing-project-icon diagnostic remains because no placeholder icon was added.
 
 ## Startup and navigation
 
@@ -50,7 +50,7 @@ Only directories containing tracked files are created. Puzzle, island, creature,
 
 ## Security and privacy
 
-The public repository must contain no secrets, signing material or private data. No backend, analytics provider, ad SDK or billing SDK is integrated in Phase 1. The package ID is a placeholder pending owner confirmation; it becomes permanent after the first Play upload.
+The public repository must contain no secrets, signing material or private data. No backend, analytics provider, ad SDK or billing SDK is integrated in Phase 1. The Gradle APK and debug AAB build paths were exercised in CI; the AAB was only a temporary debug-signed verification output and was deleted after the existence check. The package ID is a placeholder pending owner confirmation; it becomes permanent after the first Play upload.
 
 ## Future architecture
 

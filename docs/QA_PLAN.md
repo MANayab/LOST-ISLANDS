@@ -23,7 +23,7 @@ Command:
 GODOT_REAL_BIN=/path/to/godot GODOT_BIN=scripts/dev/godot-headless bash addons/gdUnit4/runtest.sh -a tests/unit -rd artifacts
 ```
 
-Verified 2026-12-14 in GitHub Actions on feature head `141515e12999c09e0457f94503777b5d2151ab30`: 8 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped and 0 orphans. Headless import and boot/menu smoke test also passed. PR run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49185237296. Test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49185237296/artifacts/16705024017.
+Verified 2026-12-14 in GitHub Actions on feature head `1bf937fe83c601c569727f8fd5786d8e11eda0ea`: 8 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped and 0 orphans. Headless import and boot/menu smoke test also passed. PR run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188205338. Test report artifact: see the run's uploaded `godot-test-reports` artifact.
 
 ## Headless project validation
 
@@ -35,7 +35,7 @@ Then run the project with Godot to inspect boot and menu behavior. Headless impo
 
 ## Android validation
 
-The manual/tag/feature-branch CI export target is a debug APK. The Android workflow installs JDK 17 and the SDK packages recorded in DECISIONS.md, imports the project, installs the Gradle build template and runs Godot's Android debug export. Export is NOT VERIFIED until the workflow produces an artifact.
+Verified 2026-12-14 in GitHub Actions on feature head `1bf937fe83c601c569727f8fd5786d8e11eda0ea`: Gradle debug APK export passed and uploaded artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188199644/artifacts/16707108704. A second Gradle export-format check switched the preset to AAB, ran Godot's debug export, and passed a non-empty-file check; the temporary debug AAB was deleted after verification. This is not a release-signed AAB. APK manifest inspection confirmed package `com.sayanjaligames.lostislands`, minSdk 29, targetSdk 36, compileSdk 36 and arm64-v8a. Run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188199644.
 
 No physical-device test is claimed.
 
