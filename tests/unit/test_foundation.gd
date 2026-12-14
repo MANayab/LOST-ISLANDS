@@ -304,3 +304,17 @@ func test_autosave_failure_is_logged_and_retained_without_crash() -> void:
 	assert_bool(SaveManager._autosave_pending).is_true()
 	assert_int(DirAccess.remove_absolute(temp_directory)).is_equal(OK)
 	SaveManager._autosave_pending = false
+
+func test_economy_save_failure_rolls_back_balance_and_transaction_id() -> void:
+	var temp_directory := ProjectSettings.globalize_path("user://save.tmp")
+	assert_int(DirAccess.make_dir_absolute(temp_directory)).is_equal(OK)
+	var result := EconomyManager.apply_transaction("persist-failure", "quest:reward", {"heartlight": 9})
+	assert_str(result.status).is_equal("invalid")
+	assert_int(EconomyManager.get_balance("heartlight")).is_equal(0)
+	assert_bool(SaveManager.current_data.economy.applied_transaction_ids.has("persist-failure")).is_false()
+	assert_int(DirAccess.remove_absolute(temp_directory)).is_equal(OK)
+
+func test_valid_scene_change_requests_debounced_autosave() -> void:
+	assert_bool(SceneManager._prepare_scene_change("res://scenes/ui/main_menu.tscn")).is_true()
+	assert_bool(SaveManager._autosave_pending).is_true()
+	assert_bool(SceneManager._prepare_scene_change("res://scenes/missing_scene.tscn")).is_false()
