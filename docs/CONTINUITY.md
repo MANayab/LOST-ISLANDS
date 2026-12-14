@@ -183,3 +183,16 @@ Owner review of Phase 2B PR #9 after confirming its current head and required ch
 - Final documentation closeout branch tip `3f87b08a86c919d546826cf3fe1288995ceb1285` has green push CI https://github.com/MANayab/LOST-ISLANDS/actions/runs/49274704257, PR CI https://github.com/MANayab/LOST-ISLANDS/actions/runs/49274713142 and Android PR export https://github.com/MANayab/LOST-ISLANDS/actions/runs/49274713237 (artifact https://github.com/MANayab/LOST-ISLANDS/actions/runs/49274713237/artifacts/16744526844). GdUnit4 remains 33/33 passing.
 
 - Final PR #9 head `92a9227e4dcc6a60e78d52bf92024b02fc4d24e5` verified on 2026-12-14. Current main remains `3b40fc5c9cece14240d2054937b824a8c8b41832`; PR #9 is open and awaiting owner review. Push Godot CI https://github.com/MANayab/LOST-ISLANDS/actions/runs/49275563432 and PR Godot CI https://github.com/MANayab/LOST-ISLANDS/actions/runs/49275574262 both passed: 33 tests, 0 errors, failures, flaky, skipped or orphans. PR Android debug APK https://github.com/MANayab/LOST-ISLANDS/actions/runs/49275574219 passed on first attempt; artifact https://github.com/MANayab/LOST-ISLANDS/actions/runs/49275574219/artifacts/16745310906. Test report artifact https://github.com/MANayab/LOST-ISLANDS/actions/runs/49275563432/artifacts/16743728268. Current tracked-code identity search: `SAYANJALI` 0 results; `NEXUS` 0 results.
+
+
+## Phase 2B Android CI retry history — owner review addendum (2026-12-14)
+
+The following Android debug PR workflow attempts initially failed and succeeded after a retry. These are transient Gradle dependency-resolution failures, not successful first-attempt builds:
+
+- Commit `31facf57047add3e37e549d42b363e552fc4233b`: PR Android run [49269747920](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49269747920), successful after retry.
+- Commit `037afe2ae09fa34517dc7a2db33c8871a65a887f`: PR Android run [49273809047](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49273809047), successful after retry.
+- Commit `c2ae345`: PR Android run [49274685251](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49274685251), successful after retry.
+
+Recorded failure signature from the initial attempts: `org.jetbrains.kotlin.android` / Kotlin Gradle plugin `2.1.21` — plugin artifact not found in the configured Gradle plugin repositories. The subsequent reruns completed Gradle template installation, debug APK export and artifact upload. This retry history is retained as a known CI reliability issue; it is not represented as a source-code test failure.
+
+Current PR #9 head `8de3ab5b97e2a7f615ec5f51c9308451baaacd08` passed its Android PR workflow on the first attempt: [49281592682](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49281592682), artifact ID `16747069808`.
