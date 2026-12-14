@@ -50,7 +50,7 @@ func apply_transaction(transaction_id: String, source: String, deltas: Dictionar
 	# Keep the most recent 1,024 successful transaction IDs. A duplicate inside
 	# this rolling window is rejected; only IDs older than 1,024 later successes
 	# can be pruned.
-	if applied_ids.size() >= MAX_APPLIED_TRANSACTION_IDS:
+	while applied_ids.size() >= MAX_APPLIED_TRANSACTION_IDS:
 		applied_ids.pop_front()
 	applied_ids.append(transaction_id)
 
