@@ -11,6 +11,10 @@
 
 Exact source URLs and access dates are in [DECISIONS.md](DECISIONS.md).
 
+## Startup, safe area and navigation
+
+The main menu reads `DisplayServer.get_display_safe_area()`, scales safe insets into viewport margins and applies minimum content padding. Android edge-to-edge is disabled in the export preset where supported. Hardware cutout behavior still requires physical-device validation.
+
 ## Startup and navigation
 
 `project.godot` launches `scenes/boot/Boot.tscn`. The boot script loads settings and the local profile, then asks SceneManager to open the main menu. SceneManager owns scene transitions and handles Android Back by returning to the main menu or exiting from the menu.
