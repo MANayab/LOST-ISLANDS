@@ -65,9 +65,13 @@ func has_profile() -> bool:
 
 func _checksum(schema: int, save_revision: int, data: Dictionary) -> String:
 	var payload := {"schema_version": schema, "revision": save_revision, "data": data}
+	# JSON numbers are decoded as floats by Godot. Normalize through the same JSON
+	# round-trip before hashing so saved integers and loaded numbers hash identically.
+	var normalized = JSON.parse_string(JSON.stringify(payload, "", true, true))
+	var canonical := JSON.stringify(normalized, "", true, true)
 	var hash := HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
-	hash.update(JSON.stringify(payload).to_utf8_buffer())
+	hash.update(canonical.to_utf8_buffer())
 	return hash.finish().hex_encode()
 
 func _read_valid(path: String) -> Dictionary:
