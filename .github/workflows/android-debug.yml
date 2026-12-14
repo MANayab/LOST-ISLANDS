@@ -12,6 +12,7 @@ permissions:
 jobs:
   export-debug-apk:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -50,10 +51,8 @@ jobs:
           export/android/java_sdk_path = "$JAVA_HOME"
           export/android/android_sdk_path = "$ANDROID_HOME"
           EOF
-      - name: Install Gradle Android template
-        run: |
-          Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --import
-          Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --install-android-build-template
+      - name: Import project
+        run: Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --import
       - name: Create ephemeral debug signing key
         run: |
           mkdir -p "$HOME/.android"
@@ -64,10 +63,10 @@ jobs:
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey"
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=$DEBUG_PASSWORD"
           } >> "$GITHUB_ENV"
-      - name: Export debug APK
+      - name: Install Gradle template and export debug APK
         run: |
           mkdir -p build/android
-          Godot_v4.8-stable_linux.x86_64 --headless --path . --export-debug "Android" build/android/LOST-ISLANDS-debug.apk
+          Godot_v4.8-stable_linux.x86_64 --headless --path . --install-android-build-template --export-debug "Android" build/android/LOST-ISLANDS-debug.apk
       - name: Upload debug APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
