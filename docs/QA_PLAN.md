@@ -74,3 +74,31 @@ The final Phase 2B suite was re-run on current PR head `92a9227e4dcc6a60e78d52bf
 | Android | Gradle debug APK export and temporary debug AAB non-empty output verification in PR CI |
 
 **NOT VERIFIED:** Physical-device pause/kill timing, actual Android Back lifecycle on device, storage failure behavior on a real read-only filesystem, and power-loss interruption during OS-level rename. CI tests exercise the notification handlers and blocked temporary path in the headless runner; they do not substitute for device QA.
+
+
+## Phase 2C-1 navigation foundation acceptance matrix
+
+| Module | Automated checks required | Current status |
+|---|---|---|
+| NavigationStack | push, pop, replace, clear-to-root, root pop guard | Passed on code head `fa23460d919feffe2df2098dc5e8e0a904c44e55`; 44/44 tests in push and PR Godot CI |
+| ScreenRegistry | known ID resolves expected path; unknown ID rejected | Passed on code head `fa23460d919feffe2df2098dc5e8e0a904c44e55`; 44/44 tests in push and PR Godot CI |
+| BackButtonPolicy | boot ignore; root menu confirmation; sub-screen pop; modal close precedence | Passed on code head `fa23460d919feffe2df2098dc5e8e0a904c44e55`; 44/44 tests in push and PR Godot CI |
+| SceneManager transition | reduced-motion fade duration is shorter and non-zero | Passed on code head `fa23460d919feffe2df2098dc5e8e0a904c44e55`; 44/44 tests in push and PR Godot CI |
+| GameManager | boot → menu → playing → paused → playing → menu; invalid transition rejected | Passed on code head `fa23460d919feffe2df2098dc5e8e0a904c44e55`; 44/44 tests in push and PR Godot CI |
+| Autosave lifecycle | force flush before scene change and on confirmed exit; existing pause/focus/close/Android Back tests retained | Passed on code head `fa23460d919feffe2df2098dc5e8e0a904c44e55`; 44/44 tests in push and PR Godot CI |
+| Integration smoke | headless import and boot → main menu startup | Passed in exact code-head push and PR Godot CI |
+| Android | Gradle debug APK export, debug AAB output verification and artifact upload | Passed on exact code head in PR run `49318080336`; artifact `16768802658` |
+
+Phase 2B baseline is 33 GdUnit4 tests (9 EconomyManager, 6 autosave/lifecycle, 18 save/schema/recovery/settings/service baseline). Phase 2C-1 adds 11 tests: 1 NavigationStack, 1 ScreenRegistry, 4 BackButtonPolicy, 4 SceneManager (reduced-motion timing, scene-change flush, exit flush, and pop-target regression), and 1 GameManager state-machine test. The EventBus has no dedicated test. Total: 44. Exact code-head logs report 44/44 passed, with 0 errors, failures, flaky, skipped or orphaned tests. No coverage percentage is claimed.
+
+**NOT VERIFIED without owner/device evidence:** Android hardware Back/quit dialog behavior; touch and safe-area rendering on physical devices; visual fade quality and reduced-motion accessibility; actual interactive navigation under exported Android APK; OS termination during suspension. No device behavior is claimed.
+
+
+### Phase 2C-1 exact code-head evidence
+
+Code head `fa23460d919feffe2df2098dc5e8e0a904c44e55`:
+- Push Godot CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49318064221 — 44/44 passed.
+- PR Godot CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49318080308 — 44/44 passed.
+- PR Android debug APK: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49318080336 — passed; debug APK artifact ID `16768802658`; debug AAB output verification passed.
+- Module counts: EconomyManager 9; autosave/lifecycle 6; save/schema/recovery/settings/service baseline 18; NavigationStack 1; ScreenRegistry 1; BackButtonPolicy 4; SceneManager 4; GameManager 1; GameEventBus 0 dedicated tests. Total 44.
+- Physical-device behavior and local Godot execution remain NOT VERIFIED.
