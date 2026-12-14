@@ -32,7 +32,7 @@ jobs:
           echo "b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78  /tmp/export_templates.tpz" | sha256sum -c -
           mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable"
           unzip -q /tmp/export_templates.tpz -d /tmp/godot-export-templates
-          template_root="$(find /tmp/godot-export-templates -type f -name android_source.zip -printf '%h\\n' | head -n 1)"
+          template_root="$(find /tmp/godot-export-templates -type f -name android_source.zip -printf '%h\n' | head -n 1)"
           test -n "$template_root"
           cp "$template_root"/* "$HOME/.local/share/godot/export_templates/4.8.stable/"
       - name: Install Android SDK packages
