@@ -36,7 +36,7 @@ No secrets or keystores are created or requested in this phase.
 - Android debug APK workflow exists at `.github/workflows/android-debug.yml`.
 - Gradle debug APK workflow passed on implementation head `e153d8519f7c65fd5de1ed24a21f76277e20ef88`: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189539180.
 - Debug APK artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189539180/artifacts/16707596792.
-- APK manifest inspection: package placeholder `com.nayabgames.lostislands`, minSdk 29, targetSdk 36, compileSdk 36, arm64-v8a.
+- Historical APK manifest inspection: minSdk 29, targetSdk 36, compileSdk 36, arm64-v8a. The APK predates the identity correction; rerun Android export to verify the corrected placeholder.
 - Temporary debug AAB export-format check passed in the same run; run details: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189539180. No release-signing workflow exists by design.
 - No physical-device or Play Console test is claimed.
 

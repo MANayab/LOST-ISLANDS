@@ -101,7 +101,7 @@ PR #1 merged to main using a regular merge commit `4e838881ee1479c182c427fbdf3d1
 - Uploaded test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189544438/artifacts/16707702141.
 - Android debug APK Gradle export: PASSED; artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189539180/artifacts/16707596792.
 - Gradle debug AAB output check: PASSED; the temporary debug-signed AAB was deleted after the non-empty-file check.
-- APK manifest: package `com.nayabgames.lostislands`, minSdk 29, targetSdk 36, compileSdk 36; APK contains arm64-v8a native libraries.
+- Historical Phase 1 APK manifest: minSdk 29, targetSdk 36, compileSdk 36; APK contains arm64-v8a native libraries. Its package metadata predates the identity correction; a fresh Android export is required to verify the corrected placeholder.
 - Android workflow run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189539180 (success).
 - Post-merge main CI after PR #1: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189911459 (success, SHA `4e838881ee1479c182c427fbdf3d16d3b2b05f66`).
 - Latest main CI after documentation PR #2: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49190187661 (success, main SHA `6e0f3c5b9720348e34856b9036e3f890271be0c3`); 8 tests passed, 0 errors/failures.
