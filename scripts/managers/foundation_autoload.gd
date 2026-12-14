@@ -15,8 +15,13 @@ var current_data: Dictionary = {}
 var revision := 0
 var profile_loaded := false
 var main_save_invalid := false
+var ad_service: AdService
+var billing_service: BillingService
 
 func _ready() -> void:
+	if name == "GameManager":
+		ad_service = NullAdService.new()
+		billing_service = NullBillingService.new()
 	if name == "SceneManager":
 		set_process_unhandled_key_input(true)
 
