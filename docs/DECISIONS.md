@@ -94,3 +94,18 @@
 - **Decision:** The sole studio/publisher identity is **NAYAB GAMES**. No former studio or corporate identity is associated with this project.
 - **Consequences:** Update the rights notice to `Copyright (c) 2026 NAYAB GAMES. All rights reserved.` and replace the Android package ID placeholder with `com.nayabgames.lostislands`, pending owner confirmation and permanent after first Play upload. Do not use the superseded identity again.
 - **Source:** Owner correction, 2026-12-14.
+
+## D-008 — Typed save schema and Phase 1 compatibility
+
+- **Date:** 2026-12-14
+- **Status:** Accepted for Phase 2A
+- **Context:** Phase 1 already shipped a schema-version-1 JSON envelope whose `data` object is flat: `heartlight`, `inventory` and `progress`. The Phase 2 typed save contract cannot reuse version 1 without silently changing the meaning of existing v1 saves.
+- **Decision:** Keep the actual Phase 1 format as schema v1 and introduce the typed-section contract as schema v2. Use ordered migrations v0 → v1 → v2. Map the Phase 1 Heartlight value into `economy.balances.heartlight` and retain the entire original Phase 1 data dictionary under `legacy_phase1` so inventory, progress and unrecognized legacy fields survive load/rewrite. The v2 sections are `profile`, `settings` reference, `economy` (balances and `applied_transaction_ids`), `progression`, `islands`, `creatures`, `quests`, `daily`, `stats`, `flags` and `legacy_phase1`.
+- **Validation:** A pure `SaveSchema` RefCounted class validates section types and numeric bounds. SaveManager verifies the envelope checksum before migration, validates the migrated data, and writes the new v2 envelope. Invalid main/backup saves are preserved before fallback. The checksum remains accidental-corruption detection only.
+- **Scope boundary:** Persisting the transaction-ID array is part of the schema only. Transaction application/idempotency lifecycle, atomic transaction behavior and debounced lifecycle autosave remain Phase 2B. Navigation and settings UI/runtime effects remain Phase 2C.
+- **Evidence:** GitHub Actions PR run https://github.com/MANayab/LOST-ISLANDS/actions/runs/49201896963 and push run https://github.com/MANayab/LOST-ISLANDS/actions/runs/49201893014 passed on commit `a1c2a5585fa86d2ef35a85304186474e4ec6b537`; 15 GdUnit4 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans. The Phase 1 fixture test verifies load and rewrite to v2 while retaining the original inventory/progress payload.
+- **Sources (Godot 4.8 APIs checked 2026-12-14):**
+  - JSON: https://docs.godotengine.org/en/4.8/classes/class_json.html
+  - FileAccess: https://docs.godotengine.org/en/4.8/classes/class_fileaccess.html
+  - DirAccess: https://docs.godotengine.org/en/4.8/classes/class_diraccess.html
+  - RefCounted: https://docs.godotengine.org/en/4.8/classes/class_refcounted.html
