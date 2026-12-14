@@ -6,6 +6,7 @@ func before_test() -> void:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	SaveManager.current_data = {}
 	SaveManager.revision = 0
+	SaveManager.main_save_invalid = false
 	EconomyManager.balances = {"heartlight": 0}
 	EconomyManager.applied_transactions = {}
 
