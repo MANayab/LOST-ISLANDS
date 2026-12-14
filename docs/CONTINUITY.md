@@ -60,7 +60,7 @@ Implementation commits on feature branch:
 - `7a02f6b624da9f0d601749f5f2e55a15f99224d8` — disable edge-to-edge in the Android preset where supported.
 - `a56670dc3ed6dff6c0d4ebd5eeaf429950ed4f5c` — generate an ephemeral random debug-signing password in the Android workflow.
 
-Latest GitHub Actions evidence for the current feature head `1818a9a1f570a6ffd5af68037b13bcd08309e165`: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184555134. This PR run verified the Godot 4.8 archive checksum, headless import, boot/menu smoke test and all eight unit tests. Result: 8 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans. Test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184555134/artifacts/16704888520. Android export is not covered by this run.
+Latest GitHub Actions evidence for feature head `f26dff37f4fc2b795f1a3375ed54c7e3a37223ac`: PR run https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184811181. This run verified the Godot 4.8 archive checksum, headless import, boot/menu smoke test and all eight unit tests. Result: 8 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans. Test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184811181/artifacts/16705229688. Android export is not covered by this run.
 
 ## Work in progress
 - Documentation and manager modularization have been synchronized on the feature branch.
