@@ -75,7 +75,7 @@ GitHub Actions evidence: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49
 - Save backup rotation and recovery passed their GdUnit4 tests in CI; physical-device storage behavior remains unverified.
 - The shared autoload script is a compact Phase 1 arrangement; review modularization in Phase 2.
 - The graphics profile and reduced-motion setting are persisted, but do not yet alter rendering or animation.
-- Safe-area behavior uses non-edge-to-edge system UI plus content margins; notch/cutout behavior is NOT VERIFIED on a device.
+- The menu scales DisplayServer safe-area insets into viewport margins and the Android preset disables edge-to-edge where supported; notch/cutout behavior is NOT VERIFIED on a device.
 - Null ad/billing adapters intentionally do not provide real integrations.
 - Economy transaction history is in-memory only.
 - No puzzle, island, creature, quest or gameplay demo feature has been created.
