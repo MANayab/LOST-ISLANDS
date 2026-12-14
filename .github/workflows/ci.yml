@@ -1,0 +1,39 @@
+name: Godot CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository and pinned GdUnit4 submodule
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          submodules: recursive
+      - name: Download and verify Godot 4.8 stable
+        run: |
+          curl --fail --location --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o /tmp/godot.zip
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  /tmp/godot.zip" | sha256sum -c -
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.8-stable_linux.x86_64
+          echo "/tmp/godot" >> "$GITHUB_PATH"
+      - name: Import project headlessly
+        run: Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --import
+      - name: Run GdUnit4 tests
+        run: |
+          mkdir -p artifacts
+          Godot_v4.8-stable_linux.x86_64 --headless --path . -s addons/gdUnit4/runtest.sh -a res://tests/unit -rd res://artifacts
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: godot-test-reports
+          path: artifacts/
+          if-no-files-found: warn
