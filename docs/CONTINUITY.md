@@ -31,7 +31,7 @@ Hybrid 2D+3D adventure/puzzle/world-restoration game. Five islands: Verdant Have
 - `scripts/services/service_adapters.gd`
 - `scripts/economy/economy_manager.gd`
 - `tests/unit/test_foundation.gd`
-- `addons/gdUnit4` (pinned Git submodule)
+- `vendor/gdUnit4-source` (pinned GdUnit4 Git submodule), copied to `addons/gdUnit4` by `scripts/dev/install_test_framework.sh`
 - `.github/workflows/ci.yml`, `.github/workflows/android-debug.yml`
 - `docs/` project baseline documents
 - Empty target directories are intentionally not committed. Puzzle, islands, creatures, quests, assets and integration-test folders will be added only when real approved files exist.
@@ -79,7 +79,7 @@ These SHAs evidence GitHub commits only. They do not prove engine import, test p
 
 ## Test results
 - Seven GdUnit4 test cases are authored: save/load round-trip; corrupt-main backup fallback; both-corrupt fresh profile/preservation; v0-to-v1 migration; settings persistence; economy idempotency; negative-balance rejection.
-- Test command: `GODOT_BIN=/path/to/godot ./addons/gdUnit4/runtest.sh -a tests/unit -rd artifacts`.
+- Test command: `GODOT_REAL_BIN=/path/to/godot GODOT_BIN=scripts/dev/godot-headless ./addons/gdUnit4/runtest.sh -a tests/unit -rd artifacts`.
 - Actual pass/fail counts: NOT VERIFIED (not run).
 - Headless import: NOT VERIFIED.
 - Android debug APK export: NOT VERIFIED.
