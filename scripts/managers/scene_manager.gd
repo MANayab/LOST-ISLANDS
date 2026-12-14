@@ -12,7 +12,7 @@ enum NavigationOperation {
 const NORMAL_FADE_SECONDS := 0.22
 const REDUCED_FADE_SECONDS := 0.08
 
-var navigation_stack: Array[Dictionary] = []
+var navigation_stack := NavigationStack.new()
 var modal_open := false
 var _transition_active := false
 var _fade_layer: CanvasLayer
@@ -20,21 +20,16 @@ var _fade_rect: ColorRect
 
 func _ready() -> void:
 	set_process_unhandled_key_input(true)
-	navigation_stack.append(_entry("boot"))
-
-func _entry(screen_id: String, data: Dictionary = {}) -> Dictionary:
-	return {"screen_id": screen_id, "data": data.duplicate(true)}
+	navigation_stack.clear_to_root("boot")
 
 static func transition_duration(reduced_motion: bool) -> float:
 	return REDUCED_FADE_SECONDS if reduced_motion else NORMAL_FADE_SECONDS
 
 func stack_depth() -> int:
-	return navigation_stack.size()
+	return navigation_stack.depth()
 
 func current_screen_id() -> String:
-	if navigation_stack.is_empty():
-		return ""
-	return str(navigation_stack.back().screen_id)
+	return str(navigation_stack.current().get("screen_id", ""))
 
 func push(screen_id: String, data: Dictionary = {}) -> bool:
 	return await navigate(screen_id, NavigationOperation.PUSH, data)
@@ -92,18 +87,13 @@ func navigate(screen_id: String, operation: NavigationOperation = NavigationOper
 	await get_tree().scene_changed
 	match operation:
 		NavigationOperation.PUSH:
-			navigation_stack.append(_entry(screen_id, data))
+			navigation_stack.push(screen_id, data)
 		NavigationOperation.POP:
-			if navigation_stack.size() > 1:
-				navigation_stack.pop_back()
+			navigation_stack.pop()
 		NavigationOperation.REPLACE:
-			if navigation_stack.is_empty():
-				navigation_stack.append(_entry(screen_id, data))
-			else:
-				navigation_stack[navigation_stack.size() - 1] = _entry(screen_id, data)
+			navigation_stack.replace(screen_id, data)
 		NavigationOperation.CLEAR_TO_ROOT:
-			navigation_stack.clear()
-			navigation_stack.append(_entry(screen_id, data))
+			navigation_stack.clear_to_root(screen_id, data)
 	GameEventBus.publish_screen_changed(screen_id)
 	_update_game_state(screen_id)
 	await _fade_to(0.0, transition_duration(reduced_motion))
