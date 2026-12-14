@@ -8,7 +8,7 @@
 - Repository: https://github.com/MANayab/LOST-ISLANDS
 - Default branch: main
 - Phase 1 implementation branch: `feature/phase1-foundation` (merged; retained for audit).
-- Latest documentation closeout branch: `docs/phase1-closeout` (merged). Studio identity correction and the tracked-file follow-up sweep are recorded in merged/pending identity PRs; no Phase 2 implementation is active.
+- Latest documentation closeout branch: `docs/phase1-closeout` (merged). Studio identity correction and the tracked-file follow-up sweep were merged in PRs #4 and #5; no Phase 2 implementation is active.
 
 ## Business objective
 Create sustainable Google Play revenue from an original Android game using free/open-source development tools. The only planned mandatory cost is Play Console registration. No paid engine, asset, API, backend or subscription is approved.
