@@ -42,7 +42,7 @@ Hybrid 2D+3D adventure/puzzle/world-restoration game. Five islands: Verdant Have
 - Empty target directories are intentionally not committed. Puzzle, islands, creatures, quests, assets and integration-test folders will be added only when real approved files exist.
 
 ## Current phase
-**Phase 1 — GitHub repository foundation and Godot project setup: COMPLETE.** PR #1 was merged to `main` using regular merge commit `4e838881ee1479c182c427fbdf3d16d3b2b05f66`. Identity correction and continuity closeout PRs #4, #5 and #6 are merged. **Phase 2 — Game architecture, navigation, save system and settings: AUTHORIZED AND IN PROGRESS.** Phase 3+ is not authorized.
+**Phase 1 — GitHub repository foundation and Godot project setup: COMPLETE.** Identity correction and continuity closeout PRs #4, #5 and #6 are merged. PR #7 docs closeout merged at `ee4860e35e60f3a5fa15d270f33829796a309b0f`. **Phase 2 — Game architecture, navigation, save system and settings: AUTHORIZED AND IN PROGRESS.** 2A implementation is in PR #8; 2B/2C have not started. Phase 3+ is not authorized.
 
 ## Completed work with evidence
 
@@ -80,7 +80,7 @@ PR #1 merged to main using a regular merge commit `4e838881ee1479c182c427fbdf3d1
 ## Work in progress
 - Phase 1 implementation and automated validation are complete and merged.
 - PRs #4, #5 and #6 complete the identity correction and continuity closeout.
-- Phase 2 is authorized; 2A/2B/2C have not yet been implemented.
+- Phase 2 is authorized; 2A is implemented on branch `feature/phase2a-save-schema` and is under PR #8 review; 2B and 2C have not started.
 - No local clone is available: `git clone --quiet --no-checkout https://github.com/MANayab/LOST-ISLANDS.git /tmp/lost-islands-phase2-session` failed with `Could not resolve host: github.com`. GitHub Actions is the test runner; its results must be reported as CI.
 
 ## Remaining tasks
@@ -117,7 +117,7 @@ PR #1 merged to main using a regular merge commit `4e838881ee1479c182c427fbdf3d1
 - Physical device test: NOT RUN / NOT VERIFIED.
 
 ## Architecture decisions
-See [DECISIONS.md](DECISIONS.md): D-001 engine; D-002 test framework; D-003 renderer; D-004 package ID; D-005 licence; D-006 save format; D-007 studio/publisher identity. Package placeholder is `com.nayabgames.lostislands`, pending owner confirmation and permanent after first Play upload. No project LICENSE file is added; all rights reserved.
+See [DECISIONS.md](DECISIONS.md): D-001 engine; D-002 test framework; D-003 renderer; D-004 package ID; D-005 licence; D-006 Phase 1 save format; D-007 studio/publisher identity; D-008 typed save schema v2 and Phase 1 compatibility. Package placeholder is `com.nayabgames.lostislands`, pending owner confirmation and permanent after first Play upload. No project LICENSE file is added; all rights reserved.
 
 ## Risks
 - Godot 4.8 is newly released; official archive/template checksums and actual Gradle debug APK plus debug AAB output have now been verified in CI.
@@ -134,7 +134,7 @@ See [DECISIONS.md](DECISIONS.md): D-001 engine; D-002 test framework; D-003 rend
 - Graphics/reduced-motion runtime effects and durable economy history are known Phase 1 limitations scheduled for Phase 2.
 
 ## NEXT EXACT TASK
-Phase 2A — pure save schema v1 build/validation/migration classes and fixtures, on a fresh branch from current main, with small commits and CI verification.
+Owner review of Phase 2A PR #8 after confirming the current head and green PR check. Do not start 2B until separately authorized.
 
 ## Instructions for the next session
 1. Fetch latest `main`; Phase 1 branch `feature/phase1-foundation` is merged and must not be treated as an active work branch.
@@ -144,3 +144,18 @@ Phase 2A — pure save schema v1 build/validation/migration classes and fixtures
 5. Phase 1 PR #1 and documentation closeout PR #2 are merged; create a new focused feature branch from current `main` for future authorized work.
 6. Do not add a project licence, paid service, real ad/billing SDK, secret, keystore or Phase 2+ gameplay.
 7. After Phase 1 CI and acceptance are green and the PR is merged, the next roadmap phase is Phase 2: Game architecture, navigation, save system and settings.
+
+## Phase 2A implementation update — 2026-12-14
+
+- PR #7 docs closeout is merged by regular merge commit `ee4860e35e60f3a5fa15d270f33829796a309b0f`. Main was verified at that SHA before Phase 2A branch creation.
+- 2A branch: `feature/phase2a-save-schema`, created fresh from that main SHA.
+- Current 2A PR: https://github.com/MANayab/LOST-ISLANDS/pull/8 (open for owner review; not merged). Current implementation/test head: `840e4fb4c07d87a298c184449adf7d09b015dfdf`; current PR branch tip: `072a253fcb97e72203c87c0bf6e80e9dd35039a0` (documentation-only follow-up).
+- CI on implementation/test head `840e4fb`: push run https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202517981 (success); PR run https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202525457 (success on exact PR head). Both ran Godot 4.8 headless import, boot/menu smoke test and GdUnit4: 20 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans. Test report artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202517981/artifacts/16713167444. The current docs-only branch tip `072a253` also passed push run https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202651554 and PR run https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202656672 with the same 20/20 test result; artifact https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202651554/artifacts/16713172750.
+- Phase 2A code includes pure typed schema validation, ordered v0→v1→v2 migration, SaveManager v2 validation/recovery, preservation of corrupt main/backup files, stale-temp ignoring and a Phase 1-format fixture proving the original player payload survives load and rewrite.
+- Compatibility decision D-008: Phase 1 schema v1 remains the flat `heartlight/inventory/progress` envelope; typed sections use schema v2. Original Phase 1 payload is retained under `legacy_phase1`.
+- Applied transaction IDs are persisted as a schema field only. Transaction behavior, atomic transaction application, ID pruning and lifecycle/debounced autosave are not started (2B). Navigation/settings UI/runtime effects are not started (2C).
+- Android APK workflow did not run for this 2A change; no new APK evidence is claimed. Physical Android device testing remains NOT VERIFIED.
+- Local clone attempt remains unavailable (DNS resolution failure for github.com); GitHub Actions is the test runner. No local Godot tests are claimed.
+- Test coverage also includes missing envelope keys, wrong envelope field types, empty save files, a blocked temp-path write failure, and persistence of the applied-transaction-ID array. The blocked temp-path test verifies graceful write failure, not OS-level read-only permission semantics.
+- Earlier CI failures were corrected before the current green head: a GDScript static type inference error in a migration test; stale Phase 1 flat-shape assertions in the old save tests; and a fresh-profile assertion still reading the old flat Heartlight field. Current head has green push and PR CI.
+- 2A status: implementation complete and PR open for owner review. 2B and 2C have not started. Do not start 2B without separate authorization.

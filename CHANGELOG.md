@@ -2,6 +2,14 @@
 
 All notable project changes are recorded here. The project has not made a public gameplay release.
 
+## Unreleased — Phase 2A save schema
+
+- Added a pure typed save schema v2 with section/type/range validation and ordered v0 → v1 → v2 migrations.
+- Preserved Phase 1 schema-v1 player data during migration by mapping Heartlight and retaining the complete original payload under `legacy_phase1`.
+- Integrated schema validation and corrupt-main/backup recovery into SaveManager; stale temporary writes are ignored and invalid save files are preserved.
+- Added a Phase 1-format fixture and load/rewrite regression test, plus malformed/missing/wrong-type envelopes, empty-file, blocked-write, transaction-ID structure, recovery and numeric-bound tests.
+- CI on PR #8 current head `072a253fcb97e72203c87c0bf6e80e9dd35039a0`: 20 GdUnit4 test cases, 0 errors/failures; headless import and boot/menu smoke test passed. PR remains open for owner review. PR run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202656672; push run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202651554; test artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202651554/artifacts/16713172750.
+
 ## Unreleased — Phase 1 foundation
 
 - Established Godot 4.8 project configuration with portrait orientation and Mobile renderer.

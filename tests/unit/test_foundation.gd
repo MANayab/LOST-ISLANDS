@@ -1,31 +1,38 @@
 extends GdUnitTestSuite
 
 func before_test() -> void:
-	for path in ["user://save.json", "user://save.bak", "user://save.tmp", "user://save.corrupt.json", "user://settings.cfg"]:
+	for path in ["user://save.json", "user://save.bak", "user://save.tmp", "user://save.corrupt.json", "user://save.backup.corrupt.json", "user://settings.cfg"]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var temp_directory := ProjectSettings.globalize_path("user://save.tmp")
+	if DirAccess.dir_exists_absolute(temp_directory):
+		DirAccess.remove_absolute(temp_directory)
 	SaveManager.current_data = {}
 	SaveManager.revision = 0
 	SaveManager.main_save_invalid = false
+	SaveManager.main_save_preserved = false
 	EconomyManager.balances = {"heartlight": 0}
 	EconomyManager.applied_transactions = {}
 
 func test_save_load_round_trip() -> void:
-	SaveManager.current_data = {"heartlight": 12, "inventory": ["mossling"], "progress": {"verdant": 1}}
+	SaveManager.current_data = SaveSchema.default_data()
+	SaveManager.current_data.economy.balances.heartlight = 12
+	SaveManager.current_data.legacy_phase1 = {"inventory": ["mossling"], "progress": {"verdant": 1}}
 	assert_bool(SaveManager.save_game()).is_true()
 	var loaded := SaveManager.load_game()
-	assert_int(int(loaded.heartlight)).is_equal(12)
-	assert_array(loaded.inventory).contains("mossling")
+	assert_int(int(loaded.economy.balances.heartlight)).is_equal(12)
+	assert_array(loaded.legacy_phase1.inventory).contains("mossling")
 
 func test_corrupt_main_falls_back_to_backup() -> void:
-	SaveManager.current_data = {"heartlight": 4, "inventory": [], "progress": {}}
+	SaveManager.current_data = SaveSchema.default_data()
+	SaveManager.current_data.economy.balances.heartlight = 4
 	assert_bool(SaveManager.save_game()).is_true()
-	SaveManager.current_data.heartlight = 9
+	SaveManager.current_data.economy.balances.heartlight = 9
 	assert_bool(SaveManager.save_game()).is_true()
 	var file := FileAccess.open("user://save.json", FileAccess.WRITE)
 	file.store_string("{corrupt")
 	file.close()
-	assert_int(int(SaveManager.load_game().heartlight)).is_equal(4)
+	assert_int(int(SaveManager.load_game().economy.balances.heartlight)).is_equal(4)
 	assert_bool(FileAccess.file_exists("user://save.corrupt.json")).is_true()
 
 func test_both_corrupt_create_fresh_profile_and_preserve_main() -> void:
@@ -35,17 +42,18 @@ func test_both_corrupt_create_fresh_profile_and_preserve_main() -> void:
 	var backup := FileAccess.open("user://save.bak", FileAccess.WRITE)
 	backup.store_string("broken-backup")
 	backup.close()
-	assert_int(int(SaveManager.load_game().heartlight)).is_equal(0)
+	assert_int(int(SaveManager.load_game().economy.balances.heartlight)).is_equal(0)
+	assert_bool(FileAccess.file_exists("user://save.backup.corrupt.json")).is_true()
 	assert_bool(FileAccess.file_exists("user://save.corrupt.json")).is_true()
 	var preserved := FileAccess.open("user://save.corrupt.json", FileAccess.READ)
 	assert_str(preserved.get_as_text()).is_equal("broken-main")
 	preserved.close()
 
-func test_migration_v0_to_v1() -> void:
-	var migrated := SaveManager.migrate_payload({"schema_version": 0, "revision": 3, "checksum": "legacy", "data": {"heartlight": 7}})
-	assert_int(migrated.schema_version).is_equal(1)
-	assert_int(migrated.data.heartlight).is_equal(7)
-	assert_array(migrated.data.inventory).is_empty()
+func test_migration_v0_to_v2() -> void:
+	var migrated: Dictionary = SaveSchema.migrate_payload({"schema_version": 0, "revision": 3, "checksum": "legacy", "data": {"heartlight": 7}})
+	assert_int(migrated.schema_version).is_equal(2)
+	assert_int(int(migrated.data.economy.balances.heartlight)).is_equal(7)
+	assert_int(int(migrated.data.legacy_phase1.heartlight)).is_equal(7)
 
 func test_settings_persistence() -> void:
 	SettingsManager.settings.master_volume = 0.35
@@ -70,3 +78,118 @@ func test_economy_rejects_negative_balance() -> void:
 func test_null_services_are_default_adapters() -> void:
 	assert_bool(GameManager.ad_service is NullAdService).is_true()
 	assert_bool(GameManager.billing_service is NullBillingService).is_true()
+
+func test_save_schema_defaults_and_validation() -> void:
+	var defaults := SaveSchema.default_data()
+	assert_bool(SaveSchema.validate_data(defaults)).is_true()
+	assert_array(defaults.economy.applied_transaction_ids).is_empty()
+
+func test_save_schema_rejects_malformed_sections() -> void:
+	var malformed := SaveSchema.default_data()
+	malformed.economy.applied_transaction_ids = "not-an-array"
+	assert_bool(SaveSchema.validate_data(malformed)).is_false()
+	malformed = SaveSchema.default_data()
+	malformed.profile.play_time = -1
+	assert_bool(SaveSchema.validate_data(malformed)).is_false()
+
+func test_phase1_fixture_migrates_without_losing_original_player_data() -> void:
+	var fixture_text := FileAccess.get_file_as_string("res://tests/fixtures/phase1_save_v1.json")
+	var fixture_value = JSON.parse_string(fixture_text)
+	assert_bool(typeof(fixture_value) == TYPE_DICTIONARY).is_true()
+	var fixture: Dictionary = fixture_value
+	fixture["checksum"] = SaveManager._checksum(1, int(fixture.revision), fixture.data)
+	var migrated: Dictionary = SaveSchema.migrate_payload(fixture)
+	assert_int(int(migrated.schema_version)).is_equal(2)
+	assert_bool(SaveSchema.validate_data(migrated.data)).is_true()
+	assert_int(int(migrated.data.economy.balances.heartlight)).is_equal(17)
+	assert_array(migrated.data.legacy_phase1.inventory).contains("mossling")
+	assert_int(int(migrated.data.legacy_phase1.progress.verdant)).is_equal(2)
+
+func test_phase1_save_is_loaded_and_rewritten_as_v2_without_data_loss() -> void:
+	var fixture_value = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/phase1_save_v1.json"))
+	var fixture: Dictionary = fixture_value
+	fixture["checksum"] = SaveManager._checksum(1, int(fixture.revision), fixture.data)
+	var file := FileAccess.open("user://save.json", FileAccess.WRITE)
+	file.store_string(JSON.stringify(fixture))
+	file.close()
+
+	var loaded := SaveManager.load_game()
+	assert_int(int(loaded.economy.balances.heartlight)).is_equal(17)
+	assert_array(loaded.legacy_phase1.inventory).contains("mossling")
+	assert_int(int(loaded.legacy_phase1.progress.verdant)).is_equal(2)
+	assert_bool(SaveManager.save_game()).is_true()
+
+	var rewritten_file := FileAccess.open("user://save.json", FileAccess.READ)
+	var rewritten = JSON.parse_string(rewritten_file.get_as_text())
+	rewritten_file.close()
+	assert_int(int(rewritten.schema_version)).is_equal(2)
+	assert_bool(SaveSchema.validate_data(rewritten.data)).is_true()
+	assert_array(rewritten.data.legacy_phase1.inventory).contains("sunpetal")
+	assert_int(int(rewritten.data.economy.balances.heartlight)).is_equal(17)
+
+func test_stale_temp_file_is_ignored_during_load() -> void:
+	SaveManager.current_data = SaveSchema.default_data()
+	SaveManager.current_data.economy.balances.heartlight = 23
+	assert_bool(SaveManager.save_game()).is_true()
+	var temp := FileAccess.open("user://save.tmp", FileAccess.WRITE)
+	temp.store_string("interrupted-write")
+	temp.close()
+	assert_int(int(SaveManager.load_game().economy.balances.heartlight)).is_equal(23)
+
+func test_checksum_failure_recovers_backup_and_preserves_corrupt_main() -> void:
+	SaveManager.current_data = SaveSchema.default_data()
+	SaveManager.current_data.economy.balances.heartlight = 4
+	assert_bool(SaveManager.save_game()).is_true()
+	SaveManager.current_data.economy.balances.heartlight = 9
+	assert_bool(SaveManager.save_game()).is_true()
+	var file := FileAccess.open("user://save.json", FileAccess.READ)
+	var tampered = JSON.parse_string(file.get_as_text())
+	file.close()
+	tampered.data.economy.balances.heartlight = 99
+	file = FileAccess.open("user://save.json", FileAccess.WRITE)
+	file.store_string(JSON.stringify(tampered))
+	file.close()
+	assert_int(int(SaveManager.load_game().economy.balances.heartlight)).is_equal(4)
+	assert_bool(FileAccess.file_exists("user://save.corrupt.json")).is_true()
+
+func test_schema_rejects_non_finite_and_unsafe_large_numbers() -> void:
+	var malformed := SaveSchema.default_data()
+	malformed.profile.play_time = INF
+	assert_bool(SaveSchema.validate_data(malformed)).is_false()
+	malformed.profile.play_time = 1.0e100
+	assert_bool(SaveSchema.validate_data(malformed)).is_false()
+
+func test_missing_envelope_key_is_rejected_and_preserved() -> void:
+	var file := FileAccess.open("user://save.json", FileAccess.WRITE)
+	file.store_string(JSON.stringify({"schema_version": 2, "checksum": "invalid", "data": {}}))
+	file.close()
+	assert_int(int(SaveManager.load_game().economy.balances.heartlight)).is_equal(0)
+	assert_bool(FileAccess.file_exists("user://save.corrupt.json")).is_true()
+
+func test_wrong_envelope_field_types_are_rejected() -> void:
+	var file := FileAccess.open("user://save.json", FileAccess.WRITE)
+	file.store_string(JSON.stringify({"schema_version": "2", "revision": 0, "checksum": "invalid", "data": {}}))
+	file.close()
+	assert_int(int(SaveManager.load_game().economy.balances.heartlight)).is_equal(0)
+	assert_bool(FileAccess.file_exists("user://save.corrupt.json")).is_true()
+
+func test_empty_save_file_falls_back_without_crashing() -> void:
+	var file := FileAccess.open("user://save.json", FileAccess.WRITE)
+	file.close()
+	assert_bool(SaveManager.load_game().has("profile")).is_true()
+	assert_bool(FileAccess.file_exists("user://save.corrupt.json")).is_true()
+
+func test_applied_transaction_id_schema_field_round_trips() -> void:
+	SaveManager.current_data = SaveSchema.default_data()
+	SaveManager.current_data.economy.applied_transaction_ids.append("phase2a-schema-fixture-id")
+	assert_bool(SaveManager.save_game()).is_true()
+	var loaded := SaveManager.load_game()
+	assert_array(loaded.economy.applied_transaction_ids).contains("phase2a-schema-fixture-id")
+
+func test_blocked_temp_path_returns_write_failure_without_crashing() -> void:
+	var temp_directory := ProjectSettings.globalize_path("user://save.tmp")
+	assert_int(DirAccess.make_dir_absolute(temp_directory)).is_equal(OK)
+	SaveManager.current_data = SaveSchema.default_data()
+	assert_bool(SaveManager.save_game()).is_false()
+	assert_bool(DirAccess.dir_exists_absolute(temp_directory)).is_true()
+	assert_int(DirAccess.remove_absolute(temp_directory)).is_equal(OK)
