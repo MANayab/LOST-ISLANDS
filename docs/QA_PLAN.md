@@ -52,3 +52,25 @@ No physical-device test is claimed.
 ## Later QA
 
 Performance budgets, device matrix, accessibility, gameplay balance, purchase flows, ad behavior, privacy review, security testing and release regression coverage are TO BE DEFINED by the research lead before their respective roadmap phases.
+
+
+## Phase 2B automated acceptance matrix
+
+The GdUnit4 suite was executed on commit `2ee093be38dffda8b96bc909be503f45eee931ff` using Godot 4.8 stable in GitHub Actions:
+
+- Push CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49271856906
+- PR CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49271869623
+- Android debug APK PR run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49271869666
+- Android APK artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49271869666/artifacts/16742958574
+- Test report artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49271856906/artifacts/16743180666
+
+**Observed result:** 31 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans. Counts by feature area: 8 economy transaction tests; 5 autosave/lifecycle tests; 18 existing save-schema, migration/recovery, settings and service-baseline tests. No coverage percentage is claimed.
+
+| Area | Automated checks |
+|---|---|
+| Economy | idempotent success and duplicate; insufficient funds; valid negative spend; malformed/empty ID and source; empty/unknown/non-finite/oversized deltas; one-write balance+ID persistence; simulated restart duplicate protection; 1,024-ID FIFO pruning and recent duplicate guard |
+| Autosave | 750 ms debounce and deadline reset with injected clock; forced flush on application pause; forced flush on focus loss; forced flush on desktop close and Android Back; blocked write logs and retains pending save without crashing |
+| Integration | Headless project import and boot/menu smoke test |
+| Android | Gradle debug APK export and temporary debug AAB non-empty output verification in PR CI |
+
+**NOT VERIFIED:** Physical-device pause/kill timing, actual Android Back lifecycle on device, storage failure behavior on a real read-only filesystem, and power-loss interruption during OS-level rename. CI tests exercise the notification handlers and blocked temporary path in the headless runner; they do not substitute for device QA.

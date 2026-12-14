@@ -109,3 +109,14 @@
   - FileAccess: https://docs.godotengine.org/en/4.8/classes/class_fileaccess.html
   - DirAccess: https://docs.godotengine.org/en/4.8/classes/class_diraccess.html
   - RefCounted: https://docs.godotengine.org/en/4.8/classes/class_refcounted.html
+
+## D-009 — Durable economy transactions and idempotency window
+
+- **Date:** 2026-12-14
+- **Status:** Accepted for Phase 2B
+- **Context:** Economy rewards and spends must be idempotent across process restarts. A balance update must never persist without its corresponding transaction ID, or a reward could be granted twice after a crash.
+- **Decision:** `EconomyManager.apply_transaction(transaction_id, source, deltas)` is the only currency mutation API. It accepts only non-empty, well-formed transaction/source identifiers and finite safe-integer deltas for Heartlight, materials, artifacts and XP. XP is stored in `progression.xp`; the other balances are stored under `economy.balances`. It returns `ok`, `duplicate`, `insufficient` or `invalid` with a reason.
+- **Atomicity:** Apply all validated deltas and append the transaction ID to one candidate schema-v2 snapshot, then persist that snapshot with one `SaveManager.save_game()` write. If persistence fails, restore the prior in-memory snapshot. The balance and ID therefore cross the save-file replacement boundary together.
+- **Pruning rule:** Retain the most recent **1,024 successful transaction IDs** in insertion order. When a new successful transaction is committed, remove oldest IDs until one slot is available, then append the new ID. Any duplicate within the retained rolling window is rejected. An ID can only become eligible again after it has fallen outside the most recent 1,024 successful transactions. Duplicate or rejected transactions do not advance the window.
+- **Compatibility:** The existing schema-v2 `economy.applied_transaction_ids` field is sufficient. No schema-version change or migration is required.
+- **Evidence:** GitHub Actions push run https://github.com/MANayab/LOST-ISLANDS/actions/runs/49271856906 and PR run https://github.com/MANayab/LOST-ISLANDS/actions/runs/49271869623 passed on `2ee093be38dffda8b96bc909be503f45eee931ff` with 31 GdUnit4 cases, 0 errors, 0 failures, 0 flaky, 0 skipped and 0 orphans. The Android PR export also passed: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49271869666.

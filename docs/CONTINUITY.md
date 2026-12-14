@@ -8,7 +8,7 @@
 - Repository: https://github.com/MANayab/LOST-ISLANDS
 - Default branch: main
 - Phase 1 implementation branch: `feature/phase1-foundation` (merged; retained for audit).
-- Latest documentation closeout branch: `docs/phase1-closeout` (merged). Studio identity correction and tracked-file follow-up sweep were merged in PRs #4 and #5; continuity closeout was merged in PR #6. Phase 2 is authorized and in progress on `feature/phase2-architecture`.
+- Latest documentation closeout branch: `docs/phase1-closeout` (merged). Studio identity correction and tracked-file follow-up sweep were merged in PRs #4 and #5; continuity closeout was merged in PR #6. PR #7 merged the Phase 1 documentation drift correction; PR #8 merged Phase 2A save schema v2.
 
 ## Business objective
 Create sustainable Google Play revenue from an original Android game using free/open-source development tools. The only planned mandatory cost is Play Console registration. No paid engine, asset, API, backend or subscription is approved.
@@ -42,7 +42,7 @@ Hybrid 2D+3D adventure/puzzle/world-restoration game. Five islands: Verdant Have
 - Empty target directories are intentionally not committed. Puzzle, islands, creatures, quests, assets and integration-test folders will be added only when real approved files exist.
 
 ## Current phase
-**Phase 1 — GitHub repository foundation and Godot project setup: COMPLETE.** Identity correction and continuity closeout PRs #4, #5 and #6 are merged. PR #7 docs closeout merged at `ee4860e35e60f3a5fa15d270f33829796a309b0f`. **Phase 2 — Game architecture, navigation, save system and settings: AUTHORIZED AND IN PROGRESS.** 2A implementation is in PR #8; 2B/2C have not started. Phase 3+ is not authorized.
+**Phase 1 — GitHub repository foundation and Godot project setup: COMPLETE.** Identity correction and continuity closeout PRs #4, #5 and #6 are merged. PR #7 docs closeout merged at `ee4860e35e60f3a5fa15d270f33829796a309b0f`. **Phase 2 — Game architecture, navigation, save system and settings: AUTHORIZED AND IN PROGRESS.** 2A is merged in PR #8; 2B is implemented on `feature/phase2b-economy-autosave` in PR #9; 2C has not started. Phase 3+ is not authorized.
 
 ## Completed work with evidence
 
@@ -80,7 +80,7 @@ PR #1 merged to main using a regular merge commit `4e838881ee1479c182c427fbdf3d1
 ## Work in progress
 - Phase 1 implementation and automated validation are complete and merged.
 - PRs #4, #5 and #6 complete the identity correction and continuity closeout.
-- Phase 2 is authorized; 2A is implemented on branch `feature/phase2a-save-schema` and is under PR #8 review; 2B and 2C have not started.
+- Phase 2 is authorized; 2A is merged in PR #8; 2B is implemented in PR #9; 2C has not started.
 - No local clone is available: `git clone --quiet --no-checkout https://github.com/MANayab/LOST-ISLANDS.git /tmp/lost-islands-phase2-session` failed with `Could not resolve host: github.com`. GitHub Actions is the test runner; its results must be reported as CI.
 
 ## Remaining tasks
@@ -96,7 +96,7 @@ PR #1 merged to main using a regular merge commit `4e838881ee1479c182c427fbdf3d1
 - No physical-device validation has been performed; safe-area/notch/cutout behavior and device storage behavior are NOT VERIFIED.
 - Performance profiling and low-end-device suitability are NOT VERIFIED.
 - Null ad/billing adapters intentionally do not provide real integrations.
-- Economy transaction history is in-memory only; Phase 2A/2B must move applied transaction IDs into durable save data.
+- Economy transaction IDs are durable in schema v2; 2B commits balances and IDs together. The 1,024-entry FIFO retains recent duplicate protection. Physical-device durability remains NOT VERIFIED.
 - No project icon exists; Android export reports a non-blocking missing-icon diagnostic.
 - No puzzle, island, creature, quest or gameplay demo feature has been created.
 
@@ -158,4 +158,22 @@ Owner review of Phase 2A PR #8 after confirming the current head and green PR ch
 - Local clone attempt remains unavailable (DNS resolution failure for github.com); GitHub Actions is the test runner. No local Godot tests are claimed.
 - Test coverage also includes missing envelope keys, wrong envelope field types, empty save files, a blocked temp-path write failure, and persistence of the applied-transaction-ID array. The blocked temp-path test verifies graceful write failure, not OS-level read-only permission semantics.
 - Earlier CI failures were corrected before the current green head: a GDScript static type inference error in a migration test; stale Phase 1 flat-shape assertions in the old save tests; and a fresh-profile assertion still reading the old flat Heartlight field. Current head has green push and PR CI.
-- 2A status: implementation complete and PR open for owner review. 2B and 2C have not started. Do not start 2B without separate authorization.
+- 2A status: merged in PR #8. 2B status: implementation complete on PR #9, awaiting owner review. 2C has not started.
+
+## Phase 2A and Phase 2B verified main / merge record — 2026-12-14
+
+- PR #7 regular merge commit: `ee4860e35e60f3a5fa15d270f33829796a309b0f`.
+- PR #8 regular merge commit: `3b40fc5c9cece14240d2054937b824a8c8b41832`.
+- Latest verified main SHA (PR #9 base): `3b40fc5c9cece14240d2054937b824a8c8b41832`.
+- PR #8 exact-head verification: head `596b3d82a83d41d78195e740e1f2e637b593a026`; PR CI https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202797391 and push CI https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202792568; 20 GdUnit4 cases passed. Android workflow was not triggered for that docs/save-schema PR.
+- PR #9 branch: `feature/phase2b-economy-autosave`; current implementation head at this evidence snapshot: `2ee093be38dffda8b96bc909be503f45eee931ff`; PR: https://github.com/MANayab/LOST-ISLANDS/pull/9.
+- First CI-trigger commit `31facf57047add3e37e549d42b363e552fc4233b`: Godot push https://github.com/MANayab/LOST-ISLANDS/actions/runs/49269731746 (success), Godot PR https://github.com/MANayab/LOST-ISLANDS/actions/runs/49269747933 (success), Android PR https://github.com/MANayab/LOST-ISLANDS/actions/runs/49269747920 (success on retry attempt 2; initial attempt failed transient Gradle Kotlin plugin resolution). APK artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49269747920/artifacts/16742521274.
+- Economy commit `e16dcca61351f8ee91194052e5d9ae7d863fe8bb`: Godot push https://github.com/MANayab/LOST-ISLANDS/actions/runs/49270630201; Godot PR https://github.com/MANayab/LOST-ISLANDS/actions/runs/49270638413; Android PR https://github.com/MANayab/LOST-ISLANDS/actions/runs/49270638367; all passed. APK artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49270638367/artifacts/16743126152. GdUnit4: 26 tests passed.
+- Autosave commit `351ec44de676494d22099e367d2facd68c0979ce`: Godot push https://github.com/MANayab/LOST-ISLANDS/actions/runs/49271241345; Godot PR https://github.com/MANayab/LOST-ISLANDS/actions/runs/49271251809; Android PR https://github.com/MANayab/LOST-ISLANDS/actions/runs/49271251711; all passed. APK artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49271251711/artifacts/16743705585. GdUnit4: 31 tests passed.
+- Pruning-cap hardening commit `2ee093be38dffda8b96bc909be503f45eee931ff`: Godot push https://github.com/MANayab/LOST-ISLANDS/actions/runs/49271856906; Godot PR https://github.com/MANayab/LOST-ISLANDS/actions/runs/49271869623; Android PR https://github.com/MANayab/LOST-ISLANDS/actions/runs/49271869666; all passed. APK artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49271869666/artifacts/16742958574. GdUnit4: 31 tests passed (0 errors/failures/flaky/skipped/orphans); report artifact https://github.com/MANayab/LOST-ISLANDS/actions/runs/49271856906/artifacts/16743180666.
+- Test counts by module: EconomyManager 8; autosave/lifecycle 5; remaining schema/save recovery/settings/service baseline 18; total 31.
+- Schema remains v2; no migration was necessary. D-009 records atomic transactions and the 1,024-success FIFO ID window. Official Godot 4.8 lifecycle references: https://docs.godotengine.org/en/4.8/classes/class_mainloop.html, https://docs.godotengine.org/en/4.8/classes/class_node.html, https://docs.godotengine.org/en/4.8/tutorials/inputs/handling_quit_requests.html.
+- Android workflow now triggers for pull requests to main and pushes to main. Debug APK is a CI artifact only; it uses an ephemeral debug keystore generated on the runner, no release signing key, no repository secret, and no Play upload.
+- Local clone remains unavailable due to DNS resolution failure for github.com. No local Godot tests or physical-device tests are claimed.
+- Identity search at current tracked main before 2B work: `SAYANJALI` returned 0 results; `NEXUS` returned 0 results. Re-run before final merge.
+- 2B status: implementation and CI evidence complete; PR #9 awaits owner review. 2C and Phase 3+ have not started.
