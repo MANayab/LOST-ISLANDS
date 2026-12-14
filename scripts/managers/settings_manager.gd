@@ -95,13 +95,7 @@ func _apply_graphics_profile() -> void:
 	viewport.msaa_3d = int(profile.msaa)
 
 func _apply_text_scale() -> void:
-	var root := get_tree().root
-	var theme := root.theme
-	if theme == null:
-		theme = SharedUITheme.build_theme(str(settings.text_scale))
-	else:
-		theme.default_font_size = int(TEXT_SCALES.get(str(settings.text_scale), TEXT_SCALES["Medium"]))
-	root.theme = theme
+	get_tree().root.theme = SharedUITheme.build_theme(str(settings.text_scale))
 
 func is_screen_shake_enabled() -> bool:
 	return bool(settings.get("screen_shake", true))

@@ -121,6 +121,8 @@ func test_audio_manager_creates_and_applies_named_buses() -> void:
 	assert_bool(AudioServer.get_bus_index("SFX") >= 0).is_true()
 	SettingsManager.set_setting("music_volume", 0.5)
 	SettingsManager.set_setting("sfx_volume", 0.25)
+	assert_float(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music"))).is_equal_approx(linear_to_db(0.5), 0.01)
+	assert_float(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("SFX"))).is_equal_approx(linear_to_db(0.25), 0.01)
 	SettingsManager.set_setting("muted", true)
 	assert_bool(AudioServer.is_bus_mute(AudioServer.get_bus_index("Master"))).is_true()
 	SettingsManager.set_setting("muted", false)
@@ -137,6 +139,8 @@ func test_graphics_profile_applies_viewport_quality_mapping() -> void:
 func test_text_scale_updates_shared_theme() -> void:
 	SettingsManager.set_setting("text_scale", "Large")
 	assert_int(get_tree().root.theme.default_font_size).is_equal(22)
+	assert_int(get_tree().root.theme.get_font_size("font_size", "Button")).is_equal(22)
+	assert_int(get_tree().root.theme.get_font_size("font_size", "CheckButton")).is_equal(22)
 
 func test_economy_transaction_is_idempotent() -> void:
 	var first := EconomyManager.apply_transaction("txn-1", "quest:reward", {"heartlight": 10})
