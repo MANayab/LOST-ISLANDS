@@ -57,6 +57,7 @@ jobs:
         run: |
           mkdir -p "$HOME/.android"
           DEBUG_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$DEBUG_PASSWORD"
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass "$DEBUG_PASSWORD" -alias androiddebugkey -keypass "$DEBUG_PASSWORD" -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
           {
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/.android/debug.keystore"
