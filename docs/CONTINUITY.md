@@ -2,11 +2,13 @@
 
 ## Project identity
 - Title: LOST ISLANDS: THE AWAKENING
-- Studio: SAYANJALI GAMES
+- Studio/publisher: NAYAB GAMES
+- Rights notice: `Copyright (c) 2026 NAYAB GAMES. All rights reserved.`
+- Android package ID placeholder: `com.nayabgames.lostislands` (pending owner confirmation; permanent after first Play upload).
 - Repository: https://github.com/MANayab/LOST-ISLANDS
 - Default branch: main
 - Phase 1 implementation branch: `feature/phase1-foundation` (merged; retained for audit).
-- Latest documentation closeout branch: `docs/phase1-closeout` (merged). No active implementation branch.
+- Latest documentation closeout branch: `docs/phase1-closeout` (merged). Identity correction is being handled on `docs/correct-nayab-games-identity`; no Phase 2 implementation is active.
 
 ## Business objective
 Create sustainable Google Play revenue from an original Android game using free/open-source development tools. The only planned mandatory cost is Play Console registration. No paid engine, asset, API, backend or subscription is approved.
@@ -43,6 +45,8 @@ Hybrid 2D+3D adventure/puzzle/world-restoration game. Five islands: Verdant Have
 **Phase 1 — GitHub repository foundation and Godot project setup: COMPLETE.** PR #1 was merged to `main` using a regular merge commit `4e838881ee1479c182c427fbdf3d16d3b2b05f66`. Phase 2+ implementation has not started.
 
 ## Completed work with evidence
+
+- Owner identity correction (2026-12-14): sole studio/publisher is NAYAB GAMES; README and contribution rights notices corrected; Android package ID placeholder changed to `com.nayabgames.lostislands`; D-007 recorded. Superseded studio identity is not associated with this project.
 Repository inspection:
 - main HEAD at start: `a00934c8328a6efec94e1abe5f0e3f58a9f4c440`.
 - Original README was read verbatim: `# LOST-ISLANDS\nTHE AWAKENING\n`.
@@ -97,14 +101,14 @@ PR #1 merged to main using a regular merge commit `4e838881ee1479c182c427fbdf3d1
 - Uploaded test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189544438/artifacts/16707702141.
 - Android debug APK Gradle export: PASSED; artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189539180/artifacts/16707596792.
 - Gradle debug AAB output check: PASSED; the temporary debug-signed AAB was deleted after the non-empty-file check.
-- APK manifest: package `com.sayanjaligames.lostislands`, minSdk 29, targetSdk 36, compileSdk 36; APK contains arm64-v8a native libraries.
+- APK manifest: package `com.nayabgames.lostislands`, minSdk 29, targetSdk 36, compileSdk 36; APK contains arm64-v8a native libraries.
 - Android workflow run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189539180 (success).
 - Post-merge main CI after PR #1: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189911459 (success, SHA `4e838881ee1479c182c427fbdf3d16d3b2b05f66`).
 - Latest main CI after documentation PR #2: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49190187661 (success, main SHA `6e0f3c5b9720348e34856b9036e3f890271be0c3`); 8 tests passed, 0 errors/failures.
 - Physical device test: NOT RUN / NOT VERIFIED.
 
 ## Architecture decisions
-See [DECISIONS.md](DECISIONS.md): D-001 engine; D-002 test framework; D-003 renderer; D-004 package ID; D-005 licence; D-006 save format. Package placeholder is `com.sayanjaligames.lostislands`, pending owner confirmation and permanent after first Play upload. No project LICENSE file is added; all rights reserved.
+See [DECISIONS.md](DECISIONS.md): D-001 engine; D-002 test framework; D-003 renderer; D-004 package ID; D-005 licence; D-006 save format. Package placeholder is `com.nayabgames.lostislands`, pending owner confirmation and permanent after first Play upload. No project LICENSE file is added; all rights reserved.
 
 ## Risks
 - Godot 4.8 is newly released; official archive/template checksums and actual Gradle debug APK plus debug AAB output have now been verified in CI.

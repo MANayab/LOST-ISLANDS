@@ -4,7 +4,7 @@ This document is a planning checklist only. Phase 1 does not produce a signed re
 
 ## Before release work
 
-- [ ] Owner confirms final package ID. Current placeholder: `com.sayanjaligames.lostislands`.
+- [ ] Owner confirms final package ID. Current placeholder: `com.nayabgames.lostislands`.
 - [ ] Owner selects project licence and contribution/IP policy.
 - [ ] Review current Google Play target API policy; API 36+ is the verified baseline as of 2026-12-14.
 - [ ] Create and approve the original Android launcher/app icon; Godot currently logs a non-blocking missing-project-icon message during debug export.
@@ -36,7 +36,7 @@ No secrets or keystores are created or requested in this phase.
 - Android debug APK workflow exists at `.github/workflows/android-debug.yml`.
 - Gradle debug APK workflow passed on implementation head `e153d8519f7c65fd5de1ed24a21f76277e20ef88`: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189539180.
 - Debug APK artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189539180/artifacts/16707596792.
-- APK manifest inspection: package placeholder `com.sayanjaligames.lostislands`, minSdk 29, targetSdk 36, compileSdk 36, arm64-v8a.
+- APK manifest inspection: package placeholder `com.nayabgames.lostislands`, minSdk 29, targetSdk 36, compileSdk 36, arm64-v8a.
 - Temporary debug AAB export-format check passed in the same run; run details: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189539180. No release-signing workflow exists by design.
 - No physical-device or Play Console test is claimed.
 

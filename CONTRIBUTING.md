@@ -1,7 +1,7 @@
 # Contributing
 
 **Project:** LOST ISLANDS: THE AWAKENING  
-**Studio:** SAYANJALI GAMES
+**Studio:** NAYAB GAMES
 
 ## Current contribution status
 
@@ -38,4 +38,4 @@ The approved concept and phase sequence in [DEVELOPMENT_ROADMAP.md](docs/DEVELOP
 
 ## Licence
 
-No project licence file is present. Copyright (c) 2026 SAYANJALI GAMES. All rights reserved.
+No project licence file is present. Copyright (c) 2026 NAYAB GAMES. All rights reserved.
