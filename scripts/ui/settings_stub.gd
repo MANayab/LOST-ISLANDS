@@ -18,5 +18,8 @@ func _ready() -> void:
 	var back := Button.new()
 	back.text = "Back"
 	back.custom_minimum_size.y = 52
-	back.pressed.connect(func() -> void: await SceneManager.pop())
+	back.pressed.connect(_on_back_pressed)
 	column.add_child(back)
+
+func _on_back_pressed() -> void:
+	await SceneManager.pop()
