@@ -61,5 +61,5 @@ GitHub Actions verified Godot 4.8 headless import, boot/menu startup and all eig
 
 - Replaced the Settings navigation stub with safe-area-aware, scrollable audio, display/accessibility, language and privacy settings controls.
 - Added settings validation, persistence, reset-to-default confirmation, AudioManager bus application, shared text-size theme, reduced-motion integration, and provisional graphics runtime mapping (D-011).
-- Added dedicated GameEventBus signal tests and SceneManager navigation/modal/quit-confirmation integration coverage. Exact results will be recorded after CI on the final PR head.
+- Added dedicated GameEventBus signal tests and SceneManager navigation/modal/quit-confirmation integration coverage. Added consent-gated default-off no-op analytics; settings corruption/default and boot-to-settings restart persistence regression tests.
 - No save schema migration, external SDK, paid service, gameplay feature or Phase 3+ implementation.

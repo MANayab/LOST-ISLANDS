@@ -106,9 +106,10 @@ Code head `fa23460d919feffe2df2098dc5e8e0a904c44e55`:
 
 ## Phase 2C-2 settings and navigation integration acceptance matrix
 
-- Settings persistence/default validation: master/music/SFX volume, mute, Low/Medium/High graphics profile, reduced motion, screen shake, haptics, text scale, colour-blind symbols and English language.
+- Settings defaults, persistence, corrupt ConfigFile fallback and reset confirmation: master/music/SFX volume, mute, Low/Medium/High graphics profile, reduced motion, screen shake, haptics, text scale, colour-blind symbols and English language.
+- Analytics is consent-gated, default-off and a no-op in this phase; the Phase 10 privacy/data-consent row remains disabled.
 - Runtime application: Master/Music/SFX AudioServer buses; provisional root Viewport 3D scaling/MSAA mapping; shared UI text-size theme; reduced-motion transition duration. Haptics are gated through SettingsManager and remain device-dependent.
-- Navigation integration: SceneManager.navigate() must complete a real scene transition and update NavigationStack; modal Back must close without popping; Main Menu Back must display the quit ConfirmationDialog.
+- Navigation integration: boot → Main Menu → Settings → change setting → simulated restart/reload → persisted setting → Back to Main Menu; SceneManager.navigate() completes real scene transitions and updates NavigationStack; modal Back closes without popping; Main Menu Back displays the quit ConfirmationDialog.
 - GameEventBus: dedicated tests for both screen-changed and game-state-changed signals.
 - UI: safe-area-aware scroll layout, touch targets at least 48 dp, reset confirmation, disabled Phase 10 privacy/consent row, English-only language option.
 - No physical-device test is claimed. Haptic motor behavior, actual sound playback routing, graphics performance, safe-area/cutout rendering and visual accessibility remain NOT VERIFIED until owner/device validation.

@@ -25,16 +25,17 @@ var settings: Dictionary = DEFAULT_SETTINGS.duplicate(true)
 
 func _ready() -> void:
 	load_settings()
-	apply_all()
 
 func load_settings() -> void:
 	settings = DEFAULT_SETTINGS.duplicate(true)
 	var config := ConfigFile.new()
 	if config.load(SETTINGS_PATH) != OK:
 		return
-	for key in DEFAULT_SETTINGS:
-		var candidate = config.get_value("settings", key, DEFAULT_SETTINGS[key])
-		settings[key] = _normalize_setting(key, candidate)
+	if config.load(SETTINGS_PATH) == OK:
+		for key in DEFAULT_SETTINGS:
+			var candidate = config.get_value("settings", key, DEFAULT_SETTINGS[key])
+			settings[key] = _normalize_setting(key, candidate)
+	apply_all()
 
 func save_settings() -> bool:
 	var config := ConfigFile.new()

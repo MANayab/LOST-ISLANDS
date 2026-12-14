@@ -132,3 +132,6 @@ The final code-head CI verification is recorded in docs/CONTINUITY.md. Godot 4.8
 - Graphics profiles currently map to root Viewport 3D scale/MSAA: Low 0.67/disabled, Medium 0.85/2x, High 1.0/4x. This is D-011 provisional and must be revisited with representative-device measurements in Phase 11. 2D UI scale is unaffected.
 - SharedUITheme applies Small/Medium/Large global text sizes. Reduced motion continues to shorten SceneManager fades. Screen-shake and haptics preferences are persisted; haptic requests are gated in SettingsManager. No gameplay camera/effects or audio content is introduced in this milestone.
 - Colour-blind symbols is persisted for future symbol-aware content. Language remains English-only. The Phase 10 privacy/data-consent row is visible but disabled.
+
+
+- AnalyticsManager is an explicit no-op adapter. Consent is false by default; track_event returns false and performs no storage, network request or third-party SDK call. The Phase 10 privacy/data-consent UI remains disabled.

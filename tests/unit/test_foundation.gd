@@ -16,6 +16,7 @@ func before_test() -> void:
 	SaveManager._autosave_pending = false
 	SaveManager._autosave_deadline_msec = 0
 	SaveManager._autosave_clock_override = Callable()
+	SettingsManager.load_settings()
 
 func test_save_load_round_trip() -> void:
 	SaveManager.current_data = SaveSchema.default_data()
@@ -57,6 +58,29 @@ func test_migration_v0_to_v2() -> void:
 	assert_int(migrated.schema_version).is_equal(2)
 	assert_int(int(migrated.data.economy.balances.heartlight)).is_equal(7)
 	assert_int(int(migrated.data.legacy_phase1.heartlight)).is_equal(7)
+
+func test_settings_defaults_are_loaded_without_config() -> void:
+	SettingsManager.load_settings()
+	assert_float(SettingsManager.settings.master_volume).is_equal(1.0)
+	assert_float(SettingsManager.settings.music_volume).is_equal_approx(0.8, 0.001)
+	assert_float(SettingsManager.settings.sfx_volume).is_equal(1.0)
+	assert_bool(SettingsManager.settings.muted).is_false()
+	assert_str(SettingsManager.settings.graphics_profile).is_equal("Medium")
+	assert_bool(SettingsManager.settings.reduced_motion).is_false()
+	assert_bool(SettingsManager.settings.screen_shake).is_true()
+	assert_bool(SettingsManager.settings.haptics).is_true()
+	assert_str(SettingsManager.settings.text_scale).is_equal("Medium")
+	assert_bool(SettingsManager.settings.colour_blind_symbols).is_false()
+	assert_str(SettingsManager.settings.language).is_equal("English")
+
+func test_corrupt_settings_config_falls_back_to_defaults() -> void:
+	var file := FileAccess.open("user://settings.cfg", FileAccess.WRITE)
+	file.store_string("[settings\ninvalid")
+	file.close()
+	SettingsManager.load_settings()
+	assert_float(SettingsManager.settings.master_volume).is_equal(1.0)
+	assert_str(SettingsManager.settings.graphics_profile).is_equal("Medium")
+	assert_bool(SettingsManager.settings.reduced_motion).is_false()
 
 func test_settings_persistence() -> void:
 	assert_bool(SettingsManager.set_setting("master_volume", 0.35)).is_true()
@@ -438,6 +462,10 @@ func test_scene_manager_pop_target_uses_previous_entry() -> void:
 	assert_str(stack.current().screen_id).is_equal("settings")
 
 
+func test_analytics_is_default_off_and_no_op() -> void:
+	assert_bool(AnalyticsManager.consent_granted).is_false()
+	assert_bool(AnalyticsManager.track_event("settings_changed", {"key": "graphics_profile"})).is_false()
+
 func test_game_event_bus_publishes_screen_changed_signal() -> void:
 	var received: Array[String] = []
 	var callback := func(screen_id: String) -> void: received.append(screen_id)
@@ -456,23 +484,25 @@ func test_game_event_bus_publishes_game_state_changed_signal() -> void:
 	assert_int(received[0][1]).is_equal(GameManager.State.PLAYING)
 	GameEventBus.game_state_changed.disconnect(callback)
 
-func test_scene_manager_navigate_changes_scene_and_updates_stack() -> void:
-	var initial_depth := SceneManager.stack_depth()
-	var previous_scene_path := get_tree().current_scene.scene_file_path if get_tree().current_scene != null else ""
-	var navigated := await SceneManager.navigate("settings", SceneManager.NavigationOperation.PUSH, {"source": "integration_test"})
-	assert_bool(navigated).is_true()
+func test_scene_manager_navigate_boot_menu_settings_change_and_restart_persistence() -> void:
+	var to_menu := await SceneManager.navigate("main_menu", SceneManager.NavigationOperation.CLEAR_TO_ROOT)
+	assert_bool(to_menu).is_true()
+	assert_str(SceneManager.current_screen_id()).is_equal("main_menu")
+	assert_str(get_tree().current_scene.scene_file_path).is_equal("res://scenes/ui/main_menu.tscn")
+	var to_settings := await SceneManager.navigate("settings", SceneManager.NavigationOperation.PUSH, {"source": "integration_test"})
+	assert_bool(to_settings).is_true()
 	assert_str(SceneManager.current_screen_id()).is_equal("settings")
-	assert_int(SceneManager.stack_depth()).is_equal(initial_depth + 1)
+	assert_int(SceneManager.stack_depth()).is_equal(2)
 	assert_str(get_tree().current_scene.scene_file_path).is_equal("res://scenes/ui/settings.tscn")
 	assert_str(str(SceneManager.navigation_stack.current().data.source)).is_equal("integration_test")
-	if not previous_scene_path.is_empty() and ScreenRegistry.SCREENS.values().has(previous_scene_path):
-		var previous_id := ""
-		for candidate in ScreenRegistry.SCREENS:
-			if ScreenRegistry.scene_path(candidate) == previous_scene_path:
-				previous_id = candidate
-				break
-		if not previous_id.is_empty():
-			await SceneManager.navigate(previous_id, SceneManager.NavigationOperation.REPLACE)
+	assert_bool(SettingsManager.set_setting("text_scale", "Large")).is_true()
+	SettingsManager.settings = SettingsManager.DEFAULT_SETTINGS.duplicate(true)
+	SettingsManager.load_settings()
+	assert_str(SettingsManager.settings.text_scale).is_equal("Large")
+	var back_to_menu := await SceneManager.pop()
+	assert_bool(back_to_menu).is_true()
+	assert_str(SceneManager.current_screen_id()).is_equal("main_menu")
+	assert_str(get_tree().current_scene.scene_file_path).is_equal("res://scenes/ui/main_menu.tscn")
 
 func test_modal_close_is_handled_without_popping_navigation_stack() -> void:
 	var previous_scene := get_tree().current_scene
