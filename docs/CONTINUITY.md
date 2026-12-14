@@ -14,11 +14,11 @@ Create sustainable Google Play revenue from an original Android game using free/
 Hybrid 2D+3D adventure/puzzle/world-restoration game. Five islands: Verdant Haven, Whispering Woods, Frostfall Peaks, Ember Kingdom and Celestial Crown; v1.0 ships two. Companion Lumi is a Heartlight spirit. Energy is Heartlight. Central event is The Great Silence. Approved systems: original match-and-connect puzzles, 3D island restoration, creature collection, exploration, story, daily challenges, rewarded ads and optional purchases, offline-first. No forced ads or pay-to-win. Original IP only.
 
 ## Technical stack and verified versions
-- Godot Engine 4.8 stable (official release 2026-12-10); selected, project-specific runtime/build NOT VERIFIED.
+- Godot Engine 4.8 stable (official release 2026-12-10); headless import, boot/menu smoke test and GdUnit4 execution verified in GitHub Actions.
 - Mobile renderer selected; performance NOT VERIFIED.
 - Android target API 36, minimum API 24 in export preset; actual APK export NOT VERIFIED.
 - Android toolchain baseline from Godot 4.8 docs: OpenJDK 17, command-line tools latest, platform-tools, build-tools 36.1.0, android-36, NDK 29.0.14206865, CMake 3.22.1.
-- GdUnit4 v7.0.0 development line pinned at upstream commit 74af94006ed0adb2acc199031469f0b76801c851; MIT. Actual test compatibility NOT VERIFIED.
+- GdUnit4 v7.0.0 development line pinned at upstream commit 74af94006ed0adb2acc199031469f0b76801c851; MIT; verified running against Godot 4.8 stable in CI.
 - GDScript, Godot scenes, JSON save envelope, ConfigFile settings.
 - Current Play requirements researched 2026-12-14: target API 36+ and Billing Library 8+ for new submissions/updates.
 
@@ -46,18 +46,19 @@ Repository inspection:
 - Original commit/history preserved; feature branch created from main.
 
 Implementation commits on feature branch:
-- `1dfeb2844dc2f37108aa9be855e487bf80456852` — foundation, scenes/scripts, save/settings/economy, GdUnit4 submodule and workflows.
-- `bac6a3c11dd87554c0327e3869224bec39809ddf` — rotate existing backup before replacing save file.
-- `04dc8fd006e58dd91162ee77fe3a0abb720db3d5` — invoke GdUnit4 shell runner correctly in CI.
+- `1dfeb2844dc2f37108aa9be855e487bf80456852` — initial project foundation and CI.
+- `21ba6aa35c81e40b1858ebfd1d9ec1f677ef9e80` — relocate the upstream test source submodule and materialize the addon under `addons/`.
+- `5d2c6b7d5d84f50973f908483dc9b0916da243ff` — normalize JSON numeric values for stable checksum validation.
+- `22b7064b99cd11f20ff177f4c50791a0ea3e9422` — align round-trip assertions with Godot JSON numeric decoding.
+- `227c8908f77401591b8bdab34006e968e7589132` — add a CI boot/menu smoke test.
+- `68a440be8f85c40d88003f76e28dfa2e5f07c62e` — strengthen Android debug workflow setup (export templates, SDK and ephemeral debug signing).
 
-These SHAs evidence GitHub commits only. They do not prove engine import, test pass or Android export. No CI run URL or result has yet been confirmed.
+GitHub Actions evidence: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49183837787. This PR run verified Godot 4.8 archive SHA-256, headless import, boot/menu startup and all seven unit tests. It uploaded the report artifact at https://github.com/MANayab/LOST-ISLANDS/actions/runs/49183837787/artifacts/16704829812. Android export is not covered by this run.
 
 ## Work in progress
-- Complete documentation baseline and decision records.
-- Verify project import and startup with Godot 4.8.
-- Execute GdUnit4 suite and correct any failures.
-- Verify Android debug APK workflow and capture artifact/run URL.
-- Open PR after validation; use regular merge commit only when CI is green.
+- Complete final documentation synchronization and decision records.
+- Trigger and verify the manual Android debug APK workflow; capture the artifact/run URL or exact failure.
+- Keep PR #1 open for owner review until Android export status is clear.
 
 ## Remaining tasks
 1. Validate the GdUnit4 submodule checkout and test runner in GitHub Actions.
@@ -68,8 +69,8 @@ These SHAs evidence GitHub commits only. They do not prove engine import, test p
 6. Merge only if CI is green; then Phase 2 may begin.
 
 ## Known bugs and limitations
-- No Godot executable was available to this implementation session; scripts/scenes have not been parsed or run.
-- Save backup rotation and recovery are code-reviewed only, not executed.
+- No local Godot executable was available to the implementation session; validation was performed on GitHub-hosted CI using Godot 4.8 stable.
+- Save backup rotation and recovery passed their GdUnit4 tests in CI; physical-device storage behavior remains unverified.
 - The shared autoload script is a compact Phase 1 arrangement; review modularization in Phase 2.
 - The graphics profile and reduced-motion setting are persisted, but do not yet alter rendering or animation.
 - Safe-area behavior uses non-edge-to-edge system UI plus content margins; notch/cutout behavior is NOT VERIFIED on a device.
@@ -97,7 +98,7 @@ See [DECISIONS.md](DECISIONS.md): D-001 engine; D-002 test framework; D-003 rend
 - The repository is public: every committed file is world-readable. No credentials or private data may be committed.
 
 ## NEXT EXACT TASK
-Run the feature branch's GitHub Actions CI and Android debug workflow, capture run URLs and actual output, and fix any failures without changing the approved engine, concept or roadmap. Do not begin Phase 2 until Phase 1 acceptance is evidenced.
+Trigger the manual Android debug APK workflow in GitHub Actions, capture its run URL and APK artifact (or exact failure), and update PR #1. Do not begin Phase 2 until Phase 1 acceptance is evidenced or the owner explicitly accepts the remaining NOT VERIFIED export limitation.
 
 ## Instructions for the next session
 1. Fetch latest `main` and `feature/phase1-foundation`; do not assume branch heads from this note remain current.
