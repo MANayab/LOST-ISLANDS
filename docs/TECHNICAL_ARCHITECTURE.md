@@ -94,3 +94,16 @@ The public repository must contain no secrets, signing material or private data.
 ## Future architecture
 
 Navigation/back policy and settings UI/runtime effects remain Phase 2C. Gameplay systems remain out of scope until their roadmap phases are authorized.
+
+
+## Navigation foundation — Phase 2C-1
+
+- `ScreenRegistry` is the single data-driven map from stable screen IDs to packed-scene paths. Unknown IDs are rejected before a transition starts.
+- `NavigationStack` owns serializable screen IDs and per-entry navigation data. Its push, pop, replace and clear-to-root operations are isolated from scene loading for deterministic tests.
+- `SceneManager` is the navigation coordinator: it requests threaded scene loading, polls status across process frames, retrieves the packed scene only after load completion, and changes the current scene. It uses a persistent CanvasLayer/ColorRect fade overlay. Normal fade is 0.22 s; saved `reduced_motion` defaults to `false` and shortens fades to 0.08 s. Settings controls are not part of 2C-1.
+- Before every valid scene transition, SceneManager requests and force-flushes autosave. Confirmed quit also force-flushes. SaveManager retains its existing pause/focus/close/Android Back lifecycle flush handling.
+- `BackButtonPolicy` is pure logic: boot → ignore; modal → close modal; non-root screen → pop; root Main Menu → request quit confirmation. The project disables automatic quit-on-Back so this policy controls the route.
+- `GameManager` owns only the four required states (boot, menu, playing, paused) and rejects transitions outside the small declared transition graph. `GameEventBus` provides only typed screen-changed and game-state-changed signals used by this navigation foundation.
+- Boot loads saved settings and profile, then replaces the boot stack root with Main Menu. Main Menu provides navigation-only entries for Settings and World Map. Settings is a stub for Phase 2C-2. World Map is explicitly labelled **content pending Phase 4** and contains no gameplay implementation.
+
+These modules are justified by separate responsibilities: registry lookup is data, stack mutation is deterministic navigation state, BackButtonPolicy is pure routing, SceneManager owns asynchronous engine transitions and autosave coordination, GameManager owns application state, and GameEventBus provides typed decoupling. No other manager or provider was added. Save schema remains v2.
