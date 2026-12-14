@@ -171,10 +171,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		handle_back()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
-		if current_screen_id() == "main_menu":
-			confirm_quit_requested.emit()
-		else:
-			SaveManager.flush_autosave(true)
+		handle_back()
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if OS.get_name() == "Android" and event.is_action_pressed("ui_cancel"):
