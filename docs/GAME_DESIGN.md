@@ -3,7 +3,7 @@
 ## Product identity
 
 - Title: LOST ISLANDS: THE AWAKENING
-- Studio: SAYANJALI GAMES
+- Studio: NAYAB GAMES
 - Genre: hybrid 2D+3D adventure, puzzle and world-restoration game.
 - Platform: Android first.
 - Business objective: sustainable revenue from a Google Play release using free/open-source development tools and optional, player-respecting monetization.

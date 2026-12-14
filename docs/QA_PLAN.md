@@ -35,7 +35,7 @@ Then run the project with Godot to inspect boot and menu behavior. Headless impo
 
 ## Android validation
 
-Verified 2026-12-14 in GitHub Actions on feature head `1c190b0b7053c964dd927938e758bb075bf26334`: Gradle debug APK export passed and uploaded artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188929903/artifacts/16707477217. A second Gradle export-format check switched the preset to AAB, ran Godot's debug export, and passed a non-empty-file check; the temporary debug AAB was deleted after verification. This is not a release-signed AAB. APK manifest inspection confirmed package `com.sayanjaligames.lostislands`, minSdk 29, targetSdk 36, compileSdk 36 and arm64-v8a. Run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188929903.
+Verified 2026-12-14 in GitHub Actions on feature head `1c190b0b7053c964dd927938e758bb075bf26334`: Gradle debug APK export passed and uploaded artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188929903/artifacts/16707477217. A second Gradle export-format check switched the preset to AAB, ran Godot's debug export, and passed a non-empty-file check; the temporary debug AAB was deleted after verification. This is not a release-signed AAB. The historical APK manifest predates the studio identity correction and does not verify the current package placeholder. The Android debug APK and temporary debug AAB export were re-run successfully on corrected main in workflow run 49191782226; a separate manifest inspection is not recorded. Run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188929903.
 
 No physical-device test is claimed.
 
