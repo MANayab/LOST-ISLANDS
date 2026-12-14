@@ -1,6 +1,6 @@
 # Development Roadmap — locked
 
-The phase sequence and titles below are owner-approved and must not be reordered or changed. Phase 0 is complete as recorded by the owner. Only Phase 1 is in scope for the current implementation session.
+The phase sequence and titles below are owner-approved and must not be reordered or changed. Phase 0 is complete as recorded by the owner. Phase 1 is complete. Phase 2 is owner-authorized and in progress, delivered as separate reviewed sub-milestones 2A, 2B and 2C. Phase 3 and later remain out of scope until Phase 2 acceptance.
 
 ## Phase 0 Research and product specification (done).
 
