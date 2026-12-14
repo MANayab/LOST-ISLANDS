@@ -29,8 +29,6 @@ func _ready() -> void:
 func load_settings() -> void:
 	settings = DEFAULT_SETTINGS.duplicate(true)
 	var config := ConfigFile.new()
-	if config.load(SETTINGS_PATH) != OK:
-		return
 	if config.load(SETTINGS_PATH) == OK:
 		for key in DEFAULT_SETTINGS:
 			var candidate = config.get_value("settings", key, DEFAULT_SETTINGS[key])

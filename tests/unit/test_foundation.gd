@@ -81,6 +81,8 @@ func test_corrupt_settings_config_falls_back_to_defaults() -> void:
 	assert_float(SettingsManager.settings.master_volume).is_equal(1.0)
 	assert_str(SettingsManager.settings.graphics_profile).is_equal("Medium")
 	assert_bool(SettingsManager.settings.reduced_motion).is_false()
+	assert_float(get_viewport().scaling_3d_scale).is_equal_approx(0.85, 0.001)
+	assert_int(get_viewport().msaa_3d).is_equal(Viewport.MSAA_2X)
 
 func test_settings_persistence() -> void:
 	assert_bool(SettingsManager.set_setting("master_volume", 0.35)).is_true()
