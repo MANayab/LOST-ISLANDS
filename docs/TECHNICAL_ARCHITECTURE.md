@@ -7,7 +7,7 @@
 - Mobile renderer selected as the initial renderer; performance suitability is not yet measured.
 - Android export uses Gradle. Target API 36; minimum API 24.
 - OpenJDK 17; Android SDK command-line tools, platform-tools, build-tools 36.1.0, platform android-36, NDK 29.0.14206865 and CMake 3.22.1.
-- GdUnit4 source pinned as a Git submodule in `addons/gdUnit4`.
+- GdUnit4 source pinned as a Git submodule in `vendor/gdUnit4-source`; `scripts/dev/install_test_framework.sh` copies the plugin payload into the ignored runtime directory `addons/gdUnit4` before Godot import and tests.
 
 Exact source URLs and access dates are in [DECISIONS.md](DECISIONS.md).
 
