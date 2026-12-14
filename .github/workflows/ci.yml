@@ -28,6 +28,8 @@ jobs:
         run: bash scripts/dev/install_test_framework.sh
       - name: Import project headlessly
         run: Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --import
+      - name: Smoke-test boot flow and main menu startup
+        run: Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 30
       - name: Run GdUnit4 tests
         run: |
           mkdir -p artifacts
