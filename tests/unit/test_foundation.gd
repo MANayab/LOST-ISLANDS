@@ -493,7 +493,7 @@ func test_modal_close_is_handled_without_popping_navigation_stack() -> void:
 
 func test_main_menu_back_opens_quit_confirmation_dialog() -> void:
 	var previous_scene := get_tree().current_scene
-	var menu := load("res://scenes/ui/main_menu.tscn").instantiate()
+	var menu: Control = load("res://scenes/ui/main_menu.tscn").instantiate() as Control
 	get_tree().root.add_child(menu)
 	get_tree().current_scene = menu
 	SceneManager.navigation_stack.clear_to_root("main_menu")
