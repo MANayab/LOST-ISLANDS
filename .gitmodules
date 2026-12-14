@@ -1,0 +1,3 @@
+[submodule "vendor/gdUnit4-source"]
+	path = vendor/gdUnit4-source
+	url = https://github.com/godot-gdunit-labs/gdUnit4.git

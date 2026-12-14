@@ -1,0 +1,30 @@
+config_version=5
+
+[application]
+config/name="LOST ISLANDS: THE AWAKENING"
+config/description="An original 2D+3D adventure, puzzle and world-restoration game."
+run/main_scene="res://scenes/boot/Boot.tscn"
+config/features=PackedStringArray("4.8")
+
+[autoload]
+GameManager="*res://scripts/managers/game_manager.gd"
+SceneManager="*res://scripts/managers/scene_manager.gd"
+SettingsManager="*res://scripts/managers/settings_manager.gd"
+SaveManager="*res://scripts/managers/save_manager.gd"
+EconomyManager="*res://scripts/economy/economy_manager.gd"
+
+[display]
+window/size/viewport_width=720
+window/size/viewport_height=1280
+window/size/window_width_override=450
+window/size/window_height_override=800
+window/handheld/orientation=1
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true
+textures/default_filters/use_nearest_mipmap_filter=false
+environment/defaults/default_clear_color=Color(0.035, 0.055, 0.075, 1)

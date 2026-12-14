@@ -1,0 +1,72 @@
+extends GdUnitTestSuite
+
+func before_test() -> void:
+	for path in ["user://save.json", "user://save.bak", "user://save.tmp", "user://save.corrupt.json", "user://settings.cfg"]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	SaveManager.current_data = {}
+	SaveManager.revision = 0
+	SaveManager.main_save_invalid = false
+	EconomyManager.balances = {"heartlight": 0}
+	EconomyManager.applied_transactions = {}
+
+func test_save_load_round_trip() -> void:
+	SaveManager.current_data = {"heartlight": 12, "inventory": ["mossling"], "progress": {"verdant": 1}}
+	assert_bool(SaveManager.save_game()).is_true()
+	var loaded := SaveManager.load_game()
+	assert_int(int(loaded.heartlight)).is_equal(12)
+	assert_array(loaded.inventory).contains("mossling")
+
+func test_corrupt_main_falls_back_to_backup() -> void:
+	SaveManager.current_data = {"heartlight": 4, "inventory": [], "progress": {}}
+	assert_bool(SaveManager.save_game()).is_true()
+	SaveManager.current_data.heartlight = 9
+	assert_bool(SaveManager.save_game()).is_true()
+	var file := FileAccess.open("user://save.json", FileAccess.WRITE)
+	file.store_string("{corrupt")
+	file.close()
+	assert_int(int(SaveManager.load_game().heartlight)).is_equal(4)
+	assert_bool(FileAccess.file_exists("user://save.corrupt.json")).is_true()
+
+func test_both_corrupt_create_fresh_profile_and_preserve_main() -> void:
+	var main := FileAccess.open("user://save.json", FileAccess.WRITE)
+	main.store_string("broken-main")
+	main.close()
+	var backup := FileAccess.open("user://save.bak", FileAccess.WRITE)
+	backup.store_string("broken-backup")
+	backup.close()
+	assert_int(int(SaveManager.load_game().heartlight)).is_equal(0)
+	assert_bool(FileAccess.file_exists("user://save.corrupt.json")).is_true()
+	var preserved := FileAccess.open("user://save.corrupt.json", FileAccess.READ)
+	assert_str(preserved.get_as_text()).is_equal("broken-main")
+	preserved.close()
+
+func test_migration_v0_to_v1() -> void:
+	var migrated := SaveManager.migrate_payload({"schema_version": 0, "revision": 3, "checksum": "legacy", "data": {"heartlight": 7}})
+	assert_int(migrated.schema_version).is_equal(1)
+	assert_int(migrated.data.heartlight).is_equal(7)
+	assert_array(migrated.data.inventory).is_empty()
+
+func test_settings_persistence() -> void:
+	SettingsManager.settings.master_volume = 0.35
+	SettingsManager.settings.graphics_profile = "High"
+	SettingsManager.settings.reduced_motion = true
+	assert_bool(SettingsManager.save_settings()).is_true()
+	SettingsManager.settings = SettingsManager.DEFAULT_SETTINGS.duplicate(true)
+	SettingsManager.load_settings()
+	assert_float(SettingsManager.settings.master_volume).is_equal_approx(0.35, 0.001)
+	assert_str(SettingsManager.settings.graphics_profile).is_equal("High")
+	assert_bool(SettingsManager.settings.reduced_motion).is_true()
+
+func test_economy_idempotency() -> void:
+	assert_bool(EconomyManager.apply_transaction("txn-1", {"heartlight": 10})).is_true()
+	assert_bool(EconomyManager.apply_transaction("txn-1", {"heartlight": 10})).is_false()
+	assert_int(EconomyManager.get_balance("heartlight")).is_equal(10)
+
+func test_economy_rejects_negative_balance() -> void:
+	assert_bool(EconomyManager.apply_transaction("txn-negative", {"heartlight": -1})).is_false()
+	assert_int(EconomyManager.get_balance("heartlight")).is_equal(0)
+
+func test_null_services_are_default_adapters() -> void:
+	assert_bool(GameManager.ad_service is NullAdService).is_true()
+	assert_bool(GameManager.billing_service is NullBillingService).is_true()

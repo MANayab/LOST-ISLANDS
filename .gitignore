@@ -1,0 +1,30 @@
+# Godot
+.godot/
+.import/
+export.cfg
+*.translation
+# Android / Gradle
+.gradle/
+**/.gradle/
+**/build/
+**/outputs/
+*.apk
+*.aab
+*.obb
+# Public-repository secrets and signing material
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+secrets/
+credentials/
+# Editors
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
