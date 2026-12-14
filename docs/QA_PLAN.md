@@ -82,10 +82,10 @@ The final Phase 2B suite was re-run on current PR head `92a9227e4dcc6a60e78d52bf
 |---|---|---|
 | NavigationStack | push, pop, replace, clear-to-root, root pop guard | Passed on code head `fa23460d919feffe2df2098dc5e8e0a904c44e55`; 44/44 tests in push and PR Godot CI |
 | ScreenRegistry | known ID resolves expected path; unknown ID rejected | Passed on code head `fa23460d919feffe2df2098dc5e8e0a904c44e55`; 44/44 tests in push and PR Godot CI |
-| BackButtonPolicy | boot ignore; root menu confirmation; sub-screen pop; modal close precedence | Implemented; CI result pending |
-| SceneManager transition | reduced-motion fade duration is shorter and non-zero | Implemented; CI result pending |
-| GameManager | boot → menu → playing → paused → playing → menu; invalid transition rejected | Implemented; CI result pending |
-| Autosave lifecycle | force flush before scene change and on confirmed exit; existing pause/focus/close/Android Back tests retained | Implemented; CI result pending |
+| BackButtonPolicy | boot ignore; root menu confirmation; sub-screen pop; modal close precedence | Passed on code head `fa23460d919feffe2df2098dc5e8e0a904c44e55`; 44/44 tests in push and PR Godot CI |
+| SceneManager transition | reduced-motion fade duration is shorter and non-zero | Passed on code head `fa23460d919feffe2df2098dc5e8e0a904c44e55`; 44/44 tests in push and PR Godot CI |
+| GameManager | boot → menu → playing → paused → playing → menu; invalid transition rejected | Passed on code head `fa23460d919feffe2df2098dc5e8e0a904c44e55`; 44/44 tests in push and PR Godot CI |
+| Autosave lifecycle | force flush before scene change and on confirmed exit; existing pause/focus/close/Android Back tests retained | Passed on code head `fa23460d919feffe2df2098dc5e8e0a904c44e55`; 44/44 tests in push and PR Godot CI |
 | Integration smoke | headless import and boot → main menu startup | Passed in exact code-head push and PR Godot CI |
 | Android | Gradle debug APK export, debug AAB output verification and artifact upload | Passed on exact code head in PR run `49318080336`; artifact `16768802658` |
 
