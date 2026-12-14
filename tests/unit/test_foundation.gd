@@ -90,7 +90,7 @@ func test_phase1_fixture_migrates_without_losing_original_player_data() -> void:
 	assert_bool(typeof(fixture_value) == TYPE_DICTIONARY).is_true()
 	var fixture: Dictionary = fixture_value
 	fixture["checksum"] = SaveManager._checksum(1, int(fixture.revision), fixture.data)
-	var migrated := SaveSchema.migrate_payload(fixture)
+	var migrated: Dictionary = SaveSchema.migrate_payload(fixture)
 	assert_int(int(migrated.schema_version)).is_equal(2)
 	assert_bool(SaveSchema.validate_data(migrated.data)).is_true()
 	assert_int(int(migrated.data.economy.balances.heartlight)).is_equal(17)
