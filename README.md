@@ -39,7 +39,7 @@ godot --headless --editor --path . --import
 GODOT_REAL_BIN=/path/to/godot GODOT_BIN=scripts/dev/godot-headless ./addons/gdUnit4/runtest.sh -a tests/unit -rd artifacts
 ```
 
-The test command is configured in GitHub Actions. Execution has not yet been independently verified in this implementation environment; see [docs/CONTINUITY.md](docs/CONTINUITY.md).
+GitHub Actions has verified Godot 4.8 headless import, boot/menu startup and all eight GdUnit4 tests (0 errors/failures). Local execution and Android debug APK export remain NOT VERIFIED; see [docs/CONTINUITY.md](docs/CONTINUITY.md).
 
 ## Roadmap and project documents
 
