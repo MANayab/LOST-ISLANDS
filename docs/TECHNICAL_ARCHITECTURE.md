@@ -38,7 +38,7 @@ EconomyManager exposes `apply_transaction(transaction_id, deltas)`. It rejects e
 
 ## External services
 
-AdService and BillingService interfaces have NullAdService and NullBillingService development/offline adapters. They never show an ad, start a purchase or grant a reward. No real SDK or network integration is included.
+AdService and BillingService are separate interfaces. GameManager instantiates NullAdService and NullBillingService as development/offline adapters. They never show an ad, start a purchase or grant a reward. No real SDK or network integration is included.
 
 ## Repository layout
 
