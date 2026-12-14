@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+: "${GODOT_REAL_BIN:?Set GODOT_REAL_BIN to the Godot editor executable}"
+exec "$GODOT_REAL_BIN" --headless "$@"

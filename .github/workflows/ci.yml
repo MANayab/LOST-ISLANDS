@@ -31,7 +31,7 @@ jobs:
       - name: Run GdUnit4 tests
         run: |
           mkdir -p artifacts
-          GODOT_BIN=/tmp/godot/Godot_v4.8-stable_linux.x86_64 bash addons/gdUnit4/runtest.sh -a tests/unit -rd artifacts
+          GODOT_REAL_BIN=/tmp/godot/Godot_v4.8-stable_linux.x86_64 GODOT_BIN=scripts/dev/godot-headless bash addons/gdUnit4/runtest.sh -a tests/unit -rd artifacts
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
