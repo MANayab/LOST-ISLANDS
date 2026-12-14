@@ -13,6 +13,9 @@ func before_test() -> void:
 	SaveManager.main_save_preserved = false
 	SaveManager.current_data = SaveSchema.default_data()
 	SaveManager.profile_loaded = false
+	SaveManager._autosave_pending = false
+	SaveManager._autosave_deadline_msec = 0
+	SaveManager._autosave_clock_override = Callable()
 
 func test_save_load_round_trip() -> void:
 	SaveManager.current_data = SaveSchema.default_data()
@@ -247,3 +250,57 @@ func test_blocked_temp_path_returns_write_failure_without_crashing() -> void:
 	assert_bool(SaveManager.save_game()).is_false()
 	assert_bool(DirAccess.dir_exists_absolute(temp_directory)).is_true()
 	assert_int(DirAccess.remove_absolute(temp_directory)).is_equal(OK)
+
+func test_autosave_debounces_and_resets_deadline_with_controllable_clock() -> void:
+	var fake_now := [1000]
+	SaveManager._autosave_clock_override = func() -> int: return fake_now[0]
+	SaveManager.current_data.economy.balances.heartlight = 12
+	SaveManager.request_autosave()
+	fake_now[0] += 500
+	SaveManager.request_autosave()
+	fake_now[0] += SaveManager.AUTOSAVE_DEBOUNCE_MSEC - 1
+	SaveManager.process_autosave()
+	assert_bool(FileAccess.file_exists("user://save.json")).is_false()
+	fake_now[0] += 1
+	SaveManager.process_autosave()
+	assert_bool(FileAccess.file_exists("user://save.json")).is_true()
+	assert_bool(SaveManager._autosave_pending).is_false()
+	SaveManager._autosave_clock_override = Callable()
+
+func test_application_pause_forces_pending_autosave() -> void:
+	SaveManager.current_data.economy.balances.heartlight = 18
+	SaveManager.request_autosave()
+	SaveManager._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	assert_bool(FileAccess.file_exists("user://save.json")).is_true()
+	assert_bool(SaveManager._autosave_pending).is_false()
+
+func test_focus_loss_forces_pending_autosave() -> void:
+	SaveManager.current_data.economy.balances.heartlight = 19
+	SaveManager.request_autosave()
+	SaveManager._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	assert_bool(FileAccess.file_exists("user://save.json")).is_true()
+	assert_bool(SaveManager._autosave_pending).is_false()
+
+func test_quit_notifications_force_pending_autosave() -> void:
+	SaveManager.current_data.economy.balances.heartlight = 20
+	SaveManager.request_autosave()
+	SaveManager._notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	assert_bool(FileAccess.file_exists("user://save.json")).is_true()
+	assert_bool(SaveManager._autosave_pending).is_false()
+	SaveManager.current_data.economy.balances.heartlight = 21
+	SaveManager.request_autosave()
+	SaveManager._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_bool(SaveManager._autosave_pending).is_false()
+	var file := FileAccess.open("user://save.json", FileAccess.READ)
+	var persisted = JSON.parse_string(file.get_as_text())
+	file.close()
+	assert_int(int(persisted.data.economy.balances.heartlight)).is_equal(21)
+
+func test_autosave_failure_is_logged_and_retained_without_crash() -> void:
+	var temp_directory := ProjectSettings.globalize_path("user://save.tmp")
+	assert_int(DirAccess.make_dir_absolute(temp_directory)).is_equal(OK)
+	SaveManager.request_autosave()
+	assert_bool(SaveManager.flush_autosave(true)).is_false()
+	assert_bool(SaveManager._autosave_pending).is_true()
+	assert_int(DirAccess.remove_absolute(temp_directory)).is_equal(OK)
+	SaveManager._autosave_pending = false

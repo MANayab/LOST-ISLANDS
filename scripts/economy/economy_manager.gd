@@ -60,7 +60,7 @@ func apply_transaction(transaction_id: String, source: String, deltas: Dictionar
 	SaveManager.current_data = candidate
 	if not SaveManager.save_game():
 		SaveManager.current_data = previous_data
-		push_error("EconomyManager: transaction persistence failed; in-memory balances were rolled back.")
+		push_warning("EconomyManager: transaction persistence failed; in-memory balances were rolled back.")
 		return _result("invalid", "persistence_failed")
 
 	GameManager.set_profile(candidate)

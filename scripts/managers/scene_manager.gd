@@ -5,6 +5,7 @@ func _ready() -> void:
 
 func change_scene(scene_path: String) -> void:
 	if ResourceLoader.exists(scene_path):
+		SaveManager.request_autosave()
 		get_tree().change_scene_to_file(scene_path)
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -17,5 +18,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if current != null and current.scene_file_path != "res://scenes/ui/main_menu.tscn":
 		change_scene("res://scenes/ui/main_menu.tscn")
 	else:
+		SaveManager.flush_autosave(true)
 		get_tree().quit()
 	get_viewport().set_input_as_handled()

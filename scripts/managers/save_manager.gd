@@ -7,12 +7,54 @@ const CORRUPT_PATH := "user://save.corrupt.json"
 const CORRUPT_BACKUP_PATH := "user://save.backup.corrupt.json"
 const SCHEMA_VERSION := SaveSchema.CURRENT_VERSION
 const MAX_SAFE_INTEGER := 9007199254740991
+const AUTOSAVE_DEBOUNCE_MSEC := 750
 
+var _autosave_pending := false
+var _autosave_deadline_msec := 0
+var _autosave_clock_override: Callable = Callable()
 var current_data: Dictionary = {}
 var revision := 0
 var profile_loaded := false
 var main_save_invalid := false
 var main_save_preserved := false
+
+func _process(_delta: float) -> void:
+	process_autosave()
+
+func _notification(what: int) -> void:
+	if what in [
+		NOTIFICATION_APPLICATION_PAUSED,
+		NOTIFICATION_APPLICATION_FOCUS_OUT,
+		NOTIFICATION_WM_CLOSE_REQUEST,
+		NOTIFICATION_WM_GO_BACK_REQUEST
+	]:
+		flush_autosave(true)
+
+func _now_msec() -> int:
+	if _autosave_clock_override.is_valid():
+		return int(_autosave_clock_override.call())
+	return Time.get_ticks_msec()
+
+func request_autosave() -> void:
+	_autosave_pending = true
+	_autosave_deadline_msec = _now_msec() + AUTOSAVE_DEBOUNCE_MSEC
+
+func process_autosave() -> void:
+	if _autosave_pending and _now_msec() >= _autosave_deadline_msec:
+		flush_autosave()
+
+func flush_autosave(force: bool = false) -> bool:
+	if not _autosave_pending:
+		return true
+	if not force and _now_msec() < _autosave_deadline_msec:
+		return false
+	_autosave_pending = false
+	if not save_game():
+		_autosave_pending = true
+		_autosave_deadline_msec = _now_msec() + AUTOSAVE_DEBOUNCE_MSEC
+		push_warning("SaveManager: autosave flush failed; pending save retained for retry.")
+		return false
+	return true
 
 func _default_profile() -> Dictionary:
 	return SaveSchema.default_data()
