@@ -92,8 +92,8 @@ Latest GitHub Actions evidence for feature head `f26dff37f4fc2b795f1a3375ed54c7e
 - Actual result: **8 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans**.
 - Headless import: PASSED.
 - Boot/menu smoke command: `Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 30`; PASSED.
-- Latest successful PR CI run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184555134.
-- Uploaded test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184555134/artifacts/16704888520.
+- Latest successful PR CI run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184811181.
+- Uploaded test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184811181/artifacts/16704888520.
 - Android debug APK export: NOT VERIFIED (manual workflow not triggered).
 - Physical device test: NOT RUN / NOT VERIFIED.
 
@@ -109,7 +109,7 @@ See [DECISIONS.md](DECISIONS.md): D-001 engine; D-002 test framework; D-003 rend
 - The repository is public: every committed file is world-readable. No credentials or private data may be committed.
 
 ## NEXT EXACT TASK
-Trigger the manual Android debug APK workflow in GitHub Actions, capture its run URL and APK artifact (or exact failure), and update PR #1. The latest changes (dedicated manager scripts and Android workflow template-path fix) still need a fresh CI run. Do not begin Phase 2 until Phase 1 acceptance is evidenced or the owner explicitly accepts the remaining NOT VERIFIED export limitation.
+Trigger the manual Android debug APK workflow in GitHub Actions, capture its run URL and APK artifact (or exact failure), and update PR #1. Dedicated manager scripts and the Android workflow template-path fix passed the latest PR CI run. Do not begin Phase 2 until Phase 1 acceptance is evidenced or the owner explicitly accepts the remaining NOT VERIFIED export limitation.
 
 ## Instructions for the next session
 1. Fetch latest `main` and `feature/phase1-foundation`; do not assume branch heads from this note remain current.
