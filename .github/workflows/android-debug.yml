@@ -3,6 +3,7 @@ name: Android debug APK
 on:
   workflow_dispatch:
   push:
+    branches: ["feature/phase1-foundation"]
     tags: ["phase1-*"]
 
 permissions:
