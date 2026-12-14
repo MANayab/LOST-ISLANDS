@@ -93,7 +93,7 @@ Latest GitHub Actions evidence for feature head `f26dff37f4fc2b795f1a3375ed54c7e
 - Headless import: PASSED.
 - Boot/menu smoke command: `Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 30`; PASSED.
 - Latest successful PR CI run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184811181.
-- Uploaded test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184811181/artifacts/16704888520.
+- Uploaded test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184811181/artifacts/16705229688.
 - Android debug APK export: NOT VERIFIED (manual workflow not triggered).
 - Physical device test: NOT RUN / NOT VERIFIED.
 
