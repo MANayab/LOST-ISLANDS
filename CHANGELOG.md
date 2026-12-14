@@ -47,3 +47,11 @@ GitHub Actions verified Godot 4.8 headless import, boot/menu startup and all eig
 - Preserved forced autosave flushing before scene changes and confirmed exit. Disabled automatic Android quit-on-Back so the explicit policy handles it.
 - Added Phase 2C-1 navigation and lifecycle tests. Final counts and CI evidence are recorded in docs/QA_PLAN.md and docs/CONTINUITY.md after exact-head verification.
 - No save schema change; remains v2. No Phase 3+ implementation.
+
+
+## Phase 2C-1 navigation foundation — verification addendum
+
+- Corrected SceneManager pop-target resolution to use the NavigationStack API and added a regression test.
+- Exact code-head `fa23460d919feffe2df2098dc5e8e0a904c44e55`: push Godot CI [49318064221](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49318064221) and PR Godot CI [49318080308](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49318080308) passed 44/44 GdUnit4 cases. PR Android debug APK [49318080336](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49318080336) passed; artifact ID `16768802658`; debug AAB output verification passed.
+- Phase 2B's 33 existing tests remain green; Phase 2C-1 adds 11 tests. No coverage percentage is claimed.
+- No physical-device test, local Godot run, release signing, schema migration or Phase 3+ work is claimed.

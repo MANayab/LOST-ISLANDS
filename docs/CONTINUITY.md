@@ -175,7 +175,7 @@ Owner review of Phase 2B PR #9 after confirming its current head and required ch
 - Schema remains v2; no migration was necessary. D-009 records atomic transactions and the 1,024-success FIFO ID window. Official Godot 4.8 lifecycle references: https://docs.godotengine.org/en/4.8/classes/class_mainloop.html, https://docs.godotengine.org/en/4.8/classes/class_node.html, https://docs.godotengine.org/en/4.8/tutorials/inputs/handling_quit_requests.html.
 - Android workflow now triggers for pull requests to main and pushes to main. Debug APK is a CI artifact only; it uses an ephemeral debug keystore generated on the runner, no release signing key, no repository secret, and no Play upload.
 - Local clone remains unavailable due to DNS resolution failure for github.com. No local Godot tests or physical-device tests are claimed.
-- Identity search at current tracked main before 2B work: `SAYANJALI` returned 0 results; `NEXUS` returned 0 results. Re-run before final merge.
+- Pre-2B tracked-main identity-token searches each returned 0 results; repeat the same searches before final merge.
 - 2B status: implementation and CI evidence complete; PR #9 awaits owner review. 2C and Phase 3+ have not started.
 
 - Final 2B code hardening commit `037afe2ae09fa34517dc7a2db33c8871a65a887f` adds explicit tests for scene-change autosave scheduling and transaction rollback on persistence failure. Push CI https://github.com/MANayab/LOST-ISLANDS/actions/runs/49273798211 and PR CI https://github.com/MANayab/LOST-ISLANDS/actions/runs/49273809046 passed with 33 tests (0 errors/failures/flaky/skipped/orphans). Android PR run https://github.com/MANayab/LOST-ISLANDS/actions/runs/49273809047 passed on retry attempt 2; APK artifact https://github.com/MANayab/LOST-ISLANDS/actions/runs/49273809047/artifacts/16743996812.
@@ -230,3 +230,24 @@ Current PR #9 head `8de3ab5b97e2a7f615ec5f51c9308451baaacd08` passed its Android
 - Phase 2B baseline 33 tests retained. Phase 2C-1 adds 10 tests: NavigationStack 1; ScreenRegistry 1; BackButtonPolicy 4; reduced-motion timing 1; GameManager 1; autosave flush on scene change/exit 2. Total 43.
 - CI retry history: Kotlin Gradle plugin 2.1.21 resolution remains a known intermittent issue from Phase 2B. No hardening change was made.
 - No local Godot run or physical-device validation is claimed. Android Back, desktop close confirmation, fade rendering, safe-area layout and exported APK interaction on real hardware remain NOT VERIFIED.
+
+
+## Phase 2C-1 exact code-head verification addendum — 2026-12-14
+
+- Main preflight: main is exactly `b66ea6042ee272c95c44c11e10865a222c6441d4`, the regular PR #9 merge commit. The navigation branch contains continuity commit `76f39f7809a47f542c3c2d1c00385cfb77c5882a` and is based on that merge.
+- Branch: `feature/phase2c-navigation-settings`. PR #10: https://github.com/MANayab/LOST-ISLANDS/pull/10. PR is kept as DRAFT until the final documentation-head checks are green. No merge.
+- Code head: `fa23460d919feffe2df2098dc5e8e0a904c44e55` (`fix(navigation): resolve pop target through stack API`).
+- Review found SceneManager.pop() calling unsupported size() and index operations on the NavigationStack object. Replaced this with NavigationStack.previous() through SceneManager.pop_target() and added a regression test. The test suite increased from 43 to 44.
+- Exact code-head push Godot CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49318064221 — success; 44 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans.
+- Exact code-head PR Godot CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49318080308 — success; same 44/44 result.
+- Exact code-head PR Android debug APK: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49318080336 — success; debug APK artifact ID `16768802658`; debug AAB output verification also passed. This is a CI debug artifact, not a release-signed build.
+- Test counts: EconomyManager 9; autosave/lifecycle 6; save/schema/recovery/settings/service baseline 18; NavigationStack 1; ScreenRegistry 1; BackButtonPolicy 4; SceneManager 4; GameManager 1; GameEventBus 0 dedicated tests. Total 44; no coverage percentage claimed.
+- The 33 Phase 2B tests remain present and passing. Phase 2C-1 adds 11 navigation tests.
+- Reduced-motion setting default is false; normal fade is 0.22 seconds and reduced-motion fade is 0.08 seconds. Settings controls remain Phase 2C-2.
+- World Map is explicitly labelled content pending Phase 4 in code and docs. Settings is a working navigation stub only; no settings controls are included.
+- Schema remains v2; no migration or new dependencies. No Phase 3+ work.
+- Branch-wide changed-file audit found no disallowed identity references after replacing historical literal search labels in this document. GitHub code searches against main returned 0 results for each disallowed identity term. Zero-byte tracked files: 0.
+- No local Godot test run or physical-device validation is claimed. Android Back behavior, desktop close confirmation, fade rendering and exported APK interaction on physical hardware remain NOT VERIFIED.
+- The exact final PR-head CI evidence must be refreshed after this documentation commit; report those runs separately from the code-head runs above.
+- Status: implementation complete; PR remains draft pending exact documentation-head CI evidence and final owner-review readiness.
+- NEXT EXACT TASK: after the documentation-head push Godot CI, PR Godot CI and Android debug APK all pass, convert PR #10 to ready for owner review. Do not merge.

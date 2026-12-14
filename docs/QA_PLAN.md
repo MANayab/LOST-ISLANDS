@@ -86,9 +86,19 @@ The final Phase 2B suite was re-run on current PR head `92a9227e4dcc6a60e78d52bf
 | SceneManager transition | reduced-motion fade duration is shorter and non-zero | Implemented; CI result pending |
 | GameManager | boot → menu → playing → paused → playing → menu; invalid transition rejected | Implemented; CI result pending |
 | Autosave lifecycle | force flush before scene change and on confirmed exit; existing pause/focus/close/Android Back tests retained | Implemented; CI result pending |
-| Integration smoke | headless import and boot → main menu startup | Workflow smoke test; exact PR-head result pending |
-| Android | Gradle debug APK export and artifact upload | Exact PR-head result pending |
+| Integration smoke | headless import and boot → main menu startup | Passed in exact code-head push and PR Godot CI |
+| Android | Gradle debug APK export, debug AAB output verification and artifact upload | Passed on exact code head in PR run `49318080336`; artifact `16768802658` |
 
-Phase 2B baseline is 33 GdUnit4 tests (9 EconomyManager, 6 autosave/lifecycle, 18 save/schema/recovery/settings/service baseline). Phase 2C-1 adds 10 tests: 1 NavigationStack, 1 ScreenRegistry, 4 BackButtonPolicy, 1 reduced-motion transition, 1 GameManager state machine, and 2 autosave flush tests. Expected total: 43. Counts and pass/fail conclusions must be refreshed from the final exact-head CI log; no coverage percentage is claimed.
+Phase 2B baseline is 33 GdUnit4 tests (9 EconomyManager, 6 autosave/lifecycle, 18 save/schema/recovery/settings/service baseline). Phase 2C-1 adds 11 tests: 1 NavigationStack, 1 ScreenRegistry, 4 BackButtonPolicy, 4 SceneManager (reduced-motion timing, scene-change flush, exit flush, and pop-target regression), and 1 GameManager state-machine test. The EventBus has no dedicated test. Total: 44. Exact code-head logs report 44/44 passed, with 0 errors, failures, flaky, skipped or orphaned tests. No coverage percentage is claimed.
 
 **NOT VERIFIED until CI and owner/device evidence exist:** Android hardware Back/quit dialog behavior; touch and safe-area rendering on physical devices; visual fade quality and reduced-motion accessibility; actual interactive navigation under exported Android APK; OS termination during suspension. No device behavior is claimed.
+
+
+### Phase 2C-1 exact code-head evidence
+
+Code head `fa23460d919feffe2df2098dc5e8e0a904c44e55`:
+- Push Godot CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49318064221 — 44/44 passed.
+- PR Godot CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49318080308 — 44/44 passed.
+- PR Android debug APK: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49318080336 — passed; debug APK artifact ID `16768802658`; debug AAB output verification passed.
+- Module counts: EconomyManager 9; autosave/lifecycle 6; save/schema/recovery/settings/service baseline 18; NavigationStack 1; ScreenRegistry 1; BackButtonPolicy 4; SceneManager 4; GameManager 1; GameEventBus 0 dedicated tests. Total 44.
+- Physical-device behavior and local Godot execution remain NOT VERIFIED.

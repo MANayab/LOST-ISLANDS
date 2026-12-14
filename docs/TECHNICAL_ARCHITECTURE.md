@@ -107,3 +107,19 @@ Navigation/back policy and settings UI/runtime effects remain Phase 2C. Gameplay
 - Boot loads saved settings and profile, then replaces the boot stack root with Main Menu. Main Menu provides navigation-only entries for Settings and World Map. Settings is a stub for Phase 2C-2. World Map is explicitly labelled **content pending Phase 4** and contains no gameplay implementation.
 
 These modules are justified by separate responsibilities: registry lookup is data, stack mutation is deterministic navigation state, BackButtonPolicy is pure routing, SceneManager owns asynchronous engine transitions and autosave coordination, GameManager owns application state, and GameEventBus provides typed decoupling. No other manager or provider was added. Save schema remains v2.
+
+
+### Phase 2C-1 verification addendum
+
+SceneManager.pop() resolves the prior entry through NavigationStack.previous() via a small pure pop_target() helper; it does not index or call collection methods on the stack object. A regression test protects this integration boundary. Threaded resource loading is polled across process frames before load_threaded_get(), and the manager awaits SceneTree.scene_changed before mutating the navigation stack. The fade uses a persistent CanvasLayer/ColorRect overlay and a Tween; reduced motion reads the persisted SettingsManager value (default false) and uses a shorter 0.08-second fade instead of 0.22 seconds.
+
+The final code-head CI verification is recorded in docs/CONTINUITY.md. Godot 4.8 API references include ResourceLoader/background loading, SceneTree scene changes, Node close/Back notifications, ProjectSettings quit behavior, AcceptDialog/ConfirmationDialog signals, ColorRect color, and Tween property animation:
+- https://docs.godotengine.org/en/4.8/classes/class_resourceloader.html
+- https://docs.godotengine.org/en/4.8/tutorials/io/background_loading.html
+- https://docs.godotengine.org/en/4.8/tutorials/scripting/scene_tree.html
+- https://docs.godotengine.org/en/4.8/classes/class_node.html
+- https://docs.godotengine.org/en/4.8/classes/class_projectsettings.html
+- https://docs.godotengine.org/en/4.8/classes/class_confirmationdialog.html
+- https://docs.godotengine.org/en/4.8/classes/class_acceptdialog.html
+- https://docs.godotengine.org/en/4.8/classes/class_colorrect.html
+- https://docs.godotengine.org/en/4.8/classes/class_tween.html
