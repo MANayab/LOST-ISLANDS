@@ -7,8 +7,19 @@ var settings_column: VBoxContainer
 func _ready() -> void:
 	var safe := MarginContainer.new()
 	safe.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for edge in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
-		safe.add_theme_constant_override(edge, 28)
+	var margins := Vector4i(28, 36, 28, 36)
+	var safe_rect: Rect2i = DisplayServer.get_display_safe_area()
+	var screen_size: Vector2i = DisplayServer.screen_get_size()
+	var viewport_size: Vector2 = get_viewport_rect().size
+	if safe_rect.size.x > 0 and safe_rect.size.y > 0 and screen_size.x > 0 and screen_size.y > 0:
+		margins.x = maxi(margins.x, roundi(float(safe_rect.position.x) / screen_size.x * viewport_size.x))
+		margins.y = maxi(margins.y, roundi(float(safe_rect.position.y) / screen_size.y * viewport_size.y))
+		margins.z = maxi(margins.z, roundi(float(screen_size.x - safe_rect.end.x) / screen_size.x * viewport_size.x))
+		margins.w = maxi(margins.w, roundi(float(screen_size.y - safe_rect.end.y) / screen_size.y * viewport_size.y))
+	safe.add_theme_constant_override("margin_left", margins.x)
+	safe.add_theme_constant_override("margin_top", margins.y)
+	safe.add_theme_constant_override("margin_right", margins.z)
+	safe.add_theme_constant_override("margin_bottom", margins.w)
 	add_child(safe)
 	var center := CenterContainer.new()
 	safe.add_child(center)
