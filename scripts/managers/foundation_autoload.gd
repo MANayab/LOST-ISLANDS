@@ -14,6 +14,7 @@ var settings: Dictionary = DEFAULT_SETTINGS.duplicate(true)
 var current_data: Dictionary = {}
 var revision := 0
 var profile_loaded := false
+var main_save_invalid := false
 
 func _ready() -> void:
 	if name == "SceneManager":
@@ -78,13 +79,17 @@ func _read_valid(path: String) -> Dictionary:
 	var parsed = JSON.parse_string(file.get_as_text())
 	file.close()
 	if typeof(parsed) != TYPE_DICTIONARY or not parsed.has_all(["schema_version", "revision", "checksum", "data"]):
+		push_warning("SaveManager: invalid save envelope at %s." % path)
 		return {}
 	if typeof(parsed.data) != TYPE_DICTIONARY:
+		push_warning("SaveManager: save data is not an object at %s." % path)
 		return {}
 	var version := int(parsed.schema_version)
 	if version < 0 or version > SCHEMA_VERSION:
+		push_warning("SaveManager: unsupported save schema at %s." % path)
 		return {}
 	if str(parsed.checksum) != _checksum(version, int(parsed.revision), parsed.data):
+		push_warning("SaveManager: checksum validation failed at %s." % path)
 		return {}
 	return migrate_payload(parsed)
 
@@ -113,9 +118,10 @@ func _migrate_v0_to_v1(payload: Dictionary) -> Dictionary:
 
 func load_game() -> Dictionary:
 	var loaded := _read_valid(SAVE_PATH)
+	main_save_invalid = loaded.is_empty() and FileAccess.file_exists(SAVE_PATH)
+	if main_save_invalid:
+		_preserve_corrupt_main()
 	if loaded.is_empty():
-		if FileAccess.file_exists(SAVE_PATH):
-			_preserve_corrupt_main()
 		loaded = _read_valid(BACKUP_PATH)
 	if loaded.is_empty():
 		current_data = _default_profile()
@@ -158,6 +164,7 @@ func save_game() -> bool:
 		return false
 	revision = next_revision
 	profile_loaded = true
+	main_save_invalid = false
 	return true
 
 func _preserve_corrupt_main() -> void:
