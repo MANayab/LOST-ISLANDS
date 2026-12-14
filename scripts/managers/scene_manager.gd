@@ -25,6 +25,12 @@ func _ready() -> void:
 static func transition_duration(reduced_motion: bool) -> float:
 	return REDUCED_FADE_SECONDS if reduced_motion else NORMAL_FADE_SECONDS
 
+func _prepare_scene_change(scene_path: String) -> bool:
+	if not ResourceLoader.exists(scene_path):
+		return false
+	SaveManager.request_autosave()
+	return true
+
 func stack_depth() -> int:
 	return navigation_stack.depth()
 
@@ -50,10 +56,10 @@ func navigate(screen_id: String, operation: NavigationOperation = NavigationOper
 	if _transition_active or not ScreenRegistry.has_screen(screen_id):
 		return false
 	var scene_path := ScreenRegistry.scene_path(screen_id)
-	if not ResourceLoader.exists(scene_path):
+	if not _prepare_scene_change(scene_path):
 		return false
 	_transition_active = true
-	if not flush_for_scene_change():
+	if not SaveManager.flush_autosave(true):
 		_transition_active = false
 		return false
 	var request_error := ResourceLoader.load_threaded_request(scene_path, "PackedScene")
