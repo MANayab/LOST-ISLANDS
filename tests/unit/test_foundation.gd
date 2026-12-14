@@ -59,15 +59,58 @@ func test_migration_v0_to_v2() -> void:
 	assert_int(int(migrated.data.legacy_phase1.heartlight)).is_equal(7)
 
 func test_settings_persistence() -> void:
-	SettingsManager.settings.master_volume = 0.35
-	SettingsManager.settings.graphics_profile = "High"
-	SettingsManager.settings.reduced_motion = true
-	assert_bool(SettingsManager.save_settings()).is_true()
+	assert_bool(SettingsManager.set_setting("master_volume", 0.35)).is_true()
+	assert_bool(SettingsManager.set_setting("graphics_profile", "High")).is_true()
+	assert_bool(SettingsManager.set_setting("reduced_motion", true)).is_true()
+	assert_bool(SettingsManager.set_setting("screen_shake", false)).is_true()
+	assert_bool(SettingsManager.set_setting("haptics", false)).is_true()
+	assert_bool(SettingsManager.set_setting("text_scale", "Large")).is_true()
+	assert_bool(SettingsManager.set_setting("colour_blind_symbols", true)).is_true()
 	SettingsManager.settings = SettingsManager.DEFAULT_SETTINGS.duplicate(true)
 	SettingsManager.load_settings()
 	assert_float(SettingsManager.settings.master_volume).is_equal_approx(0.35, 0.001)
 	assert_str(SettingsManager.settings.graphics_profile).is_equal("High")
 	assert_bool(SettingsManager.settings.reduced_motion).is_true()
+	assert_bool(SettingsManager.settings.screen_shake).is_false()
+	assert_bool(SettingsManager.settings.haptics).is_false()
+	assert_str(SettingsManager.settings.text_scale).is_equal("Large")
+	assert_bool(SettingsManager.settings.colour_blind_symbols).is_true()
+
+func test_settings_reject_unknown_values_and_clamp_volume() -> void:
+	assert_bool(SettingsManager.set_setting("master_volume", 1.5)).is_true()
+	assert_float(SettingsManager.settings.master_volume).is_equal(1.0)
+	assert_bool(SettingsManager.set_setting("graphics_profile", "Ultra")).is_true()
+	assert_str(SettingsManager.settings.graphics_profile).is_equal("Medium")
+	assert_bool(SettingsManager.set_setting("not_a_setting", true)).is_false()
+
+func test_settings_reset_restores_all_defaults() -> void:
+	assert_bool(SettingsManager.set_setting("muted", true)).is_true()
+	assert_bool(SettingsManager.set_setting("text_scale", "Large")).is_true()
+	assert_bool(SettingsManager.reset_to_defaults()).is_true()
+	assert_bool(SettingsManager.settings.muted).is_false()
+	assert_str(SettingsManager.settings.text_scale).is_equal("Medium")
+
+func test_audio_manager_creates_and_applies_named_buses() -> void:
+	assert_bool(AudioServer.get_bus_index("Music") >= 0).is_true()
+	assert_bool(AudioServer.get_bus_index("SFX") >= 0).is_true()
+	SettingsManager.set_setting("music_volume", 0.5)
+	SettingsManager.set_setting("sfx_volume", 0.25)
+	SettingsManager.set_setting("muted", true)
+	assert_bool(AudioServer.is_bus_mute(AudioServer.get_bus_index("Master"))).is_true()
+	SettingsManager.set_setting("muted", false)
+	assert_bool(AudioServer.is_bus_mute(AudioServer.get_bus_index("Master"))).is_false()
+
+func test_graphics_profile_applies_viewport_quality_mapping() -> void:
+	SettingsManager.set_setting("graphics_profile", "Low")
+	assert_float(get_viewport().scaling_3d_scale).is_equal_approx(0.67, 0.001)
+	assert_int(get_viewport().msaa_3d).is_equal(Viewport.MSAA_DISABLED)
+	SettingsManager.set_setting("graphics_profile", "High")
+	assert_float(get_viewport().scaling_3d_scale).is_equal_approx(1.0, 0.001)
+	assert_int(get_viewport().msaa_3d).is_equal(Viewport.MSAA_4X)
+
+func test_text_scale_updates_shared_theme() -> void:
+	SettingsManager.set_setting("text_scale", "Large")
+	assert_int(get_tree().root.theme.default_font_size).is_equal(22)
 
 func test_economy_transaction_is_idempotent() -> void:
 	var first := EconomyManager.apply_transaction("txn-1", "quest:reward", {"heartlight": 10})
@@ -393,3 +436,71 @@ func test_scene_manager_pop_target_uses_previous_entry() -> void:
 	assert_str(str(target.get("screen_id", ""))).is_equal("main_menu")
 	assert_str(str(target.get("data", {}).get("origin", ""))).is_equal("boot")
 	assert_str(stack.current().screen_id).is_equal("settings")
+
+
+func test_game_event_bus_publishes_screen_changed_signal() -> void:
+	var received: Array[String] = []
+	var callback := func(screen_id: String) -> void: received.append(screen_id)
+	GameEventBus.screen_changed.connect(callback)
+	GameEventBus.publish_screen_changed("settings")
+	assert_array(received).contains("settings")
+	GameEventBus.screen_changed.disconnect(callback)
+
+func test_game_event_bus_publishes_game_state_changed_signal() -> void:
+	var received := []
+	var callback := func(previous_state: int, next_state: int) -> void: received.append([previous_state, next_state])
+	GameEventBus.game_state_changed.connect(callback)
+	GameEventBus.publish_game_state_changed(GameManager.State.MENU, GameManager.State.PLAYING)
+	assert_int(received.size()).is_equal(1)
+	assert_int(received[0][0]).is_equal(GameManager.State.MENU)
+	assert_int(received[0][1]).is_equal(GameManager.State.PLAYING)
+	GameEventBus.game_state_changed.disconnect(callback)
+
+func test_scene_manager_navigate_changes_scene_and_updates_stack() -> void:
+	var initial_depth := SceneManager.stack_depth()
+	var previous_scene_path := get_tree().current_scene.scene_file_path if get_tree().current_scene != null else ""
+	var navigated := await SceneManager.navigate("settings", SceneManager.NavigationOperation.PUSH, {"source": "integration_test"})
+	assert_bool(navigated).is_true()
+	assert_str(SceneManager.current_screen_id()).is_equal("settings")
+	assert_int(SceneManager.stack_depth()).is_equal(initial_depth + 1)
+	assert_str(get_tree().current_scene.scene_file_path).is_equal("res://scenes/ui/settings.tscn")
+	assert_str(str(SceneManager.navigation_stack.current().data.source)).is_equal("integration_test")
+	if not previous_scene_path.is_empty() and ScreenRegistry.SCREENS.values().has(previous_scene_path):
+		var previous_id := ""
+		for candidate in ScreenRegistry.SCREENS:
+			if ScreenRegistry.scene_path(candidate) == previous_scene_path:
+				previous_id = candidate
+				break
+		if not previous_id.is_empty():
+			await SceneManager.navigate(previous_id, SceneManager.NavigationOperation.REPLACE)
+
+func test_modal_close_is_handled_without_popping_navigation_stack() -> void:
+	var previous_scene := get_tree().current_scene
+	var probe := Node.new()
+	probe.set_script(load("res://tests/unit/modal_close_probe.gd"))
+	get_tree().root.add_child(probe)
+	get_tree().current_scene = probe
+	SceneManager.navigation_stack.clear_to_root("main_menu")
+	SceneManager.navigation_stack.push("settings")
+	SceneManager.modal_open = true
+	var depth_before := SceneManager.stack_depth()
+	assert_str(await SceneManager.handle_back()).is_equal(BackButtonPolicy.CLOSE_MODAL)
+	assert_bool(probe.get("was_closed")).is_true()
+	assert_bool(SceneManager.modal_open).is_false()
+	assert_int(SceneManager.stack_depth()).is_equal(depth_before)
+	get_tree().current_scene = previous_scene
+	probe.queue_free()
+
+func test_main_menu_back_opens_quit_confirmation_dialog() -> void:
+	var previous_scene := get_tree().current_scene
+	var menu := load("res://scenes/ui/main_menu.tscn").instantiate()
+	get_tree().root.add_child(menu)
+	get_tree().current_scene = menu
+	SceneManager.navigation_stack.clear_to_root("main_menu")
+	SceneManager.modal_open = false
+	await get_tree().process_frame
+	assert_str(await SceneManager.handle_back()).is_equal(BackButtonPolicy.CONFIRM_QUIT)
+	assert_bool(menu.quit_dialog.visible).is_true()
+	menu.close_back_modal()
+	get_tree().current_scene = previous_scene
+	menu.queue_free()

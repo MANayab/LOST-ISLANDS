@@ -102,3 +102,13 @@ Code head `fa23460d919feffe2df2098dc5e8e0a904c44e55`:
 - PR Android debug APK: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49318080336 — passed; debug APK artifact ID `16768802658`; debug AAB output verification passed.
 - Module counts: EconomyManager 9; autosave/lifecycle 6; save/schema/recovery/settings/service baseline 18; NavigationStack 1; ScreenRegistry 1; BackButtonPolicy 4; SceneManager 4; GameManager 1; GameEventBus 0 dedicated tests. Total 44.
 - Physical-device behavior and local Godot execution remain NOT VERIFIED.
+
+
+## Phase 2C-2 settings and navigation integration acceptance matrix
+
+- Settings persistence/default validation: master/music/SFX volume, mute, Low/Medium/High graphics profile, reduced motion, screen shake, haptics, text scale, colour-blind symbols and English language.
+- Runtime application: Master/Music/SFX AudioServer buses; provisional root Viewport 3D scaling/MSAA mapping; shared UI text-size theme; reduced-motion transition duration. Haptics are gated through SettingsManager and remain device-dependent.
+- Navigation integration: SceneManager.navigate() must complete a real scene transition and update NavigationStack; modal Back must close without popping; Main Menu Back must display the quit ConfirmationDialog.
+- GameEventBus: dedicated tests for both screen-changed and game-state-changed signals.
+- UI: safe-area-aware scroll layout, touch targets at least 48 dp, reset confirmation, disabled Phase 10 privacy/consent row, English-only language option.
+- No physical-device test is claimed. Haptic motor behavior, actual sound playback routing, graphics performance, safe-area/cutout rendering and visual accessibility remain NOT VERIFIED until owner/device validation.

@@ -133,3 +133,17 @@
 - **Reduced motion:** The current persisted setting default is `false` (existing SettingsManager default). Normal fade duration is 0.22 seconds; when reduced motion is enabled the fade is shortened to 0.08 seconds. This transition-only behavior is part of 2C-1; settings controls are deferred to 2C-2.
 - **Consequences:** Back routing can be unit-tested without instantiating scenes. Stack operations are isolated in NavigationStack. World Map is only a navigation placeholder and is explicitly content-pending Phase 4.
 - **Godot 4.8 references:** ResourceLoader threaded loading: https://docs.godotengine.org/en/4.8/classes/class_resourceloader.html and https://docs.godotengine.org/en/4.8/tutorials/io/background_loading.html. Scene changes: https://docs.godotengine.org/en/4.8/tutorials/scripting/scene_tree.html. Android Back and quit lifecycle: https://docs.godotengine.org/en/4.8/classes/class_node.html and https://docs.godotengine.org/en/4.8/tutorials/inputs/handling_quit_requests.html. `application/config/quit_on_go_back` and `application/config/auto_accept_quit`: https://docs.godotengine.org/en/4.8/classes/class_projectsettings.html. Fade overlay APIs: ColorRect `color` https://docs.godotengine.org/en/4.8/classes/class_colorrect.html; Tween property animation and completion https://docs.godotengine.org/en/4.8/classes/class_tween.html.
+
+
+## D-011 — Provisional graphics-profile runtime mapping
+
+- **Date:** 2026-12-14
+- **Status:** Accepted provisionally for Phase 2C-2; re-evaluate in Phase 11 after representative Android profiling.
+- **Context:** The player-facing Low / Medium / High graphics selector must change actual engine rendering behavior, not merely persist a label. Final device-specific budgets and performance targets are not yet approved.
+- **Decision:** Apply the selected profile to the root Viewport's 3D scaling and MSAA settings:
+  - **Low:** 3D scaling 0.67; MSAA disabled.
+  - **Medium:** 3D scaling 0.85; MSAA 2x.
+  - **High:** 3D scaling 1.0; MSAA 4x.
+  The profile is applied immediately at runtime and persisted in the existing settings.cfg settings file. The 2D UI remains at native viewport scale.
+- **Consequences:** These are provisional quality/performance trade-offs, not device-certified recommendations. Phase 11 must profile representative supported devices and may revise the mapping with evidence. No frame-rate or low-end-device performance claim is made.
+- **Schema:** No save-schema field or migration is added; settings remain in ConfigFile.

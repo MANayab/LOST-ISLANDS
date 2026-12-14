@@ -251,3 +251,13 @@ Current PR #9 head `8de3ab5b97e2a7f615ec5f51c9308451baaacd08` passed its Android
 - The exact final PR-head CI evidence must be refreshed after this documentation commit; report those runs separately from the code-head runs above.
 - Status: implementation complete; PR remains draft pending exact documentation-head CI evidence and final owner-review readiness.
 - NEXT EXACT TASK: after the documentation-head push Godot CI, PR Godot CI and Android debug APK all pass, convert PR #10 to ready for owner review. Do not merge.
+
+
+## PR #11 CI hardening and Phase 2C-2 start — 2026-12-14
+
+- PR #11 (ci: retry transient Android Kotlin plugin resolution) was verified at exact head fb4810f99d25570c4ccd5a210bcbb1f0dc5f1803; its only changed file was .github/workflows/android-debug.yml. PR #10 merge commit 16bda2722d3786440f3ac3f3d681fafa9f8485de changed 19 files and did not touch that workflow.
+- PR #11 exact-head CI: push Godot run [49295154972](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49295154972), PR Godot run [49295181518](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49295181518), and PR Android debug APK run [49295181456](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49295181456) all completed successfully. No unresolved review threads.
+- PR #11 was marked ready and merged using a regular merge commit at 0f14a00aac4de94eb20fcb26364dbbbd599eabf. Main was verified at that exact SHA.
+- Post-merge main Godot CI run [49330855938](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49330855938) completed successfully. Main Android debug APK run [49330855894](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49330855894) was still running at the time of this entry; update its final conclusion before closeout.
+- **Retry-path limitation:** the retry branch remains unexercised because the exact-head Android run succeeded on its first attempt. When a real qualifying transient Kotlin plugin-resolution failure next occurs, record the first log line containing Android export attempt 2/3 together with the workflow run URL and the final conclusion here. Do not manufacture a failure to test this path.
+- Phase 2C-2 branch feature/phase2c2-settings was created from verified post-#11 main SHA 0f14a00aac4de94eb20fcb263c64dbbbd599eabf. Scope is settings controls/runtime application, settings persistence, settings reset, navigation integration/back/modal/EventBus tests, and required documentation only. No Phase 3+ work or save-schema migration.

@@ -123,3 +123,12 @@ The final code-head CI verification is recorded in docs/CONTINUITY.md. Godot 4.8
 - https://docs.godotengine.org/en/4.8/classes/class_acceptdialog.html
 - https://docs.godotengine.org/en/4.8/classes/class_colorrect.html
 - https://docs.godotengine.org/en/4.8/classes/class_tween.html
+
+
+## Phase 2C-2 settings runtime integration
+
+- Settings remain in user://settings.cfg, separate from player save schema v2; no save migration is required.
+- AudioManager creates dedicated Music and SFX AudioServer buses routed to Master. Master, Music and SFX linear volumes are applied as decibel gains; mute applies to Master.
+- Graphics profiles currently map to root Viewport 3D scale/MSAA: Low 0.67/disabled, Medium 0.85/2x, High 1.0/4x. This is D-011 provisional and must be revisited with representative-device measurements in Phase 11. 2D UI scale is unaffected.
+- SharedUITheme applies Small/Medium/Large global text sizes. Reduced motion continues to shorten SceneManager fades. Screen-shake and haptics preferences are persisted; haptic requests are gated in SettingsManager. No gameplay camera/effects or audio content is introduced in this milestone.
+- Colour-blind symbols is persisted for future symbol-aware content. Language remains English-only. The Phase 10 privacy/data-consent row is visible but disabled.
