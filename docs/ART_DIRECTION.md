@@ -2,7 +2,7 @@
 
 ## Identity
 
-The visual identity belongs to LOST ISLANDS: THE AWAKENING and SAYANJALI GAMES. All characters, environments, symbols, interface elements, typography treatments and effects must be original IP.
+The visual identity belongs to LOST ISLANDS: THE AWAKENING and NAYAB GAMES. All characters, environments, symbols, interface elements, typography treatments and effects must be original IP.
 
 ## Approved visual scope
 

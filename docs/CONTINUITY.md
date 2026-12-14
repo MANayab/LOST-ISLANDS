@@ -8,7 +8,7 @@
 - Repository: https://github.com/MANayab/LOST-ISLANDS
 - Default branch: main
 - Phase 1 implementation branch: `feature/phase1-foundation` (merged; retained for audit).
-- Latest documentation closeout branch: `docs/phase1-closeout` (merged). Identity correction is being handled on `docs/correct-nayab-games-identity`; no Phase 2 implementation is active.
+- Latest documentation closeout branch: `docs/phase1-closeout` (merged). Studio identity correction and the tracked-file follow-up sweep are recorded in merged/pending identity PRs; no Phase 2 implementation is active.
 
 ## Business objective
 Create sustainable Google Play revenue from an original Android game using free/open-source development tools. The only planned mandatory cost is Play Console registration. No paid engine, asset, API, backend or subscription is approved.
@@ -46,7 +46,7 @@ Hybrid 2D+3D adventure/puzzle/world-restoration game. Five islands: Verdant Have
 
 ## Completed work with evidence
 
-- Owner identity correction (2026-12-14): sole studio/publisher is NAYAB GAMES; README and contribution rights notices corrected; Android package ID placeholder changed to `com.nayabgames.lostislands`; D-007 recorded. Superseded studio identity is not associated with this project.
+- Owner identity correction (2026-12-14): sole studio/publisher is NAYAB GAMES; README, contribution, art direction and game design studio references and rights notices corrected; Android package ID placeholder changed to `com.nayabgames.lostislands`; D-007 recorded. QA evidence distinguishes the historical APK from the corrected-config export. Superseded studio identity is not associated with this project.
 Repository inspection:
 - main HEAD at start: `a00934c8328a6efec94e1abe5f0e3f58a9f4c440`.
 - Original README was read verbatim: `# LOST-ISLANDS\nTHE AWAKENING\n`.
