@@ -80,8 +80,8 @@ The final Phase 2B suite was re-run on current PR head `92a9227e4dcc6a60e78d52bf
 
 | Module | Automated checks required | Current status |
 |---|---|---|
-| NavigationStack | push, pop, replace, clear-to-root, root pop guard | Implemented; CI result pending on current PR head |
-| ScreenRegistry | known ID resolves expected path; unknown ID rejected | Implemented; CI result pending |
+| NavigationStack | push, pop, replace, clear-to-root, root pop guard | Passed on code head `fa23460d919feffe2df2098dc5e8e0a904c44e55`; 44/44 tests in push and PR Godot CI |
+| ScreenRegistry | known ID resolves expected path; unknown ID rejected | Passed on code head `fa23460d919feffe2df2098dc5e8e0a904c44e55`; 44/44 tests in push and PR Godot CI |
 | BackButtonPolicy | boot ignore; root menu confirmation; sub-screen pop; modal close precedence | Implemented; CI result pending |
 | SceneManager transition | reduced-motion fade duration is shorter and non-zero | Implemented; CI result pending |
 | GameManager | boot → menu → playing → paused → playing → menu; invalid transition rejected | Implemented; CI result pending |
@@ -91,7 +91,7 @@ The final Phase 2B suite was re-run on current PR head `92a9227e4dcc6a60e78d52bf
 
 Phase 2B baseline is 33 GdUnit4 tests (9 EconomyManager, 6 autosave/lifecycle, 18 save/schema/recovery/settings/service baseline). Phase 2C-1 adds 11 tests: 1 NavigationStack, 1 ScreenRegistry, 4 BackButtonPolicy, 4 SceneManager (reduced-motion timing, scene-change flush, exit flush, and pop-target regression), and 1 GameManager state-machine test. The EventBus has no dedicated test. Total: 44. Exact code-head logs report 44/44 passed, with 0 errors, failures, flaky, skipped or orphaned tests. No coverage percentage is claimed.
 
-**NOT VERIFIED until CI and owner/device evidence exist:** Android hardware Back/quit dialog behavior; touch and safe-area rendering on physical devices; visual fade quality and reduced-motion accessibility; actual interactive navigation under exported Android APK; OS termination during suspension. No device behavior is claimed.
+**NOT VERIFIED without owner/device evidence:** Android hardware Back/quit dialog behavior; touch and safe-area rendering on physical devices; visual fade quality and reduced-motion accessibility; actual interactive navigation under exported Android APK; OS termination during suspension. No device behavior is claimed.
 
 
 ### Phase 2C-1 exact code-head evidence
