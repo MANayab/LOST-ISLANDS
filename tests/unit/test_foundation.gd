@@ -318,3 +318,69 @@ func test_valid_scene_change_requests_debounced_autosave() -> void:
 	assert_bool(SceneManager._prepare_scene_change("res://scenes/ui/main_menu.tscn")).is_true()
 	assert_bool(SaveManager._autosave_pending).is_true()
 	assert_bool(SceneManager._prepare_scene_change("res://scenes/missing_scene.tscn")).is_false()
+
+
+func test_navigation_stack_push_pop_replace_and_clear_to_root() -> void:
+	var stack := NavigationStack.new()
+	stack.clear_to_root("main_menu", {"origin": "boot"})
+	assert_int(stack.depth()).is_equal(1)
+	stack.push("settings", {"tab": "audio"})
+	assert_int(stack.depth()).is_equal(2)
+	assert_str(stack.current().screen_id).is_equal("settings")
+	assert_dict(stack.pop()).contains_keys(["screen_id", "data"])
+	assert_str(stack.current().screen_id).is_equal("main_menu")
+	stack.replace("world_map")
+	assert_int(stack.depth()).is_equal(1)
+	assert_str(stack.current().screen_id).is_equal("world_map")
+	stack.push("settings")
+	stack.clear_to_root("main_menu")
+	assert_int(stack.depth()).is_equal(1)
+	assert_str(stack.current().screen_id).is_equal("main_menu")
+	assert_dict(stack.pop()).is_empty()
+
+func test_screen_registry_resolves_known_and_unknown_ids() -> void:
+	assert_bool(ScreenRegistry.has_screen("main_menu")).is_true()
+	assert_str(ScreenRegistry.scene_path("main_menu")).is_equal("res://scenes/ui/main_menu.tscn")
+	assert_bool(ScreenRegistry.has_screen("world_map")).is_true()
+	assert_bool(ScreenRegistry.has_screen("missing_screen")).is_false()
+	assert_str(ScreenRegistry.scene_path("missing_screen")).is_empty()
+
+func test_back_policy_ignores_boot() -> void:
+	assert_str(BackButtonPolicy.route("boot", 1, false)).is_equal(BackButtonPolicy.IGNORE)
+
+func test_back_policy_main_menu_requests_quit_confirmation() -> void:
+	assert_str(BackButtonPolicy.route("main_menu", 1, false)).is_equal(BackButtonPolicy.CONFIRM_QUIT)
+
+func test_back_policy_sub_screen_pops_previous_screen() -> void:
+	assert_str(BackButtonPolicy.route("settings", 2, false)).is_equal(BackButtonPolicy.POP_SCREEN)
+
+func test_back_policy_modal_closes_before_screen_navigation() -> void:
+	assert_str(BackButtonPolicy.route("settings", 2, true)).is_equal(BackButtonPolicy.CLOSE_MODAL)
+
+func test_reduced_motion_uses_shorter_transition_duration() -> void:
+	assert_float(SceneManager.transition_duration(true)).is_less(SceneManager.transition_duration(false))
+	assert_float(SceneManager.transition_duration(true)).is_greater(0.0)
+
+func test_game_manager_state_machine_allows_only_navigation_transitions() -> void:
+	GameManager.state = GameManager.State.BOOT
+	assert_bool(GameManager.transition_to(GameManager.State.MENU)).is_true()
+	assert_bool(GameManager.transition_to(GameManager.State.PLAYING)).is_true()
+	assert_bool(GameManager.transition_to(GameManager.State.PAUSED)).is_true()
+	assert_bool(GameManager.transition_to(GameManager.State.PLAYING)).is_true()
+	assert_bool(GameManager.transition_to(GameManager.State.MENU)).is_true()
+	assert_bool(GameManager.transition_to(GameManager.State.PAUSED)).is_false()
+	assert_int(GameManager.state).is_equal(GameManager.State.MENU)
+
+func test_scene_change_forces_pending_autosave_flush() -> void:
+	SaveManager.current_data = SaveSchema.default_data()
+	SaveManager.request_autosave()
+	assert_bool(SceneManager.flush_for_scene_change()).is_true()
+	assert_bool(SaveManager._autosave_pending).is_false()
+	assert_bool(FileAccess.file_exists("user://save.json")).is_true()
+
+func test_exit_forces_pending_autosave_flush() -> void:
+	SaveManager.current_data = SaveSchema.default_data()
+	SaveManager.request_autosave()
+	assert_bool(SceneManager.flush_for_exit()).is_true()
+	assert_bool(SaveManager._autosave_pending).is_false()
+	assert_bool(FileAccess.file_exists("user://save.json")).is_true()
