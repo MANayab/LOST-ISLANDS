@@ -152,7 +152,9 @@ func save_game() -> bool:
 	file.store_string(JSON.stringify(envelope, "\t"))
 	file.flush()
 	file.close()
-	if FileAccess.file_exists(SAVE_PATH):
+	if FileAccess.file_exists(SAVE_PATH) and main_save_invalid:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	elif FileAccess.file_exists(SAVE_PATH):
 		if FileAccess.file_exists(BACKUP_PATH):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(BACKUP_PATH))
 		if DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE_PATH), ProjectSettings.globalize_path(BACKUP_PATH)) != OK:
