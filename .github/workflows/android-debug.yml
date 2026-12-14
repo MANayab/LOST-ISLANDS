@@ -68,6 +68,14 @@ jobs:
         run: |
           mkdir -p build/android
           Godot_v4.8-stable_linux.x86_64 --headless --path . --install-android-build-template --export-debug "Android" build/android/LOST-ISLANDS-debug.apk
+      - name: Verify Gradle debug AAB output (not release-signed)
+        run: |
+          cp export_presets.cfg /tmp/export_presets.cfg
+          trap 'cp /tmp/export_presets.cfg export_presets.cfg; rm -f build/android/LOST-ISLANDS-debug-verification.aab' EXIT
+          sed -i 's/gradle_build\\/export_format=0/gradle_build\\/export_format=1/' export_presets.cfg
+          grep -q 'gradle_build/export_format=1' export_presets.cfg
+          Godot_v4.8-stable_linux.x86_64 --headless --path . --export-debug "Android" build/android/LOST-ISLANDS-debug-verification.aab
+          test -s build/android/LOST-ISLANDS-debug-verification.aab
       - name: Upload debug APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
