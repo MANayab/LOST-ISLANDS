@@ -56,8 +56,11 @@ Implementation commits on feature branch:
 - `68a440be8f85c40d88003f76e28dfa2e5f07c62e` — strengthen Android debug workflow setup (export templates, SDK and ephemeral debug signing).
 - `8ba4bf77d67bb1765196e4f8a45c27cb8096c4af` — split ad/billing interfaces and development Null adapters into the requested service files.
 - `3f22da2c0e7e4c191d31d0ee5d17bab13035e77c` — add a unit test verifying the default Null adapters.
+- `41dcf702d8d57935b1cca35636894befecd93e3d` — compute Android display safe-area insets for the menu.
+- `7a02f6b624da9f0d601749f5f2e55a15f99224d8` — disable edge-to-edge in the Android preset where supported.
+- `a56670dc3ed6dff6c0d4ebd5eeaf429950ed4f5c` — generate an ephemeral random debug-signing password in the Android workflow.
 
-GitHub Actions evidence: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184184655. This PR run verified Godot 4.8 archive SHA-256, headless import, boot/menu startup and all eight unit tests. It uploaded the report artifact at https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184184655/artifacts/16705043324. Android export is not covered by this run.
+GitHub Actions evidence: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184474784. This PR run verified Godot 4.8 archive SHA-256, headless import, boot/menu startup, safe-area code startup and all eight unit tests. It uploaded the report artifact at https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184474784/artifacts/16705617320. Android export is not covered by this run.
 
 ## Work in progress
 - Complete final documentation synchronization and decision records.
@@ -86,8 +89,8 @@ GitHub Actions evidence: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49
 - Actual result: **8 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans**.
 - Headless import: PASSED.
 - Boot/menu smoke command: `Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 30`; PASSED.
-- Successful PR CI run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184184655.
-- Uploaded test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184184655/artifacts/16705043324.
+- Successful PR CI run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184474784.
+- Uploaded test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184474784/artifacts/16705617320.
 - Android debug APK export: NOT VERIFIED (manual workflow not triggered).
 - Physical device test: NOT RUN / NOT VERIFIED.
 
