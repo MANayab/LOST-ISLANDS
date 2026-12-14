@@ -23,7 +23,7 @@ Command:
 GODOT_REAL_BIN=/path/to/godot GODOT_BIN=scripts/dev/godot-headless bash addons/gdUnit4/runtest.sh -a tests/unit -rd artifacts
 ```
 
-Verified 2026-12-14 in GitHub Actions: 8 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped and 0 orphans. Headless import and boot/menu smoke test also passed. PR run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49185141871. Test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49185141871/artifacts/16706300252.
+Verified 2026-12-14 in GitHub Actions on feature head `141515e12999c09e0457f94503777b5d2151ab30`: 8 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped and 0 orphans. Headless import and boot/menu smoke test also passed. PR run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49185237296. Test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49185237296/artifacts/16705024017.
 
 ## Headless project validation
 
@@ -31,11 +31,11 @@ Verified 2026-12-14 in GitHub Actions: 8 test cases, 0 errors, 0 failures, 0 fla
 godot --headless --editor --path . --import
 ```
 
-Then run the project with Godot to inspect boot and menu behavior. Neither import nor interactive startup has been executed in this environment.
+Then run the project with Godot to inspect boot and menu behavior. Headless import and boot/menu startup were executed in CI; interactive UI inspection and physical-device startup are NOT VERIFIED.
 
 ## Android validation
 
-The manual/CI export target is a debug APK. The Android workflow installs JDK 17 and the SDK packages recorded in DECISIONS.md, imports the project, installs the Gradle build template and runs Godot's Android debug export. Export is NOT VERIFIED until the workflow produces an artifact.
+The manual/tag/feature-branch CI export target is a debug APK. The Android workflow installs JDK 17 and the SDK packages recorded in DECISIONS.md, imports the project, installs the Gradle build template and runs Godot's Android debug export. Export is NOT VERIFIED until the workflow produces an artifact.
 
 No physical-device test is claimed.
 
