@@ -102,3 +102,30 @@ Code head `fa23460d919feffe2df2098dc5e8e0a904c44e55`:
 - PR Android debug APK: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49318080336 — passed; debug APK artifact ID `16768802658`; debug AAB output verification passed.
 - Module counts: EconomyManager 9; autosave/lifecycle 6; save/schema/recovery/settings/service baseline 18; NavigationStack 1; ScreenRegistry 1; BackButtonPolicy 4; SceneManager 4; GameManager 1; GameEventBus 0 dedicated tests. Total 44.
 - Physical-device behavior and local Godot execution remain NOT VERIFIED.
+
+
+## Phase 2C-2 settings and navigation integration acceptance matrix
+
+- Settings defaults, persistence, corrupt ConfigFile fallback and reset confirmation: master/music/SFX volume, mute, Low/Medium/High graphics profile, reduced motion, screen shake, haptics, text scale, colour-blind symbols and English language.
+- Analytics is consent-gated, default-off and a no-op in this phase; the Phase 10 privacy/data-consent row remains disabled.
+- Runtime application: Master/Music/SFX AudioServer buses; provisional root Viewport 3D scaling/MSAA mapping; shared UI text-size theme; reduced-motion transition duration. Haptics are gated through SettingsManager and remain device-dependent.
+- Navigation integration: boot → Main Menu → Settings → change setting → simulated restart/reload → persisted setting → Back to Main Menu; SceneManager.navigate() completes real scene transitions and updates NavigationStack; modal Back closes without popping; Main Menu Back displays the quit ConfirmationDialog.
+- GameEventBus: dedicated tests for both screen-changed and game-state-changed signals.
+- UI: safe-area-aware scroll layout, touch targets at least 48 dp, reset confirmation, disabled Phase 10 privacy/consent row, English-only language option.
+- No physical-device test is claimed. Haptic motor behavior, actual sound playback routing, graphics performance, safe-area/cutout rendering and visual accessibility remain NOT VERIFIED until owner/device validation.
+
+
+## Phase 2C-2 owner device-test checklist
+
+Run these checks on an actual Android phone using the PR #12 build. Do not mark any item passed based on CI or emulator assumptions. The result record is added only after the owner reports the outcome together with **phone model, Android version and test date**.
+
+- [ ] Launch the app and confirm it reaches the Main Menu.
+- [ ] Open Settings and close it; confirm both transitions work.
+- [ ] Change one setting, fully close/terminate the app, relaunch it, and confirm the changed setting survives the full app restart.
+- [ ] Press Android Back at the Main Menu; confirm a quit-confirmation prompt appears and cancel returns to the menu.
+- [ ] Press Back in Settings; confirm it returns to the previous screen.
+- [ ] Press Back in World Map; confirm it returns to the previous screen.
+- [ ] Check that no content or controls are cut off by the notch, camera cutout or system bars.
+- [ ] Confirm touch targets are comfortable and practical to tap throughout the screens.
+
+**Owner result record:** NOT RECORDED — awaiting owner report with phone model, Android version, date, and pass/fail notes for each item. Until then, all checklist items remain NOT VERIFIED.

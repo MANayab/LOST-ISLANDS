@@ -153,10 +153,7 @@ func handle_back() -> String:
 	var action := back_action()
 	match action:
 		BackButtonPolicy.CLOSE_MODAL:
-			var current := get_tree().current_scene
-			if current != null and current.has_method("close_back_modal"):
-				current.close_back_modal()
-			modal_open = false
+			close_modal_before_pop()
 			return action
 		BackButtonPolicy.POP_SCREEN:
 			await pop()
@@ -165,6 +162,12 @@ func handle_back() -> String:
 			confirm_quit_requested.emit()
 			return action
 	return action
+
+func close_modal_before_pop() -> void:
+	var current := get_tree().current_scene
+	if current != null and current.has_method("close_back_modal"):
+		current.close_back_modal()
+	modal_open = false
 
 func quit_after_confirmation() -> void:
 	flush_for_exit()

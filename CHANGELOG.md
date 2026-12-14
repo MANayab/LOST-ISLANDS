@@ -55,3 +55,11 @@ GitHub Actions verified Godot 4.8 headless import, boot/menu startup and all eig
 - Exact code-head `fa23460d919feffe2df2098dc5e8e0a904c44e55`: push Godot CI [49318064221](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49318064221) and PR Godot CI [49318080308](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49318080308) passed 44/44 GdUnit4 cases. PR Android debug APK [49318080336](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49318080336) passed; artifact ID `16768802658`; debug AAB output verification passed.
 - Phase 2B's 33 existing tests remain green; Phase 2C-1 adds 11 tests. No coverage percentage is claimed.
 - No physical-device test, local Godot run, release signing, schema migration or Phase 3+ work is claimed.
+
+
+## Unreleased — Phase 2C-2 settings controls
+
+- Replaced the Settings navigation stub with safe-area-aware, scrollable audio, display/accessibility, language and privacy settings controls.
+- Added settings validation, persistence, reset-to-default confirmation, AudioManager bus application, shared text-size theme, reduced-motion integration, and provisional graphics runtime mapping (D-011).
+- Added dedicated GameEventBus signal tests and SceneManager navigation/modal/quit-confirmation integration coverage. Added consent-gated default-off no-op analytics; settings corruption/default and boot-to-settings restart persistence regression tests.
+- No save schema migration, external SDK, paid service, gameplay feature or Phase 3+ implementation.

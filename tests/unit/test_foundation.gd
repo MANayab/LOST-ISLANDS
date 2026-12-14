@@ -16,6 +16,7 @@ func before_test() -> void:
 	SaveManager._autosave_pending = false
 	SaveManager._autosave_deadline_msec = 0
 	SaveManager._autosave_clock_override = Callable()
+	SettingsManager.load_settings()
 
 func test_save_load_round_trip() -> void:
 	SaveManager.current_data = SaveSchema.default_data()
@@ -58,16 +59,88 @@ func test_migration_v0_to_v2() -> void:
 	assert_int(int(migrated.data.economy.balances.heartlight)).is_equal(7)
 	assert_int(int(migrated.data.legacy_phase1.heartlight)).is_equal(7)
 
+func test_settings_defaults_are_loaded_without_config() -> void:
+	SettingsManager.load_settings()
+	assert_float(SettingsManager.settings.master_volume).is_equal(1.0)
+	assert_float(SettingsManager.settings.music_volume).is_equal_approx(0.8, 0.001)
+	assert_float(SettingsManager.settings.sfx_volume).is_equal(1.0)
+	assert_bool(SettingsManager.settings.muted).is_false()
+	assert_str(SettingsManager.settings.graphics_profile).is_equal("Medium")
+	assert_bool(SettingsManager.settings.reduced_motion).is_false()
+	assert_bool(SettingsManager.settings.screen_shake).is_true()
+	assert_bool(SettingsManager.settings.haptics).is_true()
+	assert_str(SettingsManager.settings.text_scale).is_equal("Medium")
+	assert_bool(SettingsManager.settings.colour_blind_symbols).is_false()
+	assert_str(SettingsManager.settings.language).is_equal("English")
+
+func test_corrupt_settings_config_falls_back_to_defaults() -> void:
+	var file := FileAccess.open("user://settings.cfg", FileAccess.WRITE)
+	file.store_string("[settings\ninvalid")
+	file.close()
+	SettingsManager.load_settings()
+	assert_float(SettingsManager.settings.master_volume).is_equal(1.0)
+	assert_str(SettingsManager.settings.graphics_profile).is_equal("Medium")
+	assert_bool(SettingsManager.settings.reduced_motion).is_false()
+	assert_float(get_viewport().scaling_3d_scale).is_equal_approx(0.85, 0.001)
+	assert_int(get_viewport().msaa_3d).is_equal(Viewport.MSAA_2X)
+
 func test_settings_persistence() -> void:
-	SettingsManager.settings.master_volume = 0.35
-	SettingsManager.settings.graphics_profile = "High"
-	SettingsManager.settings.reduced_motion = true
-	assert_bool(SettingsManager.save_settings()).is_true()
+	assert_bool(SettingsManager.set_setting("master_volume", 0.35)).is_true()
+	assert_bool(SettingsManager.set_setting("graphics_profile", "High")).is_true()
+	assert_bool(SettingsManager.set_setting("reduced_motion", true)).is_true()
+	assert_bool(SettingsManager.set_setting("screen_shake", false)).is_true()
+	assert_bool(SettingsManager.set_setting("haptics", false)).is_true()
+	assert_bool(SettingsManager.set_setting("text_scale", "Large")).is_true()
+	assert_bool(SettingsManager.set_setting("colour_blind_symbols", true)).is_true()
 	SettingsManager.settings = SettingsManager.DEFAULT_SETTINGS.duplicate(true)
 	SettingsManager.load_settings()
 	assert_float(SettingsManager.settings.master_volume).is_equal_approx(0.35, 0.001)
 	assert_str(SettingsManager.settings.graphics_profile).is_equal("High")
 	assert_bool(SettingsManager.settings.reduced_motion).is_true()
+	assert_bool(SettingsManager.settings.screen_shake).is_false()
+	assert_bool(SettingsManager.settings.haptics).is_false()
+	assert_str(SettingsManager.settings.text_scale).is_equal("Large")
+	assert_bool(SettingsManager.settings.colour_blind_symbols).is_true()
+
+func test_settings_reject_unknown_values_and_clamp_volume() -> void:
+	assert_bool(SettingsManager.set_setting("master_volume", 1.5)).is_true()
+	assert_float(SettingsManager.settings.master_volume).is_equal(1.0)
+	assert_bool(SettingsManager.set_setting("graphics_profile", "Ultra")).is_true()
+	assert_str(SettingsManager.settings.graphics_profile).is_equal("Medium")
+	assert_bool(SettingsManager.set_setting("not_a_setting", true)).is_false()
+
+func test_settings_reset_restores_all_defaults() -> void:
+	assert_bool(SettingsManager.set_setting("muted", true)).is_true()
+	assert_bool(SettingsManager.set_setting("text_scale", "Large")).is_true()
+	assert_bool(SettingsManager.reset_to_defaults()).is_true()
+	assert_bool(SettingsManager.settings.muted).is_false()
+	assert_str(SettingsManager.settings.text_scale).is_equal("Medium")
+
+func test_audio_manager_creates_and_applies_named_buses() -> void:
+	assert_bool(AudioServer.get_bus_index("Music") >= 0).is_true()
+	assert_bool(AudioServer.get_bus_index("SFX") >= 0).is_true()
+	SettingsManager.set_setting("music_volume", 0.5)
+	SettingsManager.set_setting("sfx_volume", 0.25)
+	assert_float(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music"))).is_equal_approx(linear_to_db(0.5), 0.01)
+	assert_float(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("SFX"))).is_equal_approx(linear_to_db(0.25), 0.01)
+	SettingsManager.set_setting("muted", true)
+	assert_bool(AudioServer.is_bus_mute(AudioServer.get_bus_index("Master"))).is_true()
+	SettingsManager.set_setting("muted", false)
+	assert_bool(AudioServer.is_bus_mute(AudioServer.get_bus_index("Master"))).is_false()
+
+func test_graphics_profile_applies_viewport_quality_mapping() -> void:
+	SettingsManager.set_setting("graphics_profile", "Low")
+	assert_float(get_viewport().scaling_3d_scale).is_equal_approx(0.67, 0.001)
+	assert_int(get_viewport().msaa_3d).is_equal(Viewport.MSAA_DISABLED)
+	SettingsManager.set_setting("graphics_profile", "High")
+	assert_float(get_viewport().scaling_3d_scale).is_equal_approx(1.0, 0.001)
+	assert_int(get_viewport().msaa_3d).is_equal(Viewport.MSAA_4X)
+
+func test_text_scale_updates_shared_theme() -> void:
+	SettingsManager.set_setting("text_scale", "Large")
+	assert_int(get_tree().root.theme.default_font_size).is_equal(22)
+	assert_int(get_tree().root.theme.get_font_size("font_size", "Button")).is_equal(22)
+	assert_int(get_tree().root.theme.get_font_size("font_size", "CheckButton")).is_equal(22)
 
 func test_economy_transaction_is_idempotent() -> void:
 	var first := EconomyManager.apply_transaction("txn-1", "quest:reward", {"heartlight": 10})
@@ -393,3 +466,77 @@ func test_scene_manager_pop_target_uses_previous_entry() -> void:
 	assert_str(str(target.get("screen_id", ""))).is_equal("main_menu")
 	assert_str(str(target.get("data", {}).get("origin", ""))).is_equal("boot")
 	assert_str(stack.current().screen_id).is_equal("settings")
+
+
+func test_analytics_is_default_off_and_no_op() -> void:
+	assert_bool(AnalyticsManager.consent_granted).is_false()
+	assert_bool(AnalyticsManager.track_event("settings_changed", {"key": "graphics_profile"})).is_false()
+
+func test_game_event_bus_publishes_screen_changed_signal() -> void:
+	var received: Array[String] = []
+	var callback := func(screen_id: String) -> void: received.append(screen_id)
+	GameEventBus.screen_changed.connect(callback)
+	GameEventBus.publish_screen_changed("settings")
+	assert_array(received).contains("settings")
+	GameEventBus.screen_changed.disconnect(callback)
+
+func test_game_event_bus_publishes_game_state_changed_signal() -> void:
+	var received := []
+	var callback := func(previous_state: int, next_state: int) -> void: received.append([previous_state, next_state])
+	GameEventBus.game_state_changed.connect(callback)
+	GameEventBus.publish_game_state_changed(GameManager.State.MENU, GameManager.State.PLAYING)
+	assert_int(received.size()).is_equal(1)
+	assert_int(received[0][0]).is_equal(GameManager.State.MENU)
+	assert_int(received[0][1]).is_equal(GameManager.State.PLAYING)
+	GameEventBus.game_state_changed.disconnect(callback)
+
+func test_scene_manager_navigate_boot_menu_settings_change_and_restart_persistence() -> void:
+	var to_menu := await SceneManager.navigate("main_menu", SceneManager.NavigationOperation.CLEAR_TO_ROOT)
+	assert_bool(to_menu).is_true()
+	assert_str(SceneManager.current_screen_id()).is_equal("main_menu")
+	assert_str(get_tree().current_scene.scene_file_path).is_equal("res://scenes/ui/main_menu.tscn")
+	var to_settings := await SceneManager.navigate("settings", SceneManager.NavigationOperation.PUSH, {"source": "integration_test"})
+	assert_bool(to_settings).is_true()
+	assert_str(SceneManager.current_screen_id()).is_equal("settings")
+	assert_int(SceneManager.stack_depth()).is_equal(2)
+	assert_str(get_tree().current_scene.scene_file_path).is_equal("res://scenes/ui/settings.tscn")
+	assert_str(str(SceneManager.navigation_stack.current().data.source)).is_equal("integration_test")
+	assert_bool(SettingsManager.set_setting("text_scale", "Large")).is_true()
+	SettingsManager.settings = SettingsManager.DEFAULT_SETTINGS.duplicate(true)
+	SettingsManager.load_settings()
+	assert_str(SettingsManager.settings.text_scale).is_equal("Large")
+	var back_to_menu := await SceneManager.pop()
+	assert_bool(back_to_menu).is_true()
+	assert_str(SceneManager.current_screen_id()).is_equal("main_menu")
+	assert_str(get_tree().current_scene.scene_file_path).is_equal("res://scenes/ui/main_menu.tscn")
+
+func test_modal_close_is_handled_without_popping_navigation_stack() -> void:
+	var previous_scene := get_tree().current_scene
+	var probe := Node.new()
+	probe.set_script(load("res://tests/unit/modal_close_probe.gd"))
+	get_tree().root.add_child(probe)
+	get_tree().current_scene = probe
+	SceneManager.navigation_stack.clear_to_root("main_menu")
+	SceneManager.navigation_stack.push("settings")
+	SceneManager.modal_open = true
+	var depth_before := SceneManager.stack_depth()
+	assert_str(await SceneManager.handle_back()).is_equal(BackButtonPolicy.CLOSE_MODAL)
+	assert_bool(probe.get("was_closed")).is_true()
+	assert_bool(SceneManager.modal_open).is_false()
+	assert_int(SceneManager.stack_depth()).is_equal(depth_before)
+	get_tree().current_scene = previous_scene
+	probe.queue_free()
+
+func test_main_menu_back_opens_quit_confirmation_dialog() -> void:
+	var previous_scene := get_tree().current_scene
+	var menu: Control = load("res://scenes/ui/main_menu.tscn").instantiate() as Control
+	get_tree().root.add_child(menu)
+	get_tree().current_scene = menu
+	SceneManager.navigation_stack.clear_to_root("main_menu")
+	SceneManager.modal_open = false
+	await get_tree().process_frame
+	assert_str(await SceneManager.handle_back()).is_equal(BackButtonPolicy.CONFIRM_QUIT)
+	assert_bool(menu.quit_dialog.visible).is_true()
+	menu.close_back_modal()
+	get_tree().current_scene = previous_scene
+	menu.queue_free()
