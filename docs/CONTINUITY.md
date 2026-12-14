@@ -29,7 +29,8 @@ Hybrid 2D+3D adventure/puzzle/world-restoration game. Five islands: Verdant Have
 - `scripts/dev/install_test_framework.sh`, `scripts/dev/godot-headless`
 - `scripts/managers/foundation_autoload.gd` (separate named autoload instances share this thin script)
 - `scripts/ui/main_menu.gd`
-- `scripts/services/service_adapters.gd`
+- `scripts/services/ad_service.gd`, `scripts/services/null_ad_service.gd`
+- `scripts/services/billing_service.gd`, `scripts/services/null_billing_service.gd`
 - `scripts/economy/economy_manager.gd`
 - `tests/unit/test_foundation.gd`
 - `vendor/gdUnit4-source` (pinned GdUnit4 Git submodule), copied to `addons/gdUnit4` by `scripts/dev/install_test_framework.sh`
