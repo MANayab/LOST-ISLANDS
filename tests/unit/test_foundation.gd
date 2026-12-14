@@ -66,3 +66,7 @@ func test_economy_idempotency() -> void:
 func test_economy_rejects_negative_balance() -> void:
 	assert_bool(EconomyManager.apply_transaction("txn-negative", {"heartlight": -1})).is_false()
 	assert_int(EconomyManager.get_balance("heartlight")).is_equal(0)
+
+func test_null_services_are_default_adapters() -> void:
+	assert_bool(GameManager.ad_service is NullAdService).is_true()
+	assert_bool(GameManager.billing_service is NullBillingService).is_true()
