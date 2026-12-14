@@ -27,7 +27,7 @@ Hybrid 2D+3D adventure/puzzle/world-restoration game. Five islands: Verdant Have
 - `scenes/boot/Boot.tscn`, `scenes/ui/main_menu.tscn`
 - `scripts/core/boot.gd`
 - `scripts/dev/install_test_framework.sh`, `scripts/dev/godot-headless`
-- `scripts/managers/foundation_autoload.gd` (separate named autoload instances share this thin script)
+- `scripts/managers/game_manager.gd`, `scripts/managers/scene_manager.gd`, `scripts/managers/settings_manager.gd`, `scripts/managers/save_manager.gd` (dedicated autoload scripts)
 - `scripts/ui/main_menu.gd`
 - `scripts/services/ad_service.gd`, `scripts/services/null_ad_service.gd`
 - `scripts/services/billing_service.gd`, `scripts/services/null_billing_service.gd`
@@ -60,23 +60,24 @@ Implementation commits on feature branch:
 - `7a02f6b624da9f0d601749f5f2e55a15f99224d8` — disable edge-to-edge in the Android preset where supported.
 - `a56670dc3ed6dff6c0d4ebd5eeaf429950ed4f5c` — generate an ephemeral random debug-signing password in the Android workflow.
 
-GitHub Actions evidence: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184474784. This PR run verified Godot 4.8 archive SHA-256, headless import, boot/menu startup, safe-area code startup and all eight unit tests. It uploaded the report artifact at https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184474784/artifacts/16705617320. Android export is not covered by this run.
+Latest GitHub Actions evidence for the current feature head `1818a9a1f570a6ffd5af68037b13bcd08309e165`: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184555134. This PR run verified the Godot 4.8 archive checksum, headless import, boot/menu smoke test and all eight unit tests. Result: 8 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans. Test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184555134/artifacts/16704888520. Android export is not covered by this run.
 
 ## Work in progress
-- Complete final documentation synchronization and decision records.
+- Documentation and manager modularization have been synchronized on the feature branch.
 - Trigger and verify the manual Android debug APK workflow; capture the artifact/run URL or exact failure.
 - Keep PR #1 open for owner review until Android export status is clear.
 
 ## Remaining tasks
-1. Trigger the manual Android debug APK workflow from the GitHub Actions UI.
+1. Trigger the manual Android debug APK workflow from the GitHub Actions UI; the available GitHub integration exposes read and repository-content operations but no workflow-dispatch action.
 2. Verify Android SDK/template installation, Gradle export, APK artifact and target API 36; record the run URL or exact failure.
-3. Update PR #1 and this continuity file with the Android export evidence.
-4. Keep the PR open until the owner reviews the Android export limitation or the workflow succeeds.
+3. Run the updated PR CI after the manager modularization and Android-workflow template-path correction.
+4. Update PR #1 and this continuity file with the latest evidence.
+5. Keep the PR open until the owner reviews the Android export limitation or the workflow succeeds.
 
 ## Known bugs and limitations
 - No local Godot executable was available to the implementation session; validation was performed on GitHub-hosted CI using Godot 4.8 stable.
 - Save backup rotation and recovery passed their GdUnit4 tests in CI; physical-device storage behavior remains unverified.
-- The shared autoload script is a compact Phase 1 arrangement; review modularization in Phase 2.
+- Android debug APK export remains NOT VERIFIED; the manual workflow has not been triggered.
 - The graphics profile and reduced-motion setting are persisted, but do not yet alter rendering or animation.
 - The menu scales DisplayServer safe-area insets into viewport margins and the Android preset disables edge-to-edge where supported; notch/cutout behavior is NOT VERIFIED on a device.
 - Null ad/billing adapters intentionally do not provide real integrations.
@@ -89,8 +90,8 @@ GitHub Actions evidence: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49
 - Actual result: **8 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans**.
 - Headless import: PASSED.
 - Boot/menu smoke command: `Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 30`; PASSED.
-- Successful PR CI run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184474784.
-- Uploaded test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184474784/artifacts/16705617320.
+- Latest successful PR CI run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184555134.
+- Uploaded test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184555134/artifacts/16704888520.
 - Android debug APK export: NOT VERIFIED (manual workflow not triggered).
 - Physical device test: NOT RUN / NOT VERIFIED.
 
@@ -106,7 +107,7 @@ See [DECISIONS.md](DECISIONS.md): D-001 engine; D-002 test framework; D-003 rend
 - The repository is public: every committed file is world-readable. No credentials or private data may be committed.
 
 ## NEXT EXACT TASK
-Trigger the manual Android debug APK workflow in GitHub Actions, capture its run URL and APK artifact (or exact failure), and update PR #1. Do not begin Phase 2 until Phase 1 acceptance is evidenced or the owner explicitly accepts the remaining NOT VERIFIED export limitation.
+Trigger the manual Android debug APK workflow in GitHub Actions, capture its run URL and APK artifact (or exact failure), and update PR #1. The latest changes (dedicated manager scripts and Android workflow template-path fix) still need a fresh CI run. Do not begin Phase 2 until Phase 1 acceptance is evidenced or the owner explicitly accepts the remaining NOT VERIFIED export limitation.
 
 ## Instructions for the next session
 1. Fetch latest `main` and `feature/phase1-foundation`; do not assume branch heads from this note remain current.
