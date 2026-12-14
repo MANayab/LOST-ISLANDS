@@ -5,7 +5,8 @@
 - Studio: SAYANJALI GAMES
 - Repository: https://github.com/MANayab/LOST-ISLANDS
 - Default branch: main
-- Active branch: feature/phase1-foundation
+- Phase 1 implementation branch: `feature/phase1-foundation` (merged; retained for audit).
+- Latest documentation closeout branch: `docs/phase1-closeout` (merged). No active implementation branch.
 
 ## Business objective
 Create sustainable Google Play revenue from an original Android game using free/open-source development tools. The only planned mandatory cost is Play Console registration. No paid engine, asset, API, backend or subscription is approved.
@@ -62,7 +63,9 @@ Implementation commits on feature branch:
 - `7a02f6b624da9f0d601749f5f2e55a15f99224d8` — disable edge-to-edge in the Android preset where supported.
 - `a56670dc3ed6dff6c0d4ebd5eeaf429950ed4f5c` — generate an ephemeral random debug-signing password in the Android workflow.
 
-Latest verified feature head: `e153d8519f7c65fd5de1ed24a21f76277e20ef88`. PR CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189544438 (success); push CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189539207 (success). The PR run verified the Godot 4.8 archive checksum, headless import, boot/menu smoke test and all eight unit tests: 8 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans. Test report artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189544438/artifacts/16707702141. Android Gradle debug APK and debug AAB output verification: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189539180 (success). APK artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189539180/artifacts/16707596792. Post-merge `main` CI also passed on merge commit `4e838881ee1479c182c427fbdf3d16d3b2b05f66`: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189911459.
+Latest verified implementation head: `e153d8519f7c65fd5de1ed24a21f76277e20ef88`. PR CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189544438 (success); push CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189539207 (success). The PR run verified the Godot 4.8 archive checksum, headless import, boot/menu smoke test and all eight unit tests: 8 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans. Test report artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189544438/artifacts/16707702141. Android Gradle debug APK and debug AAB output verification: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189539180 (success). APK artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189539180/artifacts/16707596792.
+
+PR #1 merged to main using a regular merge commit `4e838881ee1479c182c427fbdf3d16d3b2b05f66`. Documentation closeout PR #2 merged using regular merge commit `6e0f3c5b9720348e34856b9036e3f890271be0c3`. Final post-merge main CI on current HEAD passed: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49190187661. That run re-verified Godot 4.8 checksum, headless import, boot/menu smoke test and all eight tests: 8 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans. Test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49190187661/artifacts/16708280858.
 
 ## Work in progress
 - Phase 1 implementation and automated validation are complete on the feature branch.
@@ -90,13 +93,14 @@ Latest verified feature head: `e153d8519f7c65fd5de1ed24a21f76277e20ef88`. PR CI:
 - Actual result: **8 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans**.
 - Headless import: PASSED.
 - Boot/menu smoke command: `Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 30`; PASSED.
-- Latest successful PR CI run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189544438 (feature head `e153d8519f7c65fd5de1ed24a21f76277e20ef88`).
+- Latest implementation PR CI run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189544438 (feature head `e153d8519f7c65fd5de1ed24a21f76277e20ef88`). Latest main-branch verification: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49190187661 (main HEAD `6e0f3c5b9720348e34856b9036e3f890271be0c3`).
 - Uploaded test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189544438/artifacts/16707702141.
 - Android debug APK Gradle export: PASSED; artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189539180/artifacts/16707596792.
 - Gradle debug AAB output check: PASSED; the temporary debug-signed AAB was deleted after the non-empty-file check.
 - APK manifest: package `com.sayanjaligames.lostislands`, minSdk 29, targetSdk 36, compileSdk 36; APK contains arm64-v8a native libraries.
 - Android workflow run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189539180 (success).
-- Post-merge main CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189911459 (success, merge SHA `4e838881ee1479c182c427fbdf3d16d3b2b05f66`).
+- Post-merge main CI after PR #1: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189911459 (success, SHA `4e838881ee1479c182c427fbdf3d16d3b2b05f66`).
+- Latest main CI after documentation PR #2: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49190187661 (success, main SHA `6e0f3c5b9720348e34856b9036e3f890271be0c3`); 8 tests passed, 0 errors/failures.
 - Physical device test: NOT RUN / NOT VERIFIED.
 
 ## Architecture decisions
@@ -115,10 +119,10 @@ See [DECISIONS.md](DECISIONS.md): D-001 engine; D-002 test framework; D-003 rend
 Phase 2 — Game architecture, navigation, save system and settings. Wait for explicit owner authorization before starting any Phase 2 implementation.
 
 ## Instructions for the next session
-1. Fetch latest `main` and `feature/phase1-foundation`; do not assume branch heads from this note remain current.
+1. Fetch latest `main`; Phase 1 branch `feature/phase1-foundation` is merged and must not be treated as an active work branch.
 2. Inspect workflow run status for the latest feature-branch SHA before editing.
 3. If tests fail, reproduce with Godot 4.8 stable and pinned GdUnit4 submodule; report exact failure output.
 4. Do not claim a test, import, APK export or device test passed without evidence.
-5. Phase 1 PR #1 is merged; create a new focused feature branch from current `main` for future authorized work.
+5. Phase 1 PR #1 and documentation closeout PR #2 are merged; create a new focused feature branch from current `main` for future authorized work.
 6. Do not add a project licence, paid service, real ad/billing SDK, secret, keystore or Phase 2+ gameplay.
 7. After Phase 1 CI and acceptance are green and the PR is merged, the next roadmap phase is Phase 2: Game architecture, navigation, save system and settings.

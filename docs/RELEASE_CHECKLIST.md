@@ -34,8 +34,14 @@ No secrets or keystores are created or requested in this phase.
 ## Current Phase 1 evidence
 
 - Android debug APK workflow exists at `.github/workflows/android-debug.yml`.
-- Gradle debug APK workflow passed on feature head `1c190b0b7053c964dd927938e758bb075bf26334`: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188929903.
-- Debug APK artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188929903/artifacts/16707477217.
+- Gradle debug APK workflow passed on implementation head `e153d8519f7c65fd5de1ed24a21f76277e20ef88`: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189539180.
+- Debug APK artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189539180/artifacts/16707596792.
 - APK manifest inspection: package placeholder `com.sayanjaligames.lostislands`, minSdk 29, targetSdk 36, compileSdk 36, arm64-v8a.
-- Temporary debug AAB export-format check passed in the same run; run details: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188929903. no release-signing workflow exists by design.
+- Temporary debug AAB export-format check passed in the same run; run details: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49189539180. No release-signing workflow exists by design.
 - No physical-device or Play Console test is claimed.
+
+## Merge and final main verification
+
+- Phase 1 implementation PR #1 merged by regular merge commit `4e838881ee1479c182c427fbdf3d16d3b2b05f66`.
+- Documentation closeout PR #2 merged by regular merge commit `6e0f3c5b9720348e34856b9036e3f890271be0c3`.
+- Final main-branch Godot CI passed on `6e0f3c5b9720348e34856b9036e3f890271be0c3`: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49190187661.
