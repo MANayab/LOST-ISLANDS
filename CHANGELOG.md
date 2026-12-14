@@ -36,3 +36,14 @@ GitHub Actions verified Godot 4.8 headless import, boot/menu startup and all eig
 - Push CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49275563432; PR CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49275574262.
 - Android debug APK PR run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49275574219; artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49275574219/artifacts/16745310906.
 - PR #9 remains open for owner review. No merge, 2C or Phase 3+ work has been started.
+
+
+## Unreleased — Phase 2C-1 navigation foundation
+
+- Added a screen ID registry, isolated navigation stack and pure BackButtonPolicy.
+- Added threaded scene loading, persistent fade overlay and reduced-motion fade shortening (default false: 0.22 s normal, 0.08 s reduced).
+- Added explicit boot/menu/playing/paused GameManager state transitions and a typed EventBus for screen/state changes.
+- Routed Boot, Main Menu, Settings stub and World Map through SceneManager. World Map is labelled **content pending Phase 4**; Settings controls remain Phase 2C-2.
+- Preserved forced autosave flushing before scene changes and confirmed exit. Disabled automatic Android quit-on-Back so the explicit policy handles it.
+- Added Phase 2C-1 navigation and lifecycle tests. Final counts and CI evidence are recorded in docs/QA_PLAN.md and docs/CONTINUITY.md after exact-head verification.
+- No save schema change; remains v2. No Phase 3+ implementation.
