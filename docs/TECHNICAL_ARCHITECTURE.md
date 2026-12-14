@@ -19,7 +19,7 @@ The main menu reads `DisplayServer.get_display_safe_area()`, scales safe insets 
 
 `project.godot` launches `scenes/boot/Boot.tscn`. The boot script loads settings and the local profile, then asks SceneManager to open the main menu. SceneManager owns scene transitions and handles Android Back by returning to the main menu or exiting from the menu.
 
-GameManager, SceneManager, SettingsManager and SaveManager are currently separate autoload instances using a shared thin script with instance-specific state. This is a Phase 1 compact foundation, not the final modular architecture; review and split responsibilities during Phase 2.
+GameManager, SceneManager, SettingsManager and SaveManager are separate autoloads with dedicated scripts under `scripts/managers/`. GameManager owns the active profile and constructs the development/offline service adapters; SceneManager owns scene transitions and Android Back; SettingsManager owns persisted preferences; SaveManager owns versioned local save I/O, recovery and migrations. Their public APIs are intentionally small, while the save implementation remains in SaveManager rather than being duplicated across autoloads.
 
 ## Persistence
 
