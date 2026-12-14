@@ -10,4 +10,4 @@ All notable project changes are recorded here. The project has not made a public
 - Added GdUnit4 test suite and GitHub Actions workflows for headless tests and Android debug APK export.
 - Added project, technical, design, QA, monetization, roadmap and release documentation.
 
-Tests and Android export remain NOT VERIFIED until an actual run is recorded.
+GitHub Actions verified Godot 4.8 headless import, boot/menu startup and all eight GdUnit4 tests (0 errors/failures). Android debug APK export remains NOT VERIFIED.
