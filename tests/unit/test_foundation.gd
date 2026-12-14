@@ -96,3 +96,57 @@ func test_phase1_fixture_migrates_without_losing_original_player_data() -> void:
 	assert_int(int(migrated.data.economy.balances.heartlight)).is_equal(17)
 	assert_array(migrated.data.legacy_phase1.inventory).contains("mossling")
 	assert_int(int(migrated.data.legacy_phase1.progress.verdant)).is_equal(2)
+
+func test_phase1_save_is_loaded_and_rewritten_as_v2_without_data_loss() -> void:
+	var fixture_value = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/phase1_save_v1.json"))
+	var fixture: Dictionary = fixture_value
+	fixture["checksum"] = SaveManager._checksum(1, int(fixture.revision), fixture.data)
+	var file := FileAccess.open("user://save.json", FileAccess.WRITE)
+	file.store_string(JSON.stringify(fixture))
+	file.close()
+
+	var loaded := SaveManager.load_game()
+	assert_int(int(loaded.economy.balances.heartlight)).is_equal(17)
+	assert_array(loaded.legacy_phase1.inventory).contains("mossling")
+	assert_int(int(loaded.legacy_phase1.progress.verdant)).is_equal(2)
+	assert_bool(SaveManager.save_game()).is_true()
+
+	var rewritten_file := FileAccess.open("user://save.json", FileAccess.READ)
+	var rewritten = JSON.parse_string(rewritten_file.get_as_text())
+	rewritten_file.close()
+	assert_int(int(rewritten.schema_version)).is_equal(2)
+	assert_bool(SaveSchema.validate_data(rewritten.data)).is_true()
+	assert_array(rewritten.data.legacy_phase1.inventory).contains("sunpetal")
+	assert_int(int(rewritten.data.economy.balances.heartlight)).is_equal(17)
+
+func test_stale_temp_file_is_ignored_during_load() -> void:
+	SaveManager.current_data = SaveSchema.default_data()
+	SaveManager.current_data.economy.balances.heartlight = 23
+	assert_bool(SaveManager.save_game()).is_true()
+	var temp := FileAccess.open("user://save.tmp", FileAccess.WRITE)
+	temp.store_string("interrupted-write")
+	temp.close()
+	assert_int(int(SaveManager.load_game().economy.balances.heartlight)).is_equal(23)
+
+func test_checksum_failure_recovers_backup_and_preserves_corrupt_main() -> void:
+	SaveManager.current_data = SaveSchema.default_data()
+	SaveManager.current_data.economy.balances.heartlight = 4
+	assert_bool(SaveManager.save_game()).is_true()
+	SaveManager.current_data.economy.balances.heartlight = 9
+	assert_bool(SaveManager.save_game()).is_true()
+	var file := FileAccess.open("user://save.json", FileAccess.READ)
+	var tampered = JSON.parse_string(file.get_as_text())
+	file.close()
+	tampered.data.economy.balances.heartlight = 99
+	file = FileAccess.open("user://save.json", FileAccess.WRITE)
+	file.store_string(JSON.stringify(tampered))
+	file.close()
+	assert_int(int(SaveManager.load_game().economy.balances.heartlight)).is_equal(4)
+	assert_bool(FileAccess.file_exists("user://save.corrupt.json")).is_true()
+
+func test_schema_rejects_non_finite_and_unsafe_large_numbers() -> void:
+	var malformed := SaveSchema.default_data()
+	malformed.profile.play_time = INF
+	assert_bool(SaveSchema.validate_data(malformed)).is_false()
+	malformed.profile.play_time = 1.0e100
+	assert_bool(SaveSchema.validate_data(malformed)).is_false()

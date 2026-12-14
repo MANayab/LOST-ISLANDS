@@ -147,4 +147,4 @@ static func _is_non_negative_number(value: Variant) -> bool:
 	if typeof(value) not in [TYPE_INT, TYPE_FLOAT]:
 		return false
 	var number := float(value)
-	return number >= 0.0 and not is_nan(number) and not is_inf(number)
+	return number >= 0.0 and number <= 9007199254740991.0 and not is_nan(number) and not is_inf(number)
