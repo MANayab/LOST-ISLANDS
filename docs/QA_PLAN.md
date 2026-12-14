@@ -15,6 +15,7 @@ The GdUnit4 suite in `tests/unit/test_foundation.gd` covers:
 5. Settings persistence.
 6. Economy transaction idempotency.
 7. Rejection of a transaction that would create a negative balance.
+8. GameManager defaults to NullAdService and NullBillingService.
 
 Command:
 
@@ -22,7 +23,7 @@ Command:
 GODOT_REAL_BIN=/path/to/godot GODOT_BIN=scripts/dev/godot-headless ./addons/gdUnit4/runtest.sh -a tests/unit -rd artifacts
 ```
 
-Verified 2026-12-14 in GitHub Actions: 7 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped and 0 orphans. Headless import and boot/menu smoke test also passed. Run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49183837787. Test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49183837787/artifacts/16704829812.
+Verified 2026-12-14 in GitHub Actions: 8 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped and 0 orphans. Headless import and boot/menu smoke test also passed. PR run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184184655. Test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49184184655/artifacts/16705043324.
 
 ## Headless project validation
 
