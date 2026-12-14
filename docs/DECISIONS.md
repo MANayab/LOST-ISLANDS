@@ -22,7 +22,7 @@
 - **Date:** 2026-12-14
 - **Status:** Accepted provisionally; CI compatibility check pending
 - **Context:** The selected engine is Godot 4.8 stable. The test framework must support GDScript, headless execution and an acceptable licence.
-- **Decision:** Use **GdUnit4 v7.0.0 development line**, installed as a Git submodule at `addons/gdUnit4`, pinned to upstream commit `74af94006ed0adb2acc199031469f0b76801c851`. Upstream compatibility information lists the v7.0.0 line as compatible with Godot 4.7, 4.7.1 and 4.8.dev7. This is the closest published compatibility evidence for the newly released 4.8 stable; CI must confirm actual behavior.
+- **Decision:** Use **GdUnit4 v7.0.0 development line**, pinned as a Git submodule at `vendor/gdUnit4-source` and materialized into `addons/gdUnit4` by the setup script, pinned to upstream commit `74af94006ed0adb2acc199031469f0b76801c851`. Upstream compatibility information lists the v7.0.0 line as compatible with Godot 4.7, 4.7.1 and 4.8.dev7. This is the closest published compatibility evidence for the newly released 4.8 stable; CI must confirm actual behavior.
 - **Licence:** MIT, included by the submodule at `addons/gdUnit4/LICENSE`.
 - **Alternatives:** GUT 9.x supports Godot 4.x, but the surfaced version table specifically lists 9.7.1 for Godot 4.7.x; it is a less direct match for Godot 4.8 at this time.
 - **Consequences:** The framework is pinned to a specific upstream commit and fetched recursively by CI. If the 4.8 stable test run fails due to framework incompatibility, stop and assess the latest compatible framework or engine patch; do not silently change engine versions.
