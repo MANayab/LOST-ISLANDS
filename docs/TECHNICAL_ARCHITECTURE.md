@@ -56,9 +56,28 @@ SaveManager validates envelope fields and v2 sections, verifies the original che
 
 Settings are persisted independently in `user://settings.cfg`: master/music/SFX volumes, Low/Medium/High graphics profile and reduced-motion preference.
 
-## Economy
+## Economy — Phase 2B
 
-EconomyManager exposes `apply_transaction(transaction_id, deltas)`. It rejects empty or previously applied IDs and preflights all deltas to prevent any balance from becoming negative. The Phase 1 implementation is an in-memory foundation; durable transaction history and integration with progression are TO BE DEFINED in Phase 2 or the relevant economy phase.
+`EconomyManager` is the sole currency mutation authority. Its public API is `apply_transaction(transaction_id, source, deltas)` and returns a result dictionary whose `status` is `ok`, `duplicate`, `insufficient` or `invalid`. Transaction IDs and source labels must match the bounded identifier format. Deltas must be finite safe integers; unknown resources, empty deltas and unsafe values are rejected.
+
+- Heartlight, materials and artifacts are stored in `economy.balances`.
+- XP is stored in `progression.xp` and is mutated only through EconomyManager.
+- All deltas are preflighted before any state change. A spend that would make a balance negative returns `insufficient`.
+- The candidate balance changes and transaction ID are committed through one SaveManager snapshot and one atomic save-file replacement. A persistence failure restores the prior in-memory profile and returns `invalid` with reason `persistence_failed`.
+- `economy.applied_transaction_ids` retains the newest 1,024 successful IDs, oldest first. Pruning removes only oldest IDs, so recent duplicates remain blocked across restarts. Duplicate/rejected calls do not advance the window.
+
+D-009 records the transaction contract and pruning policy. The existing v2 schema is sufficient; no v3 migration was needed.
+
+## Debounced lifecycle autosave — Phase 2B
+
+SaveManager accepts explicit `request_autosave()` calls and resets a 750 ms debounce deadline on each request. Its process callback checks the deadline, but does not write every frame. SceneManager requests autosave before a valid scene transition. A due request is written once; if a save fails, SaveManager logs a warning and retains the pending request for a later retry.
+
+Pending autosaves are force-flushed on `NOTIFICATION_APPLICATION_PAUSED`, `NOTIFICATION_APPLICATION_FOCUS_OUT`, desktop `NOTIFICATION_WM_CLOSE_REQUEST` and Android `NOTIFICATION_WM_GO_BACK_REQUEST`. The explicit Android menu-quit path also flushes before `SceneTree.quit()`. These are best-effort lifecycle hooks: Android can terminate an app while suspended, so no callback can guarantee a final write after an abrupt OS kill.
+
+**Godot 4.8 lifecycle references:**
+- `NOTIFICATION_APPLICATION_PAUSED` and `NOTIFICATION_APPLICATION_FOCUS_OUT` are documented in [MainLoop](https://docs.godotengine.org/en/4.8/classes/class_mainloop.html).
+- `NOTIFICATION_WM_CLOSE_REQUEST` and `NOTIFICATION_WM_GO_BACK_REQUEST` are documented in [Node](https://docs.godotengine.org/en/4.8/classes/class_node.html).
+- Platform-specific quit handling and the mobile pause limitation are described in [Handling quit requests](https://docs.godotengine.org/en/4.8/tutorials/inputs/handling_quit_requests.html).
 
 ## External services
 
@@ -74,4 +93,4 @@ The public repository must contain no secrets, signing material or private data.
 
 ## Future architecture
 
-Navigation expansion, domain boundaries, full save contracts, content loading, economy persistence and settings UI refinement are TO BE DEFINED and implemented in Phase 2 or later—not in this Phase 1 scope.
+Navigation/back policy and settings UI/runtime effects remain Phase 2C. Gameplay systems remain out of scope until their roadmap phases are authorized.

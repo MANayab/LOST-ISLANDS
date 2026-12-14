@@ -8,7 +8,17 @@ All notable project changes are recorded here. The project has not made a public
 - Preserved Phase 1 schema-v1 player data during migration by mapping Heartlight and retaining the complete original payload under `legacy_phase1`.
 - Integrated schema validation and corrupt-main/backup recovery into SaveManager; stale temporary writes are ignored and invalid save files are preserved.
 - Added a Phase 1-format fixture and load/rewrite regression test, plus malformed/missing/wrong-type envelopes, empty-file, blocked-write, transaction-ID structure, recovery and numeric-bound tests.
-- CI on PR #8 current head `072a253fcb97e72203c87c0bf6e80e9dd35039a0`: 20 GdUnit4 test cases, 0 errors/failures; headless import and boot/menu smoke test passed. PR remains open for owner review. PR run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202656672; push run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202651554; test artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202651554/artifacts/16713172750.
+- CI on final PR #8 head `596b3d82a83d41d78195e740e1f2e637b593a026`: 20 GdUnit4 test cases, 0 errors/failures; headless import and boot/menu smoke test passed. PR #8 was merged by regular merge commit `3b40fc5c9cece14240d2054937b824a8c8b41832`. PR run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202797391; push run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202792568; test artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49202517981/artifacts/16713167444.
+
+## Unreleased — Phase 2B economy and autosave
+
+- Made EconomyManager the sole mutation path for Heartlight, materials, artifacts and XP.
+- Added validated idempotent transactions with `ok` / `duplicate` / `insufficient` / `invalid` results; persisted balances and transaction IDs together in one schema-v2 save write.
+- Added a 1,024-success FIFO transaction-ID retention window, preserving recent duplicate protection across restarts.
+- Added 750 ms debounced autosave, scene-change requests, forced flushes on application pause/focus loss/quit and failure logging with retry retention. Added scene-change scheduling and transaction persistence-failure rollback tests.
+- Godot CI on final 2B code head `037afe2ae09fa34517dc7a2db33c8871a65a887f`: 33 GdUnit4 tests, 0 errors/failures; push https://github.com/MANayab/LOST-ISLANDS/actions/runs/49273798211 and PR https://github.com/MANayab/LOST-ISLANDS/actions/runs/49273809046.
+- Android debug APK PR workflow passed on retry attempt 2: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49273809047; artifact https://github.com/MANayab/LOST-ISLANDS/actions/runs/49273809047/artifacts/16743996812.
+- Official Godot 4.8 lifecycle references are recorded in `docs/TECHNICAL_ARCHITECTURE.md`.
 
 ## Unreleased — Phase 1 foundation
 
@@ -19,3 +29,10 @@ All notable project changes are recorded here. The project has not made a public
 - Added project, technical, design, QA, monetization, roadmap and release documentation.
 
 GitHub Actions verified Godot 4.8 headless import, boot/menu startup and all eight GdUnit4 tests (0 errors/failures). The Gradle debug APK export and debug AAB output check passed; the APK manifest reports min API 29 and target API 36. The AAB check used an ephemeral debug key only; no release signing workflow is included.
+
+## Phase 2B verification closeout (2026-12-14)
+
+- Re-ran the complete suite on PR #9 head `92a9227e4dcc6a60e78d52bf92024b02fc4d24e5`: 33 GdUnit4 cases, 0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans.
+- Push CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49275563432; PR CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49275574262.
+- Android debug APK PR run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49275574219; artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49275574219/artifacts/16745310906.
+- PR #9 remains open for owner review. No merge, 2C or Phase 3+ work has been started.

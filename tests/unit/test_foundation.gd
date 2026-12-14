@@ -11,8 +11,11 @@ func before_test() -> void:
 	SaveManager.revision = 0
 	SaveManager.main_save_invalid = false
 	SaveManager.main_save_preserved = false
-	EconomyManager.balances = {"heartlight": 0}
-	EconomyManager.applied_transactions = {}
+	SaveManager.current_data = SaveSchema.default_data()
+	SaveManager.profile_loaded = false
+	SaveManager._autosave_pending = false
+	SaveManager._autosave_deadline_msec = 0
+	SaveManager._autosave_clock_override = Callable()
 
 func test_save_load_round_trip() -> void:
 	SaveManager.current_data = SaveSchema.default_data()
@@ -66,14 +69,68 @@ func test_settings_persistence() -> void:
 	assert_str(SettingsManager.settings.graphics_profile).is_equal("High")
 	assert_bool(SettingsManager.settings.reduced_motion).is_true()
 
-func test_economy_idempotency() -> void:
-	assert_bool(EconomyManager.apply_transaction("txn-1", {"heartlight": 10})).is_true()
-	assert_bool(EconomyManager.apply_transaction("txn-1", {"heartlight": 10})).is_false()
+func test_economy_transaction_is_idempotent() -> void:
+	var first := EconomyManager.apply_transaction("txn-1", "quest:reward", {"heartlight": 10})
+	var duplicate := EconomyManager.apply_transaction("txn-1", "quest:reward", {"heartlight": 10})
+	assert_str(first.status).is_equal("ok")
+	assert_str(duplicate.status).is_equal("duplicate")
 	assert_int(EconomyManager.get_balance("heartlight")).is_equal(10)
 
-func test_economy_rejects_negative_balance() -> void:
-	assert_bool(EconomyManager.apply_transaction("txn-negative", {"heartlight": -1})).is_false()
+func test_economy_rejects_spend_that_would_make_balance_negative() -> void:
+	var result := EconomyManager.apply_transaction("txn-negative", "shop:purchase", {"heartlight": -1})
+	assert_str(result.status).is_equal("insufficient")
 	assert_int(EconomyManager.get_balance("heartlight")).is_equal(0)
+
+func test_economy_allows_valid_negative_delta_when_funded() -> void:
+	assert_str(EconomyManager.apply_transaction("txn-credit", "quest:reward", {"heartlight": 5}).status).is_equal("ok")
+	assert_str(EconomyManager.apply_transaction("txn-spend", "shop:purchase", {"heartlight": -3}).status).is_equal("ok")
+	assert_int(EconomyManager.get_balance("heartlight")).is_equal(2)
+
+func test_economy_rejects_empty_or_malformed_transaction_ids() -> void:
+	assert_str(EconomyManager.apply_transaction("", "quest:reward", {"heartlight": 1}).status).is_equal("invalid")
+	assert_str(EconomyManager.apply_transaction("contains spaces", "quest:reward", {"heartlight": 1}).status).is_equal("invalid")
+	assert_str(EconomyManager.apply_transaction("valid-id", "", {"heartlight": 1}).status).is_equal("invalid")
+
+func test_economy_rejects_empty_unknown_and_non_finite_deltas() -> void:
+	assert_str(EconomyManager.apply_transaction("empty-delta", "quest:reward", {}).status).is_equal("invalid")
+	assert_str(EconomyManager.apply_transaction("unknown-resource", "quest:reward", {"gems": 1}).status).is_equal("invalid")
+	assert_str(EconomyManager.apply_transaction("nan-delta", "quest:reward", {"heartlight": NAN}).status).is_equal("invalid")
+	assert_str(EconomyManager.apply_transaction("infinite-delta", "quest:reward", {"heartlight": INF}).status).is_equal("invalid")
+	assert_str(EconomyManager.apply_transaction("oversized-delta", "quest:reward", {"heartlight": 1.0e100}).status).is_equal("invalid")
+
+func test_economy_persists_balance_and_id_in_same_save_write() -> void:
+	var result := EconomyManager.apply_transaction("atomic-reward-1", "quest:reward", {"heartlight": 23, "materials": 2, "artifacts": 1, "xp": 7})
+	assert_str(result.status).is_equal("ok")
+	var persisted_file := FileAccess.open("user://save.json", FileAccess.READ)
+	var persisted = JSON.parse_string(persisted_file.get_as_text())
+	persisted_file.close()
+	assert_int(int(persisted.data.economy.balances.heartlight)).is_equal(23)
+	assert_int(int(persisted.data.economy.balances.materials)).is_equal(2)
+	assert_int(int(persisted.data.economy.balances.artifacts)).is_equal(1)
+	assert_int(int(persisted.data.progression.xp)).is_equal(7)
+	assert_array(persisted.data.economy.applied_transaction_ids).contains("atomic-reward-1")
+
+func test_economy_transaction_survives_simulated_restart() -> void:
+	assert_str(EconomyManager.apply_transaction("restart-reward", "daily:claim", {"heartlight": 31, "xp": 4}).status).is_equal("ok")
+	SaveManager.current_data = {}
+	var loaded := SaveManager.load_game()
+	assert_int(int(loaded.economy.balances.heartlight)).is_equal(31)
+	assert_int(int(loaded.progression.xp)).is_equal(4)
+	assert_array(loaded.economy.applied_transaction_ids).contains("restart-reward")
+	assert_str(EconomyManager.apply_transaction("restart-reward", "daily:claim", {"heartlight": 31, "xp": 4}).status).is_equal("duplicate")
+
+func test_economy_prunes_only_oldest_id_and_keeps_recent_duplicate_guard() -> void:
+	var ids: Array = []
+	for index in range(EconomyManager.MAX_APPLIED_TRANSACTION_IDS):
+		ids.append("old-%04d" % index)
+	SaveManager.current_data.economy.applied_transaction_ids = ids
+	assert_str(EconomyManager.apply_transaction("newest-id", "quest:reward", {"heartlight": 1}).status).is_equal("ok")
+	var retained: Array = SaveManager.current_data.economy.applied_transaction_ids
+	assert_int(retained.size()).is_equal(EconomyManager.MAX_APPLIED_TRANSACTION_IDS)
+	assert_bool(retained.has("old-0000")).is_false()
+	assert_bool(retained.has("old-0001")).is_true()
+	assert_bool(retained.has("newest-id")).is_true()
+	assert_str(EconomyManager.apply_transaction("newest-id", "quest:reward", {"heartlight": 1}).status).is_equal("duplicate")
 
 func test_null_services_are_default_adapters() -> void:
 	assert_bool(GameManager.ad_service is NullAdService).is_true()
@@ -193,3 +250,71 @@ func test_blocked_temp_path_returns_write_failure_without_crashing() -> void:
 	assert_bool(SaveManager.save_game()).is_false()
 	assert_bool(DirAccess.dir_exists_absolute(temp_directory)).is_true()
 	assert_int(DirAccess.remove_absolute(temp_directory)).is_equal(OK)
+
+func test_autosave_debounces_and_resets_deadline_with_controllable_clock() -> void:
+	var fake_now := [1000]
+	SaveManager._autosave_clock_override = func() -> int: return fake_now[0]
+	SaveManager.current_data.economy.balances.heartlight = 12
+	SaveManager.request_autosave()
+	fake_now[0] += 500
+	SaveManager.request_autosave()
+	fake_now[0] += SaveManager.AUTOSAVE_DEBOUNCE_MSEC - 1
+	SaveManager.process_autosave()
+	assert_bool(FileAccess.file_exists("user://save.json")).is_false()
+	fake_now[0] += 1
+	SaveManager.process_autosave()
+	assert_bool(FileAccess.file_exists("user://save.json")).is_true()
+	assert_bool(SaveManager._autosave_pending).is_false()
+	SaveManager._autosave_clock_override = Callable()
+
+func test_application_pause_forces_pending_autosave() -> void:
+	SaveManager.current_data.economy.balances.heartlight = 18
+	SaveManager.request_autosave()
+	SaveManager._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	assert_bool(FileAccess.file_exists("user://save.json")).is_true()
+	assert_bool(SaveManager._autosave_pending).is_false()
+
+func test_focus_loss_forces_pending_autosave() -> void:
+	SaveManager.current_data.economy.balances.heartlight = 19
+	SaveManager.request_autosave()
+	SaveManager._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	assert_bool(FileAccess.file_exists("user://save.json")).is_true()
+	assert_bool(SaveManager._autosave_pending).is_false()
+
+func test_quit_notifications_force_pending_autosave() -> void:
+	SaveManager.current_data.economy.balances.heartlight = 20
+	SaveManager.request_autosave()
+	SaveManager._notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	assert_bool(FileAccess.file_exists("user://save.json")).is_true()
+	assert_bool(SaveManager._autosave_pending).is_false()
+	SaveManager.current_data.economy.balances.heartlight = 21
+	SaveManager.request_autosave()
+	SaveManager._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_bool(SaveManager._autosave_pending).is_false()
+	var file := FileAccess.open("user://save.json", FileAccess.READ)
+	var persisted = JSON.parse_string(file.get_as_text())
+	file.close()
+	assert_int(int(persisted.data.economy.balances.heartlight)).is_equal(21)
+
+func test_autosave_failure_is_logged_and_retained_without_crash() -> void:
+	var temp_directory := ProjectSettings.globalize_path("user://save.tmp")
+	assert_int(DirAccess.make_dir_absolute(temp_directory)).is_equal(OK)
+	SaveManager.request_autosave()
+	assert_bool(SaveManager.flush_autosave(true)).is_false()
+	assert_bool(SaveManager._autosave_pending).is_true()
+	assert_int(DirAccess.remove_absolute(temp_directory)).is_equal(OK)
+	SaveManager._autosave_pending = false
+
+func test_economy_save_failure_rolls_back_balance_and_transaction_id() -> void:
+	var temp_directory := ProjectSettings.globalize_path("user://save.tmp")
+	assert_int(DirAccess.make_dir_absolute(temp_directory)).is_equal(OK)
+	var result := EconomyManager.apply_transaction("persist-failure", "quest:reward", {"heartlight": 9})
+	assert_str(result.status).is_equal("invalid")
+	assert_int(EconomyManager.get_balance("heartlight")).is_equal(0)
+	assert_bool(SaveManager.current_data.economy.applied_transaction_ids.has("persist-failure")).is_false()
+	assert_int(DirAccess.remove_absolute(temp_directory)).is_equal(OK)
+
+func test_valid_scene_change_requests_debounced_autosave() -> void:
+	assert_bool(SceneManager._prepare_scene_change("res://scenes/ui/main_menu.tscn")).is_true()
+	assert_bool(SaveManager._autosave_pending).is_true()
+	assert_bool(SceneManager._prepare_scene_change("res://scenes/missing_scene.tscn")).is_false()
