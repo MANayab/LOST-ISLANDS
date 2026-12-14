@@ -15,9 +15,9 @@ All notable project changes are recorded here. The project has not made a public
 - Made EconomyManager the sole mutation path for Heartlight, materials, artifacts and XP.
 - Added validated idempotent transactions with `ok` / `duplicate` / `insufficient` / `invalid` results; persisted balances and transaction IDs together in one schema-v2 save write.
 - Added a 1,024-success FIFO transaction-ID retention window, preserving recent duplicate protection across restarts.
-- Added 750 ms debounced autosave, scene-change requests, forced flushes on application pause/focus loss/quit and failure logging with retry retention.
-- Godot CI on current code head `2ee093be38dffda8b96bc909be503f45eee931ff`: 31 GdUnit4 tests, 0 errors/failures; push https://github.com/MANayab/LOST-ISLANDS/actions/runs/49271856906 and PR https://github.com/MANayab/LOST-ISLANDS/actions/runs/49271869623.
-- Android debug APK PR workflow passed: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49271869666; artifact https://github.com/MANayab/LOST-ISLANDS/actions/runs/49271869666/artifacts/16742958574.
+- Added 750 ms debounced autosave, scene-change requests, forced flushes on application pause/focus loss/quit and failure logging with retry retention. Added scene-change scheduling and transaction persistence-failure rollback tests.
+- Godot CI on final 2B code head `037afe2ae09fa34517dc7a2db33c8871a65a887f`: 33 GdUnit4 tests, 0 errors/failures; push https://github.com/MANayab/LOST-ISLANDS/actions/runs/49273798211 and PR https://github.com/MANayab/LOST-ISLANDS/actions/runs/49273809046.
+- Android debug APK PR workflow passed on retry attempt 2: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49273809047; artifact https://github.com/MANayab/LOST-ISLANDS/actions/runs/49273809047/artifacts/16743996812.
 - Official Godot 4.8 lifecycle references are recorded in `docs/TECHNICAL_ARCHITECTURE.md`.
 
 ## Unreleased — Phase 1 foundation
