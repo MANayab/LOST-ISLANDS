@@ -41,11 +41,11 @@ func test_both_corrupt_create_fresh_profile_and_preserve_main() -> void:
 	assert_str(preserved.get_as_text()).is_equal("broken-main")
 	preserved.close()
 
-func test_migration_v0_to_v1() -> void:
-	var migrated := SaveManager.migrate_payload({"schema_version": 0, "revision": 3, "checksum": "legacy", "data": {"heartlight": 7}})
-	assert_int(migrated.schema_version).is_equal(1)
-	assert_int(migrated.data.heartlight).is_equal(7)
-	assert_array(migrated.data.inventory).is_empty()
+func test_migration_v0_to_v2() -> void:
+	var migrated: Dictionary = SaveSchema.migrate_payload({"schema_version": 0, "revision": 3, "checksum": "legacy", "data": {"heartlight": 7}})
+	assert_int(migrated.schema_version).is_equal(2)
+	assert_int(int(migrated.data.economy.balances.heartlight)).is_equal(7)
+	assert_int(int(migrated.data.legacy_phase1.heartlight)).is_equal(7)
 
 func test_settings_persistence() -> void:
 	SettingsManager.settings.master_volume = 0.35
