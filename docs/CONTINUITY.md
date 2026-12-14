@@ -62,7 +62,7 @@ Implementation commits on feature branch:
 - `7a02f6b624da9f0d601749f5f2e55a15f99224d8` — disable edge-to-edge in the Android preset where supported.
 - `a56670dc3ed6dff6c0d4ebd5eeaf429950ed4f5c` — generate an ephemeral random debug-signing password in the Android workflow.
 
-Latest verified feature head: `1bf937fe83c601c569727f8fd5786d8e11eda0ea`. PR CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188205338 (success); push CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188199603 (success). The PR run verified the Godot 4.8 archive checksum, headless import, boot/menu smoke test and all eight unit tests: 8 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans. Test report artifact: see the `godot-test-reports` artifact attached to the PR run. Android Gradle debug APK and AAB output verification: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188199644 (success, attempt 2). APK artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188199644/artifacts/16707108704.
+Latest verified feature head: `1c190b0b7053c964dd927938e758bb075bf26334`. PR CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188936078 (success); push CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188929896 (success). The PR run verified the Godot 4.8 archive checksum, headless import, boot/menu smoke test and all eight unit tests: 8 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans. Test report artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188936078/artifacts/16707033623. Android Gradle debug APK and debug AAB output verification: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188929903 (success). APK artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188929903/artifacts/16707477217.
 
 ## Work in progress
 - Phase 1 implementation and automated validation are complete on the feature branch.
@@ -89,21 +89,21 @@ Latest verified feature head: `1bf937fe83c601c569727f8fd5786d8e11eda0ea`. PR CI:
 - Actual result: **8 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans**.
 - Headless import: PASSED.
 - Boot/menu smoke command: `Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 30`; PASSED.
-- Latest successful PR CI run: ${runCI} (feature head `1bf937fe83c601c569727f8fd5786d8e11eda0ea`).
-- Uploaded test report: see the `godot-test-reports` artifact on ${runCI}.
-- Android debug APK Gradle export: PASSED; artifact: ${artifact}.
+- Latest successful PR CI run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188936078 (feature head `1c190b0b7053c964dd927938e758bb075bf26334`).
+- Uploaded test report: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188936078/artifacts/16707033623.
+- Android debug APK Gradle export: PASSED; artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188929903/artifacts/16707477217.
 - Gradle debug AAB output check: PASSED; the temporary debug-signed AAB was deleted after the non-empty-file check.
 - APK manifest: package `com.sayanjaligames.lostislands`, minSdk 29, targetSdk 36, compileSdk 36; APK contains arm64-v8a native libraries.
-- Android workflow run: ${runAPK} (success, attempt 2).
+- Android workflow run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188929903 (success).
 - Physical device test: NOT RUN / NOT VERIFIED.
 
 ## Architecture decisions
 See [DECISIONS.md](DECISIONS.md): D-001 engine; D-002 test framework; D-003 renderer; D-004 package ID; D-005 licence; D-006 save format. Package placeholder is `com.sayanjaligames.lostislands`, pending owner confirmation and permanent after first Play upload. No project LICENSE file is added; all rights reserved.
 
 ## Risks
-- Godot 4.8 is newly released; actual Gradle export must be demonstrated.
+- Godot 4.8 is newly released; official archive/template checksums and actual Gradle debug APK plus debug AAB output have now been verified in CI.
 - GdUnit4's published compatibility list reaches 4.8.dev7; the pinned framework also passed the actual Godot 4.8 stable CI run.
-- Android SDK installation and debug export may expose template/preset issues.
+- Debug export passed with the selected Android SDK packages; physical-device installation, runtime compatibility and safe-area behavior remain unverified.
 - Performance cannot be judged without representative-device profiling.
 - No project licence has been granted; external contributions are not authorized.
 - The repository is public: every committed file is world-readable. No credentials or private data may be committed. Git LFS is not configured; binary assets are not yet present.

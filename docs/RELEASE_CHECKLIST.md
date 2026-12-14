@@ -33,8 +33,8 @@ No secrets or keystores are created or requested in this phase.
 ## Current Phase 1 evidence
 
 - Android debug APK workflow exists at `.github/workflows/android-debug.yml`.
-- Gradle debug APK workflow passed on feature head `1bf937fe83c601c569727f8fd5786d8e11eda0ea`: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188199644.
-- Debug APK artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188199644/artifacts/16707108704.
+- Gradle debug APK workflow passed on feature head `1c190b0b7053c964dd927938e758bb075bf26334`: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188929903.
+- Debug APK artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188929903/artifacts/16707477217.
 - APK manifest inspection: package placeholder `com.sayanjaligames.lostislands`, minSdk 29, targetSdk 36, compileSdk 36, arm64-v8a.
-- Temporary debug AAB export-format check passed in the same run; no release-signing workflow exists by design.
+- Temporary debug AAB export-format check passed in the same run; run details: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188929903. no release-signing workflow exists by design.
 - No physical-device or Play Console test is claimed.

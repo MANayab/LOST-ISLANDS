@@ -23,7 +23,7 @@ Command:
 GODOT_REAL_BIN=/path/to/godot GODOT_BIN=scripts/dev/godot-headless bash addons/gdUnit4/runtest.sh -a tests/unit -rd artifacts
 ```
 
-Verified 2026-12-14 in GitHub Actions on feature head `1bf937fe83c601c569727f8fd5786d8e11eda0ea`: 8 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped and 0 orphans. Headless import and boot/menu smoke test also passed. PR run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188205338. Test report artifact: see the run's uploaded `godot-test-reports` artifact.
+Verified 2026-12-14 in GitHub Actions on feature head `1c190b0b7053c964dd927938e758bb075bf26334`: 8 test cases, 0 errors, 0 failures, 0 flaky, 0 skipped and 0 orphans. Headless import and boot/menu smoke test also passed. PR run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188936078. Test report artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188936078/artifacts/16707033623.
 
 ## Headless project validation
 
@@ -35,7 +35,7 @@ Then run the project with Godot to inspect boot and menu behavior. Headless impo
 
 ## Android validation
 
-Verified 2026-12-14 in GitHub Actions on feature head `1bf937fe83c601c569727f8fd5786d8e11eda0ea`: Gradle debug APK export passed and uploaded artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188199644/artifacts/16707108704. A second Gradle export-format check switched the preset to AAB, ran Godot's debug export, and passed a non-empty-file check; the temporary debug AAB was deleted after verification. This is not a release-signed AAB. APK manifest inspection confirmed package `com.sayanjaligames.lostislands`, minSdk 29, targetSdk 36, compileSdk 36 and arm64-v8a. Run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188199644.
+Verified 2026-12-14 in GitHub Actions on feature head `1c190b0b7053c964dd927938e758bb075bf26334`: Gradle debug APK export passed and uploaded artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188929903/artifacts/16707477217. A second Gradle export-format check switched the preset to AAB, ran Godot's debug export, and passed a non-empty-file check; the temporary debug AAB was deleted after verification. This is not a release-signed AAB. APK manifest inspection confirmed package `com.sayanjaligames.lostislands`, minSdk 29, targetSdk 36, compileSdk 36 and arm64-v8a. Run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49188929903.
 
 No physical-device test is claimed.
 
