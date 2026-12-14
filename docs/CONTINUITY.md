@@ -49,6 +49,8 @@ Repository inspection:
 
 Implementation commits on feature branch:
 - `1dfeb2844dc2f37108aa9be855e487bf80456852` — initial project foundation and CI.
+- `f46d7a555ca5bd26954eec373498303be728f2e6`, `6efd6fbbf8dc9b3593077308905666befad6075b`, `1dd6075968f69866fa4fe9e949d317b686e64919`, `2049ee5087c43c92dab322e72a9e7430cb9f94b0` — split GameManager, SceneManager, SettingsManager and SaveManager into dedicated autoload scripts.
+- `1adf54549d04c5c889d57fa3d22dd6cfeebea387`, `310645ff7d1233c5e6443455dde45704bdf0e343` — update autoload registration and remove the combined script.
 - `21ba6aa35c81e40b1858ebfd1d9ec1f677ef9e80` — relocate the upstream test source submodule and materialize the addon under `addons/`.
 - `5d2c6b7d5d84f50973f908483dc9b0916da243ff` — normalize JSON numeric values for stable checksum validation.
 - `22b7064b99cd11f20ff177f4c50791a0ea3e9422` — align round-trip assertions with Godot JSON numeric decoding.
