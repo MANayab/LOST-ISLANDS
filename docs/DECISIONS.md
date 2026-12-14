@@ -71,7 +71,7 @@
 - **Context:** The game is offline-first and needs resilient local saves and ordered schema migrations.
 - **Decision:** Store a JSON envelope in `user://save.json` with `schema_version`, `revision`, `checksum` and `data`. Compute SHA-256 over the canonical envelope fields excluding checksum. Stage writes in `user://save.tmp`, retain the previous main file as `user://save.bak`, and promote the staged file using a same-directory rename. Validate schema and checksum on load; preserve an invalid main file, attempt backup recovery, then use a fresh profile if neither is valid. Use ordered migration functions; the v0-to-v1 stub is included.
 - **Alternatives:** ConfigFile for all save data; binary serialization; remote/cloud saves.
-- **Consequences:** JSON is inspectable and migration-friendly. SHA-256 detects accidental corruption only; it is not encryption or tamper protection. The Phase 1 implementation and migration behavior require actual test execution before acceptance. Full save contract is refined in Phase 2.
+- **Consequences:** JSON is inspectable and migration-friendly. Godot decodes JSON numbers as floats, so checksum inputs are normalized through a JSON round-trip before hashing. SHA-256 detects accidental corruption only; it is not encryption or tamper protection. The Phase 1 save/load, backup recovery and migration tests passed in GitHub Actions. Full save contract is refined in Phase 2.
 - **Sources (accessed 2026-12-14):**
   - Godot FileAccess: https://docs.godotengine.org/en/stable/classes/class_fileaccess.html
   - Godot JSON: https://docs.godotengine.org/en/stable/classes/class_json.html
