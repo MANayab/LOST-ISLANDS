@@ -1,6 +1,6 @@
 # LOST ISLANDS: THE AWAKENING
 
-**SAYANJALI GAMES**
+**NAYAB GAMES**
 
 LOST ISLANDS: THE AWAKENING is an original hybrid 2D+3D Android adventure, puzzle and world-restoration game. Players explore five distinct islands—Verdant Haven, Whispering Woods, Frostfall Peaks, Ember Kingdom and Celestial Crown—with Lumi, a Heartlight spirit, while uncovering the mystery of The Great Silence. Version 1.0 is planned to ship two islands. Its approved systems include original match-and-connect puzzles, 3D island restoration, creature collection, exploration, story progression and daily challenges. The game is designed offline-first, with optional rewarded ads and optional purchases; no forced ads or pay-to-win mechanics.
 
@@ -55,6 +55,6 @@ GitHub Actions has verified Godot 4.8 headless import, boot/menu startup and all
 
 ## Rights notice
 
-Copyright (c) 2026 SAYANJALI GAMES. All rights reserved.
+Copyright (c) 2026 NAYAB GAMES. All rights reserved.
 
 No open-source project licence has been granted. The repository is public for project collaboration and review, but public visibility does not grant permission to copy, modify, distribute or commercially use its contents. Revisit the licence and contribution policy before accepting external contributions or making a release.

@@ -7,7 +7,7 @@
 - **Date:** 2026-12-14
 - **Status:** Accepted; Gradle debug APK and debug AAB output verified
 - **Context:** The project is a 2D+3D Android game. Godot 4.8 stable was released 10 December 2026. The owner requires Gradle Android export, AAB capability and target API 36, with fallback to latest 4.7.x only if 4.8 is blocked.
-- **Decision:** Select **Godot 4.8 stable**. Official 4.8 documentation describes Gradle Android builds and explicitly lists AAB export as a Gradle use case. Android export documentation specifies OpenJDK 17 and SDK components. No documented blocker was found that justifies falling back to 4.7.x. GitHub Actions verified the official editor archive checksum, headless project import, boot/menu smoke test and GdUnit4 suite on Godot 4.8 stable. On 2026-12-14 the Gradle debug APK export passed and uploaded an artifact; a second Gradle export-format run produced a non-empty debug AAB and deleted it after verification. The APK manifest was inspected and reports package `com.sayanjaligames.lostislands`, compileSdk 36, minSdk 29, targetSdk 36 and arm64-v8a. These are debug outputs only; no release-signed AAB or Play upload was produced.
+- **Decision:** Select **Godot 4.8 stable**. Official 4.8 documentation describes Gradle Android builds and explicitly lists AAB export as a Gradle use case. Android export documentation specifies OpenJDK 17 and SDK components. No documented blocker was found that justifies falling back to 4.7.x. GitHub Actions verified the official editor archive checksum, headless project import, boot/menu smoke test and GdUnit4 suite on Godot 4.8 stable. On 2026-12-14 the Gradle debug APK export passed and uploaded an artifact; a second Gradle export-format run produced a non-empty debug AAB and deleted it after verification. The original APK manifest was inspected before the identity correction; its package metadata does not verify the new placeholder. Re-run the Android export after this correction. The debug outputs are not release-signed and no Play upload was produced.
 - **Android toolchain baseline:** OpenJDK 17; Android SDK command-line tools latest; platform-tools; build-tools 36.1.0; platform android-36; NDK 29.0.14206865; CMake 3.22.1. Godot 4.8 Android export documentation gives this SDK package command. Minimum API is set to 29 (the verified APK manifest value; this exceeds the owner's minimum API 24+ guidance); target API is 36 to meet Play submission policy.
 - **Alternatives:** Latest Godot 4.7.x if a reproducible 4.8 Android Gradle export blocker is found. Do not downgrade based solely on the fact that 4.8 is new.
 - **Consequences:** Pin 4.8 stable and verify its official release archive SHA-256 in CI. Project-specific Gradle APK and debug AAB output have been verified in CI. Release-signed AAB generation remains deferred to release preparation.
@@ -49,7 +49,7 @@
 - **Date:** 2026-12-14
 - **Status:** Owner-approved placeholder; pending confirmation
 - **Context:** Android package identity must be selected before first Play upload and should not change after publication.
-- **Decision:** Use `com.sayanjaligames.lostislands` as a placeholder, marked **pending owner confirmation; permanent after first Play upload**.
+- **Decision:** Use `com.nayabgames.lostislands` as a placeholder, marked **pending owner confirmation; permanent after first Play upload**. This replaces the earlier placeholder by owner correction recorded in D-007.
 - **Alternatives:** A different owner-approved reverse-domain identifier before first Play upload.
 - **Consequences:** Do not publish or upload to Play until the owner confirms the final ID. Changing it after first upload would create a different app identity.
 - **Sources:** Owner decision in the project instructions, 2026-12-14.
@@ -59,7 +59,7 @@
 - **Date:** 2026-12-14
 - **Status:** Owner decision accepted
 - **Context:** The repository is public. The owner has not granted an open-source licence.
-- **Decision:** Do not add a project `LICENSE` file yet. The README states: **Copyright (c) 2026 SAYANJALI GAMES. All rights reserved.**
+- **Decision:** Do not add a project `LICENSE` file yet. The README states: **Copyright (c) 2026 NAYAB GAMES. All rights reserved.**
 - **Alternatives:** A future owner-selected open-source or proprietary licence, after legal and business review.
 - **Consequences:** Public visibility does not grant reuse rights. External contributions are not invited until the owner defines contribution and IP terms. Revisit before release.
 - **Sources:** Owner decision in the project instructions, 2026-12-14.
@@ -85,3 +85,12 @@
 - Sources (accessed 2026-12-14):
   - https://support.google.com/googleplay/android-developer/answer/11926878
   - https://developer.android.com/google/play/billing/deprecation-faq
+
+## D-007 — Studio identity
+
+- **Date:** 2026-12-14
+- **Status:** Owner correction accepted
+- **Context:** The owner clarified the sole studio/publisher identity for this project.
+- **Decision:** The sole studio/publisher identity is **NAYAB GAMES**. No former studio or corporate identity is associated with this project.
+- **Consequences:** Update the rights notice to `Copyright (c) 2026 NAYAB GAMES. All rights reserved.` and replace the Android package ID placeholder with `com.nayabgames.lostislands`, pending owner confirmation and permanent after first Play upload. Do not use the superseded identity again.
+- **Source:** Owner correction, 2026-12-14.
