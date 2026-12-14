@@ -259,7 +259,7 @@ Current PR #9 head `8de3ab5b97e2a7f615ec5f51c9308451baaacd08` passed its Android
 - PR #11 exact-head CI: push Godot run [49295154972](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49295154972), PR Godot run [49295181518](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49295181518), and PR Android debug APK run [49295181456](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49295181456) all completed successfully. No unresolved review threads.
 - PR #11 was marked ready and merged using a regular merge commit at 0f14a00aac4de94eb20fcb26364dbbbd599eabf. Main was verified at that exact SHA.
 - Post-merge main Godot CI run [49330855938](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49330855938) completed successfully. Main Android debug APK run [49330855894](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49330855894) also completed successfully: APK export, debug AAB output verification and artifact upload all passed.
-- **Retry-path limitation:** the retry branch remains unexercised because the exact-head Android run succeeded on its first attempt. When a real qualifying transient Kotlin plugin-resolution failure next occurs, record the first log line containing Android export attempt 2/3 together with the workflow run URL and the final conclusion here. Do not manufacture a failure to test this path.
+- **Retry-path evidence correction:** the first real retry-path occurrence is recorded in the PR #12 owner-directed closeout addendum below (run `49333634854`, first workflow attempt). The earlier statement that the retry branch remained unexercised is superseded.
 - Phase 2C-2 branch feature/phase2c2-settings was created from verified post-#11 main SHA 0f14a00aac4de94eb20fcb263c64dbbbd599eabf. Scope is settings controls/runtime application, settings persistence, settings reset, navigation integration/back/modal/EventBus tests, and required documentation only. No Phase 3+ work or save-schema migration.
 
 
@@ -267,3 +267,72 @@ Current PR #9 head `8de3ab5b97e2a7f615ec5f51c9308451baaacd08` passed its Android
 - First green push commit `6850205f511ef061f4a3d383a43d2de567c7c841`: push Godot CI [49332603966](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49332603966) passed 54/54 GdUnit4 tests, 0 errors/failures/flaky/skipped/orphans. Test report artifact ID `16779690862`.
 - PR #12 was opened as DRAFT immediately after the first green push. Exact-head PR Godot run [49332740772](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49332740772) passed 54/54. PR Android debug APK run [49332740929](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49332740929) status and attempt log must be refreshed before final closeout.
 - The first green code-head suite includes dedicated GameEventBus screen/state signal tests, a real SceneManager.navigate() scene/stack integration, modal close without pop, and Main Menu Back opening the quit confirmation dialog. It will be expanded to explicitly cover settings corrupt-file fallback, default-off no-op analytics and full boot→menu→settings→restart persistence.
+
+
+## Phase 2C-2 owner-directed retry and Phase 2 acceptance closeout — 2026-12-14
+
+### Exact-head and Android retry evidence
+
+- PR #12: https://github.com/MANayab/LOST-ISLANDS/pull/12
+- Branch: `feature/phase2c2-settings`
+- Exact code head verified: `d78b7c7e32f2dbf8b69918b1982028f5f69d51f2`; base/main SHA: `0f14a00aac4de94eb20fcb26364dbbbd599eabf`.
+- **First actual retry-path occurrence:** Android debug APK workflow run [49333634854](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49333634854), workflow attempt 1, on the exact head above. Gradle export logged `Android export attempt 1/3`, then `Android export attempt 2/3` after the 10-second delay, then `Android export attempt 3/3` after the 20-second delay. All three failed with the same Kotlin Gradle plugin 2.1.21 resolution signature:
+  `Plugin [id: 'org.jetbrains.kotlin.android', version: '2.1.21'] was not found in any of the following sources`
+  and
+  `could not resolve plugin artifact 'org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin:2.1.21'`.
+- Gradle's reported plugin repositories were Google, MavenRepo, Gradle Central Plugin Repository, `https://plugins.gradle.org/m2/`, and `https://central.sonatype.com/repository/maven-snapshots/`. The log does not contain a DNS failure, timeout, or explicit HTTP response code; it reports only unresolved/not found. This does not prove an outage or prove the artifact is absent. The underlying transport/repository cause remains undiagnosed.
+- **Owner-authorized one-time manual re-run:** the same workflow run [49333634854](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49333634854), workflow attempt 2, same commit SHA. It logged `Android export attempt 1/3` and succeeded without a second or third Gradle attempt. Android export, debug AAB output verification and APK artifact upload all passed. Artifact ID: `16780802793`; artifact name: `lost-islands-android-debug`. No workflow, dependency, repository or cache configuration was changed. No further manual rerun is authorized or initiated.
+- Interpretation: the rerun success shows the earlier failure was not consistently reproducible on the same commit, but because the original log lacks HTTP/DNS/timeout details, it is not enough to identify a transient network outage or repository outage as the cause.
+
+### Live PR #12 changed-file reconciliation
+
+The live GitHub PR file-list endpoint reports **14 changed files**. The earlier assistant report's count of 14 was correct, but its manually transcribed list of 15 paths was incorrect. The authoritative live list is:
+
+1. `CHANGELOG.md`
+2. `docs/CONTINUITY.md`
+3. `docs/DECISIONS.md`
+4. `docs/QA_PLAN.md`
+5. `docs/TECHNICAL_ARCHITECTURE.md`
+6. `project.godot`
+7. `scripts/managers/analytics_manager.gd`
+8. `scripts/managers/audio_manager.gd`
+9. `scripts/managers/scene_manager.gd`
+10. `scripts/managers/settings_manager.gd`
+11. `scripts/ui/settings_stub.gd`
+12. `scripts/ui/shared_ui_theme.gd`
+13. `tests/unit/modal_close_probe.gd`
+14. `tests/unit/test_foundation.gd`
+
+The previously reported `scenes/ui/main_menu.gd` is **not** a changed path. The actual changed script is `scripts/ui/settings_stub.gd`. A search of this Continuity document found no occurrence of the incorrect `scenes/ui/main_menu.gd` path, so no path correction was needed in this file before this addendum.
+
+### Phase 2 acceptance criteria 1–10
+
+| # | Owner-approved acceptance criterion | Evidence / status |
+|---|---|---|
+| 1 | Preflight passed and was reported. | **PASS.** Repository/project preflight and scope were reported before Phase 2 execution; owner accepted the preflight. |
+| 2 | All listed tests exist and pass in CI, with counts reported. | **PASS for automated CI.** Exact head `d78b7c7e32f2dbf8b69918b1982028f5f69d51f2`: push Godot CI [49333625105](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49333625105) and PR Godot CI [49333634665](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49333634665) passed. Both report 57/57 GdUnit4 tests, 0 errors, 0 failures, 0 flaky, 0 skipped and 0 orphans. |
+| 3 | Settings work end-to-end and persist across restart. | **AUTOMATED PASS; DEVICE RESTART NOT VERIFIED.** Tests cover defaults, validation, persistence across simulated reload/restart, corrupt-config fallback, reset, and runtime application. No owner-confirmed physical-device process restart test is recorded. |
+| 4 | Back-button routing is implemented and tested. | **AUTOMATED PASS; HARDWARE BEHAVIOR NOT VERIFIED.** Tests cover SceneManager navigation/stack update, modal close before pop, Main Menu Back opening quit confirmation, and GameEventBus screen/state signals. Actual Android hardware Back and exported-app dialog behavior remain device-dependent and NOT VERIFIED. |
+| 5 | Save corruption, backup recovery and migration are tested. | **PASS in Phase 2 regression CI.** Phase 2A schema-v2 validation, ordered migration, preservation/recovery and Phase 1 fixture tests are retained in the regression suite; the 57-test exact-head push and PR suites pass. Real filesystem/power-loss behavior on hardware remains NOT VERIFIED. |
+| 6 | There is no duplicate-reward path in EconomyManager tests. | **PASS in automated tests.** The 9 EconomyManager tests cover transaction idempotency and duplicate rejection; successful IDs are retained in the 1,024-entry FIFO window. Physical-device persistence under abrupt power loss remains NOT VERIFIED. |
+| 7 | Tracked-code searches for `SAYANJALI` and `NEXUS` return zero hits. | **PASS for scanned tracked source files.** 23 source/test code files at this head were read and scanned; both terms returned zero hits in those files. GitHub code-search API also returned zero items for each term, but marked the search incomplete, so the source-file scan is the conclusive scope of this check. |
+| 8 | Android debug APK builds in CI. | **PASS.** Exact-head Android debug APK workflow [49333634854](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49333634854), workflow attempt 2, passed Gradle APK export, debug AAB output verification and artifact upload. Artifact ID `16780802793`. |
+| 9 | Required docs and CONTINUITY are updated with SHAs and run URLs. | **PASS after this addendum commit.** This entry records the exact head, CI URLs, retry diagnostics, artifact and acceptance matrix. |
+| 10 | PR is opened with its commit list; merge only after green CI using a regular merge commit. | **PR/commit-list PASS; MERGE PENDING OWNER REVIEW.** PR #12 is open with its implementation commit list. Exact-head required checks are green. It remains unmerged; no merge is performed by this closeout. Any future merge requires explicit owner authorization and must use a regular merge commit, not squash or rebase. |
+
+### Device-dependent NOT VERIFIED items
+
+No physical-device test is claimed. The following require owner-run validation on a named device, Android version and date before they can be marked passed:
+
+- Actual settings UI interaction and persistence across a real app/process restart.
+- Haptic motor behavior.
+- Actual Music/SFX audible routing and mute/volume behavior on hardware.
+- Graphics profile performance, frame pacing, thermal behavior and low-end-device suitability; D-011 remains provisional until Phase 11 profiling.
+- Safe-area/cutout rendering and confirmation that touch targets are at least 48 dp on supported device layouts.
+- Visual accessibility of text scaling, colour-blind symbols and reduced-motion transitions.
+- Android hardware Back/quit confirmation, suspend/resume and OS process termination/recovery.
+- Storage/backup recovery under real filesystem failure or power-loss conditions.
+
+### D-011 status and scope boundary
+
+D-011 remains **provisional**. Low (0.67 scale / MSAA off), Medium (0.85 / MSAA 2x), and High (1.0 / MSAA 4x) are implementation mappings only; no device-performance certification is claimed. Re-evaluate in Phase 11 with representative Android profiling. No Phase 3 work is started or authorized by this closeout.
