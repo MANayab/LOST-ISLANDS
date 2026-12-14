@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "revision": 9,
+  "checksum": "__GENERATED_BY_PHASE1_CHECKSUM_ROUTINE__",
+  "data": {
+    "heartlight": 17,
+    "inventory": ["mossling", "sunpetal"],
+    "progress": {
+      "verdant": 2
+    }
+  }
+}

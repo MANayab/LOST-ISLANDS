@@ -70,3 +70,29 @@ func test_economy_rejects_negative_balance() -> void:
 func test_null_services_are_default_adapters() -> void:
 	assert_bool(GameManager.ad_service is NullAdService).is_true()
 	assert_bool(GameManager.billing_service is NullBillingService).is_true()
+
+func test_save_schema_defaults_and_validation() -> void:
+	var defaults := SaveSchema.default_data()
+	assert_bool(SaveSchema.validate_data(defaults)).is_true()
+	assert_array(defaults.economy.applied_transaction_ids).is_empty()
+
+func test_save_schema_rejects_malformed_sections() -> void:
+	var malformed := SaveSchema.default_data()
+	malformed.economy.applied_transaction_ids = "not-an-array"
+	assert_bool(SaveSchema.validate_data(malformed)).is_false()
+	malformed = SaveSchema.default_data()
+	malformed.profile.play_time = -1
+	assert_bool(SaveSchema.validate_data(malformed)).is_false()
+
+func test_phase1_fixture_migrates_without_losing_original_player_data() -> void:
+	var fixture_text := FileAccess.get_file_as_string("res://tests/fixtures/phase1_save_v1.json")
+	var fixture_value = JSON.parse_string(fixture_text)
+	assert_bool(typeof(fixture_value) == TYPE_DICTIONARY).is_true()
+	var fixture: Dictionary = fixture_value
+	fixture["checksum"] = SaveManager._checksum(1, int(fixture.revision), fixture.data)
+	var migrated := SaveSchema.migrate_payload(fixture)
+	assert_int(int(migrated.schema_version)).is_equal(2)
+	assert_bool(SaveSchema.validate_data(migrated.data)).is_true()
+	assert_int(int(migrated.data.economy.balances.heartlight)).is_equal(17)
+	assert_array(migrated.data.legacy_phase1.inventory).contains("mossling")
+	assert_int(int(migrated.data.legacy_phase1.progress.verdant)).is_equal(2)
