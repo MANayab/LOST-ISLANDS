@@ -1,0 +1,53 @@
+# Technical Architecture — Phase 1 baseline
+
+## Runtime stack
+
+- Godot Engine 4.8 stable.
+- GDScript, Godot scenes and resources.
+- Mobile renderer selected as the initial renderer; performance suitability is not yet measured.
+- Android export uses Gradle. Target API 36; minimum API 24.
+- OpenJDK 17; Android SDK command-line tools, platform-tools, build-tools 36.1.0, platform android-36, NDK 29.0.14206865 and CMake 3.22.1.
+- GdUnit4 source pinned as a Git submodule in `addons/gdUnit4`.
+
+Exact source URLs and access dates are in [DECISIONS.md](DECISIONS.md).
+
+## Startup and navigation
+
+`project.godot` launches `scenes/boot/Boot.tscn`. The boot script loads settings and the local profile, then asks SceneManager to open the main menu. SceneManager owns scene transitions and handles Android Back by returning to the main menu or exiting from the menu.
+
+GameManager, SceneManager, SettingsManager and SaveManager are currently separate autoload instances using a shared thin script with instance-specific state. This is a Phase 1 compact foundation, not the final modular architecture; review and split responsibilities during Phase 2.
+
+## Persistence
+
+SaveManager stores JSON in `user://save.json` using an envelope:
+
+- `schema_version`
+- `revision`
+- `checksum`
+- `data`
+
+Writes stage a temporary file and promote it by rename, retaining the prior main save as `user://save.bak`. Loading validates envelope shape, schema and checksum; it preserves an invalid main file before trying the backup. If both are invalid, it returns a fresh in-memory profile without destroying the corrupt files. Ordered migration currently includes a v0-to-v1 migration stub and test case.
+
+The SHA-256 checksum detects accidental corruption only. It is not encryption, authentication or tamper protection.
+
+Settings are persisted independently in `user://settings.cfg`: master/music/SFX volumes, Low/Medium/High graphics profile and reduced-motion preference.
+
+## Economy
+
+EconomyManager exposes `apply_transaction(transaction_id, deltas)`. It rejects empty or previously applied IDs and preflights all deltas to prevent any balance from becoming negative. The Phase 1 implementation is an in-memory foundation; durable transaction history and integration with progression are TO BE DEFINED in Phase 2 or the relevant economy phase.
+
+## External services
+
+AdService and BillingService interfaces have NullAdService and NullBillingService development/offline adapters. They never show an ad, start a purchase or grant a reward. No real SDK or network integration is included.
+
+## Repository layout
+
+Only directories containing tracked files are created. Puzzle, island, creature, quest, data, asset and integration-test directories are intentionally absent until approved work adds real content. See the actual repository tree for the authoritative structure.
+
+## Security and privacy
+
+The public repository must contain no secrets, signing material or private data. No backend, analytics provider, ad SDK or billing SDK is integrated in Phase 1. The package ID is a placeholder pending owner confirmation; it becomes permanent after the first Play upload.
+
+## Future architecture
+
+Navigation expansion, domain boundaries, full save contracts, content loading, economy persistence and settings UI refinement are TO BE DEFINED and implemented in Phase 2 or later—not in this Phase 1 scope.

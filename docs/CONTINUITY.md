@@ -1,0 +1,109 @@
+# Continuity — LOST ISLANDS: THE AWAKENING
+
+## Project identity
+- Title: LOST ISLANDS: THE AWAKENING
+- Studio: SAYANJALI GAMES
+- Repository: https://github.com/MANayab/LOST-ISLANDS
+- Default branch: main
+- Active branch: feature/phase1-foundation
+
+## Business objective
+Create sustainable Google Play revenue from an original Android game using free/open-source development tools. The only planned mandatory cost is Play Console registration. No paid engine, asset, API, backend or subscription is approved.
+
+## Approved concept
+Hybrid 2D+3D adventure/puzzle/world-restoration game. Five islands: Verdant Haven, Whispering Woods, Frostfall Peaks, Ember Kingdom and Celestial Crown; v1.0 ships two. Companion Lumi is a Heartlight spirit. Energy is Heartlight. Central event is The Great Silence. Approved systems: original match-and-connect puzzles, 3D island restoration, creature collection, exploration, story, daily challenges, rewarded ads and optional purchases, offline-first. No forced ads or pay-to-win. Original IP only.
+
+## Technical stack and verified versions
+- Godot Engine 4.8 stable (official release 2026-12-10); selected, project-specific runtime/build NOT VERIFIED.
+- Mobile renderer selected; performance NOT VERIFIED.
+- Android target API 36, minimum API 24 in export preset; actual APK export NOT VERIFIED.
+- Android toolchain baseline from Godot 4.8 docs: OpenJDK 17, command-line tools latest, platform-tools, build-tools 36.1.0, android-36, NDK 29.0.14206865, CMake 3.22.1.
+- GdUnit4 v7.0.0 development line pinned at upstream commit 74af94006ed0adb2acc199031469f0b76801c851; MIT. Actual test compatibility NOT VERIFIED.
+- GDScript, Godot scenes, JSON save envelope, ConfigFile settings.
+- Current Play requirements researched 2026-12-14: target API 36+ and Billing Library 8+ for new submissions/updates.
+
+## Repository structure
+- `project.godot`, `export_presets.cfg`, `.gitignore`, `.gitattributes`, `.gitmodules`
+- `scenes/boot/Boot.tscn`, `scenes/ui/main_menu.tscn`
+- `scripts/core/boot.gd`
+- `scripts/managers/foundation_autoload.gd` (separate named autoload instances share this thin script)
+- `scripts/ui/main_menu.gd`
+- `scripts/services/service_adapters.gd`
+- `scripts/economy/economy_manager.gd`
+- `tests/unit/test_foundation.gd`
+- `addons/gdUnit4` (pinned Git submodule)
+- `.github/workflows/ci.yml`, `.github/workflows/android-debug.yml`
+- `docs/` project baseline documents
+- Empty target directories are intentionally not committed. Puzzle, islands, creatures, quests, assets and integration-test folders will be added only when real approved files exist.
+
+## Current phase
+**Phase 1 — GitHub repository foundation and Godot project setup. INCOMPLETE pending actual validation.** Do not start Phase 2+ gameplay implementation.
+
+## Completed work with evidence
+Repository inspection:
+- main HEAD at start: `a00934c8328a6efec94e1abe5f0e3f58a9f4c440`.
+- Original README was read verbatim: `# LOST-ISLANDS\nTHE AWAKENING\n`.
+- Original commit/history preserved; feature branch created from main.
+
+Implementation commits on feature branch:
+- `1dfeb2844dc2f37108aa9be855e487bf80456852` — foundation, scenes/scripts, save/settings/economy, GdUnit4 submodule and workflows.
+- `bac6a3c11dd87554c0327e3869224bec39809ddf` — rotate existing backup before replacing save file.
+- `04dc8fd006e58dd91162ee77fe3a0abb720db3d5` — invoke GdUnit4 shell runner correctly in CI.
+
+These SHAs evidence GitHub commits only. They do not prove engine import, test pass or Android export. No CI run URL or result has yet been confirmed.
+
+## Work in progress
+- Complete documentation baseline and decision records.
+- Verify project import and startup with Godot 4.8.
+- Execute GdUnit4 suite and correct any failures.
+- Verify Android debug APK workflow and capture artifact/run URL.
+- Open PR after validation; use regular merge commit only when CI is green.
+
+## Remaining tasks
+1. Validate the GdUnit4 submodule checkout and test runner in GitHub Actions.
+2. Validate headless import and menu startup.
+3. Validate the Android Gradle debug APK workflow.
+4. Fix any real failures, update this continuity record with evidence.
+5. Open a PR to main with commit list, run links, tests and limitations.
+6. Merge only if CI is green; then Phase 2 may begin.
+
+## Known bugs and limitations
+- No Godot executable was available to this implementation session; scripts/scenes have not been parsed or run.
+- Save backup rotation and recovery are code-reviewed only, not executed.
+- The shared autoload script is a compact Phase 1 arrangement; review modularization in Phase 2.
+- The graphics profile and reduced-motion setting are persisted, but do not yet alter rendering or animation.
+- Safe-area behavior uses non-edge-to-edge system UI plus content margins; notch/cutout behavior is NOT VERIFIED on a device.
+- Null ad/billing adapters intentionally do not provide real integrations.
+- Economy transaction history is in-memory only.
+- No puzzle, island, creature, quest or gameplay demo feature has been created.
+
+## Test results
+- Seven GdUnit4 test cases are authored: save/load round-trip; corrupt-main backup fallback; both-corrupt fresh profile/preservation; v0-to-v1 migration; settings persistence; economy idempotency; negative-balance rejection.
+- Test command: `GODOT_BIN=/path/to/godot ./addons/gdUnit4/runtest.sh -a tests/unit -rd artifacts`.
+- Actual pass/fail counts: NOT VERIFIED (not run).
+- Headless import: NOT VERIFIED.
+- Android debug APK export: NOT VERIFIED.
+- Physical device test: NOT RUN / NOT VERIFIED.
+
+## Architecture decisions
+See [DECISIONS.md](DECISIONS.md): D-001 engine; D-002 test framework; D-003 renderer; D-004 package ID; D-005 licence; D-006 save format. Package placeholder is `com.sayanjaligames.lostislands`, pending owner confirmation and permanent after first Play upload. No project LICENSE file is added; all rights reserved.
+
+## Risks
+- Godot 4.8 is newly released; actual Gradle export must be demonstrated.
+- GdUnit4's published compatibility list reaches 4.8.dev7; CI must confirm stable 4.8.
+- Android SDK installation and debug export may expose template/preset issues.
+- Performance cannot be judged without representative-device profiling.
+- No project licence has been granted; external contributions are not authorized.
+- The repository is public: every committed file is world-readable. No credentials or private data may be committed.
+
+## NEXT EXACT TASK
+Run the feature branch's GitHub Actions CI and Android debug workflow, capture run URLs and actual output, and fix any failures without changing the approved engine, concept or roadmap. Do not begin Phase 2 until Phase 1 acceptance is evidenced.
+
+## Instructions for the next session
+1. Fetch latest `main` and `feature/phase1-foundation`; do not assume branch heads from this note remain current.
+2. Inspect workflow run status for the latest feature-branch SHA before editing.
+3. If tests fail, reproduce with Godot 4.8 stable and pinned GdUnit4 submodule; report exact failure output.
+4. Do not claim a test, import, APK export or device test passed without evidence.
+5. Keep changes on a focused feature branch and open a PR to main.
+6. Do not add a project licence, paid service, real ad/billing SDK, secret, keystore or Phase 2+ gameplay.
+7. After Phase 1 CI and acceptance are green and the PR is merged, the next roadmap phase is Phase 2: Game architecture, navigation, save system and settings.
