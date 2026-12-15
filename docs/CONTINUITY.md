@@ -370,3 +370,14 @@ D-011 remains **provisional**. Low (0.67 scale / MSAA off), Medium (0.85 / MSAA 
 
 ### NEXT EXACT TASK
 Owner review of draft PR #13 at its final documentation-head SHA after all three exact-head CI checks pass. Do not merge. After owner review/acceptance, Phase 3B may begin under a separate owner instruction.
+
+
+## Phase 3A owner review follow-up (2026-12-16)
+
+- Owner requested code-level evidence for generator seed count, special clear-area positions, malformed-level cases, shuffle, move-limit and star thresholds, full cascade-event determinism, and sample-level winnability.
+- Coverage gaps were closed with four new GdUnit4 test functions in `tests/unit/test_puzzle_core.gd`: `test_burst_bloom_and_prism_clear_areas_at_corner_edge_and_center`, `test_level_validator_rejects_individual_malformed_data_cases`, `test_star_thresholds_award_one_two_and_three_stars_at_exact_boundaries`, and `test_sample_levels_validate_and_winnability_boundary_is_explicit`.
+- The 1,000-seed test is `test_generator_invariants_across_one_thousand_seeds`; it covers seeds 0–999. Cascade determinism is `test_cascade_events_are_deterministic_for_same_seed_and_input`, which compares the complete event arrays.
+- All five JSON fixtures validate and generate a board with a valid opening chain. Level 001 is completed by the new deterministic test within its move limit. Levels 002–005 intentionally contain Phase 3C objective types and therefore cannot be reported complete by the Phase 3A engine; the test explicitly verifies that boundary. They are fixtures, not currently completable playable levels.
+- Exact test head `efc39288299483361633a6c43822def36051d996`: push Godot [49677487808](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49677487808) success; PR Godot [49677500209](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49677500209) success; PR Android [49677500182](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49677500182) success; artifact `16945290058`.
+- GdUnit4 total: 24 puzzle-core tests + 57 retained tests = 81/81, zero errors, failures, flaky, skipped or orphans. Identity scan: 66 tracked files, zero hits. Static dependency check: six puzzle scripts, no Node/SceneTree dependencies. Standalone MainLoop probe passed.
+- PR remains unmerged. Phase 3B has not started.

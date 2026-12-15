@@ -133,28 +133,28 @@ Run these checks on an actual Android phone using the PR #12 build. Do not mark 
 
 ## Phase 3A pure puzzle core acceptance matrix
 
-Exact implementation head: `1c981b82f03200fcc376321b89f8292f00fe5a8d`.
+Exact implementation head: `efc39288299483361633a6c43822def36051d996`.
 
 | Module | GdUnit4 test functions | Verified behavior |
 |---|---:|---|
 | PuzzleGrid | 2 | 6–9 bounds, row-major indexing, diagonal neighbor lookup, independent deep clone. |
 | ChainValidator | 2 | Diagonal valid chain; non-adjacent, mixed-type, reused, too-short and out-of-bounds rejection. |
-| PuzzleGenerator / PuzzleRng | 2 | 1,000 seeds each produce valid dimensions, no initial horizontal/vertical 3+ line and at least one connected chain; same seed yields same cells. |
-| LevelDataValidator | 2 | Malformed level rejection, all six objective type/status entries, and all five JSON sample fixtures. |
-| PuzzleEngine | 7 | Load/run without scene attachment, special thresholds, energy/move/star scoring, deterministic event list, shuffle/refill, deferred-objective completion guard, preservation/activation of existing endpoint Spark. |
-| Special clear rules | 5 | Burst row/column, Bloom type-wide clear, Prism center/corner/edge bounds, Spark single-cell behavior and combined edge/corner regression. |
-| **New Phase 3A total** | **20** | **All passed.** |
+| PuzzleGenerator / PuzzleRng | 2 | 1,000 distinct seeds (0–999) each produce valid dimensions, no initial horizontal/vertical 3+ line and at least one connected chain; same seed yields same cells. |
+| LevelDataValidator | 3 | Individual malformed-field rejection, all six objective type/status entries, and all five JSON sample fixtures. |
+| PuzzleEngine | 9 | Load/run without scene attachment, special thresholds, energy/move/star scoring and exact 1/2/3-star boundaries, full event-list determinism, shuffle/refill, deferred-objective completion guard, sample 001 completion by valid moves, sample 002–005 deferred-objective completion block, and preservation/activation of existing endpoint Spark. |
+| Special clear rules | 6 | Burst row/column, Bloom type-wide clear, Prism center/corner/edge bounds, Spark single-cell behavior, combined edge/corner regression, and exact corner/edge/centre clear sets for Burst, Bloom and Prism. |
+| **New Phase 3A total** | **24** | **All passed.** |
 | Existing Phase 2 regression | 57 | All prior tests retained and passed. |
-| **Combined total** | **77** | **0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans.** |
+| **Combined total** | **81** | **0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans.** |
 
 No coverage percentage is claimed.
 
 ### CI evidence on exact head
 
-- Push Godot CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49674884250
-- PR Godot CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49674894164
-- PR Android debug APK: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49674894080
-- Android debug APK artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49674894080/artifacts/16943131990
+- Push Godot CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49677487808
+- PR Godot CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49677500209
+- PR Android debug APK: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49677500182
+- Android debug APK artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49677500182/artifacts/16945290058
 - Identity scan in push and PR Godot logs: 66 tracked files, zero hits.
 - Pure-engine static dependency check: 6 tracked puzzle GDScript files scanned, no Node/SceneTree dependency.
 - Standalone MainLoop probe: passed; output confirms PuzzleEngine and PuzzleGrid load and run without a SceneTree.
@@ -166,3 +166,28 @@ No coverage percentage is claimed.
 - Phase 3B rendering, animation and UI are not implemented.
 - Phase 3C progression/reward integration is not implemented. The engine grants no rewards.
 - Physical-device gameplay, touch/drag feel, frame pacing, balance, accessibility and Android lifecycle behavior are NOT VERIFIED. No device test is claimed.
+
+
+### Owner review follow-up — coverage gaps closed
+
+Exact head before this documentation refresh: `efc39288299483361633a6c43822def36051d996`.
+
+Additional test functions in `tests/unit/test_puzzle_core.gd`:
+- `test_burst_bloom_and_prism_clear_areas_at_corner_edge_and_center`: exact clear sets for Burst row and column, Bloom type-wide clears, and Prism areas at corner, edge and centre.
+- `test_level_validator_rejects_individual_malformed_data_cases`: non-object input; empty ID; unsupported schema; invalid row/column/tile-type ranges; negative seed; zero move limit; wrong-length, nonascending and noninteger star thresholds; empty/non-array/non-object objectives; unknown objective; invalid target/status; non-array and out-of-range Spark indices.
+- `test_star_thresholds_award_one_two_and_three_stars_at_exact_boundaries`: below and exact boundaries for all three star tiers.
+- `test_sample_levels_validate_and_winnability_boundary_is_explicit`: validates all five fixtures and confirms each starts with a valid chain. Level 001 reaches its collect-energy target within its move limit using accepted chains. Levels 002–005 are intentionally **not winnable in Phase 3A** because they include objectives explicitly deferred to Phase 3C; the test verifies the engine does not report them complete even after collect-energy progress reaches its target.
+
+The existing `test_generator_invariants_across_one_thousand_seeds` still exercises exactly 1,000 distinct seeds. The existing `test_cascade_events_are_deterministic_for_same_seed_and_input` compares the complete event arrays.
+
+Exact-head CI:
+- Push Godot: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49677487808
+- PR Godot: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49677500209
+- PR Android debug APK: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49677500182
+- Android debug artifact ID: `16945290058`
+- GdUnit4: 24 puzzle-core tests + 57 existing tests = 81/81; zero errors, failures, flaky, skipped or orphaned.
+- Identity scan: 66 tracked files; zero hits.
+- Static dependency check: 6 puzzle scripts; no Node/SceneTree dependencies.
+- Standalone MainLoop probe passed without a SceneTree.
+
+No device testing is claimed. Phase 3B and Phase 3C remain out of scope for this PR.
