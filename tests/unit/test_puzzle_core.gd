@@ -168,3 +168,111 @@ func test_special_clear_rules_cover_edge_and_corner_positions() -> void:
 	assert_int(engine.special_clear_indices(3).size()).is_equal(6)
 	engine.grid.set_tile(5, {"id": 6, "kind": 0, "special": PuzzleGrid.SPECIAL_SPARK, "energy_value": 5})
 	assert_int(engine.special_clear_indices(5).size()).is_equal(1)
+
+
+func _first_three_chain(grid: PuzzleGrid) -> Array:
+	for first in range(grid.cells.size()):
+		var first_tile := grid.get_tile(first)
+		if first_tile.is_empty():
+			continue
+		for second in grid.neighbors8(first):
+			var second_tile := grid.get_tile(second)
+			if second_tile.is_empty() or int(second_tile.kind) != int(first_tile.kind):
+				continue
+			for third in grid.neighbors8(second):
+				if third == first or third == second:
+					continue
+				var third_tile := grid.get_tile(third)
+				if not third_tile.is_empty() and int(third_tile.kind) == int(first_tile.kind):
+					return [first, second, third]
+	return []
+
+func test_burst_bloom_and_prism_clear_areas_at_corner_edge_and_center() -> void:
+	var engine := _engine()
+	var positions := [0, 3, 14] # top-left corner, top-edge interior, board centre
+	var expected_rows := [[0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5], [12, 13, 14, 15, 16, 17]]
+	var expected_columns := [[0, 6, 12, 18, 24, 30], [3, 9, 15, 21, 27, 33], [2, 8, 14, 20, 26, 32]]
+	for i in range(positions.size()):
+		var index: int = positions[i]
+		engine.grid.set_tile(index, {"id": index + 1, "kind": 0, "special": PuzzleGrid.SPECIAL_BURST, "orientation": "row"})
+		assert_bool(engine.special_clear_indices(index) == expected_rows[i]).is_true()
+		engine.grid.set_tile(index, {"id": index + 1, "kind": 0, "special": PuzzleGrid.SPECIAL_BURST, "orientation": "column"})
+		assert_bool(engine.special_clear_indices(index) == expected_columns[i]).is_true()
+	var expected_bloom: Array[int] = []
+	for index in range(36):
+		engine.grid.set_tile(index, {"id": index + 1, "kind": index % 2, "special": PuzzleGrid.SPECIAL_NONE})
+		if index % 2 == 0:
+			expected_bloom.append(index)
+	for index in positions:
+		engine.grid.set_tile(index, {"id": index + 1, "kind": 0, "special": PuzzleGrid.SPECIAL_BLOOM})
+		assert_bool(engine.special_clear_indices(index) == expected_bloom).is_true()
+	var expected_prism := [[0, 1, 6, 7], [2, 3, 4, 8, 9, 10], [7, 8, 9, 13, 14, 15, 19, 20, 21]]
+	for i in range(positions.size()):
+		var index: int = positions[i]
+		engine.grid.set_tile(index, {"id": index + 1, "kind": 0, "special": PuzzleGrid.SPECIAL_PRISM})
+		assert_bool(engine.special_clear_indices(index) == expected_prism[i]).is_true()
+
+func test_level_validator_rejects_individual_malformed_data_cases() -> void:
+	assert_bool(LevelDataValidator.validate(null).valid).is_false()
+	var invalid_levels: Array[Dictionary] = [
+		_level({"id": ""}),
+		_level({"schema_version": 2}),
+		_level({"rows": 5}),
+		_level({"columns": 10}),
+		_level({"tile_types": 5}),
+		_level({"seed": -1}),
+		_level({"move_limit": 0}),
+		_level({"star_thresholds": [1, 2]}),
+		_level({"star_thresholds": [1, 1, 2]}),
+		_level({"star_thresholds": [1, 2, "3"]}),
+		_level({"objectives": []}),
+		_level({"objectives": "collect_energy"}),
+		_level({"objectives": [42]}),
+		_level({"objectives": [{"type": "unknown", "target": 1, "logic_status": "implemented"}]}),
+		_level({"objectives": [{"type": "collect_energy", "target": 0, "logic_status": "implemented"}]}),
+		_level({"objectives": [{"type": "collect_energy", "target": 1, "logic_status": "logic in Phase 3C"}]}),
+		_level({"spark_indices": "7"})
+	]
+	for invalid_level in invalid_levels:
+		assert_bool(LevelDataValidator.validate(invalid_level).valid).is_false()
+	var out_of_range_spark := _level({"spark_indices": [36]})
+	assert_bool(LevelDataValidator.validate(out_of_range_spark).valid).is_false()
+
+func test_star_thresholds_award_one_two_and_three_stars_at_exact_boundaries() -> void:
+	var engine := _engine({"star_thresholds": [100, 200, 300]})
+	engine.score = 99
+	assert_int(engine.stars_for_score()).is_equal(0)
+	engine.score = 100
+	assert_int(engine.stars_for_score()).is_equal(1)
+	engine.score = 199
+	assert_int(engine.stars_for_score()).is_equal(1)
+	engine.score = 200
+	assert_int(engine.stars_for_score()).is_equal(2)
+	engine.score = 299
+	assert_int(engine.stars_for_score()).is_equal(2)
+	engine.score = 300
+	assert_int(engine.stars_for_score()).is_equal(3)
+
+func test_sample_levels_validate_and_winnability_boundary_is_explicit() -> void:
+	var level_one: Dictionary = {}
+	for number in range(1, 6):
+		var path := "res://data/levels/level_%03d.json" % number
+		var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		assert_bool(LevelDataValidator.validate(parsed).valid).is_true()
+		var engine := PuzzleEngine.new(parsed)
+		assert_bool(engine.is_ready()).is_true()
+		assert_bool(PuzzleGenerator.has_valid_chain(engine.grid)).is_true()
+		if number == 1:
+			level_one = parsed
+		else:
+			# These fixtures intentionally include Phase 3C objectives and cannot
+			# be completed by the Phase 3A engine.
+			engine.objective_progress["collect_energy"] = int(parsed.objectives[0].target)
+			assert_bool(engine.objectives_complete()).is_false()
+	var playable := PuzzleEngine.new(level_one)
+	var target := int(level_one.objectives[0].target)
+	while int(playable.objective_progress.get("collect_energy", 0)) < target and playable.moves_remaining() > 0:
+		var chain := _first_three_chain(playable.grid)
+		assert_int(chain.size()).is_equal(3)
+		assert_bool(playable.submit_chain(chain).accepted).is_true()
+	assert_bool(playable.objectives_complete()).is_true()
