@@ -209,7 +209,10 @@ func test_burst_bloom_and_prism_clear_areas_at_corner_edge_and_center() -> void:
 	expected_bloom.sort()
 	for index in positions:
 		engine.grid.set_tile(index, {"id": index + 1, "kind": 0, "special": PuzzleGrid.SPECIAL_BLOOM})
-		assert_bool(engine.special_clear_indices(index) == expected_bloom).is_true()
+		var actual_bloom := engine.special_clear_indices(index)
+		assert_int(actual_bloom.size()).is_equal(expected_bloom.size())
+		for expected_index in expected_bloom:
+			assert_bool(actual_bloom.has(expected_index)).is_true()
 	var expected_prism := [[0, 1, 6, 7], [2, 3, 4, 8, 9, 10], [7, 8, 9, 13, 14, 15, 19, 20, 21]]
 	for i in range(positions.size()):
 		var index: int = positions[i]
