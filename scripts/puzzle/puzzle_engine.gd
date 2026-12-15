@@ -35,7 +35,9 @@ func stars_for_score() -> int:
 	return 0
 func objectives_complete() -> bool:
 	for objective in level_data.get("objectives", []):
-		if str(objective.type) == "collect_energy" and int(objective_progress.get("collect_energy", 0)) < int(objective.target):
+		if str(objective.type) != "collect_energy":
+			return false
+		if int(objective_progress.get("collect_energy", 0)) < int(objective.target):
 			return false
 	return true
 func submit_chain(chain: Array) -> Dictionary:
@@ -52,6 +54,9 @@ func submit_chain(chain: Array) -> Dictionary:
 	score += chain.size() * 10
 	var special := _special_for_length(chain.size())
 	var anchor := int(chain[chain.size() - 1])
+	# An authored special at the chain endpoint keeps its identity and effect.
+	if special != PuzzleGrid.SPECIAL_NONE and int(grid.get_tile(anchor).get("special", 0)) != PuzzleGrid.SPECIAL_NONE:
+		special = PuzzleGrid.SPECIAL_NONE
 	var activated: Array[int] = []
 	var clear_list: Array[int] = []
 	for index in chain:

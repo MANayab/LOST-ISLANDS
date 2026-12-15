@@ -14,7 +14,7 @@ static func validate(data: Variant) -> Dictionary:
 		errors.append("rows_out_of_range")
 	if not _int_range(level.get("columns"), 6, 9):
 		errors.append("columns_out_of_range")
-	if not _int_range(level.get("tile_types"), 4, 8):
+	if not _int_range(level.get("tile_types"), 6, 8):
 		errors.append("tile_types_out_of_range")
 	if not _int_range(level.get("seed"), 0, 2147483647):
 		errors.append("seed_invalid")

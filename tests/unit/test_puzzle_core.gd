@@ -130,3 +130,41 @@ func test_shuffle_restores_valid_chain_and_refill_leaves_full_grid() -> void:
 	assert_bool(engine.submit_chain([0, 1, 7]).accepted).is_true()
 	for index in range(36):
 		assert_bool(engine.grid.is_empty(index)).is_false()
+
+func test_deferred_objectives_are_not_reported_complete() -> void:
+	var engine := _engine({"objectives": [
+		{"type": "collect_energy", "target": 1, "logic_status": "implemented"},
+		{"type": "break_crystals", "target": 1, "logic_status": "logic in Phase 3C"}
+	]})
+	engine.objective_progress.collect_energy = 99
+	assert_bool(engine.objectives_complete()).is_false()
+
+func test_existing_spark_at_chain_endpoint_is_not_overwritten_by_new_special() -> void:
+	var engine := _engine()
+	var kind := int(engine.grid.get_tile(0).kind)
+	for index in [0, 1, 7, 8]:
+		engine.grid.set_tile(index, {"id": index + 1, "kind": kind, "special": 0, "energy_value": 1})
+	engine.grid.set_tile(8, {"id": 9, "kind": kind, "special": PuzzleGrid.SPECIAL_SPARK, "energy_value": 5})
+	var result := engine.submit_chain([0, 1, 7, 8])
+	assert_bool(result.accepted).is_true()
+	var created := false
+	var triggered_spark := false
+	for event in result.events:
+		if event.type == "special_created":
+			created = true
+		if event.type == "special_triggered" and int(event.data.special) == PuzzleGrid.SPECIAL_SPARK:
+			triggered_spark = true
+	assert_bool(created).is_false()
+	assert_bool(triggered_spark).is_true()
+	assert_bool(int(engine.objective_progress.collect_energy) >= 8).is_true()
+
+func test_special_clear_rules_cover_edge_and_corner_positions() -> void:
+	var engine := _engine()
+	engine.grid.set_tile(3, {"id": 4, "kind": 0, "special": PuzzleGrid.SPECIAL_BURST, "orientation": "row"})
+	assert_int(engine.special_clear_indices(3).size()).is_equal(6)
+	engine.grid.set_tile(18, {"id": 19, "kind": 0, "special": PuzzleGrid.SPECIAL_BURST, "orientation": "column"})
+	assert_int(engine.special_clear_indices(18).size()).is_equal(6)
+	engine.grid.set_tile(3, {"id": 4, "kind": 0, "special": PuzzleGrid.SPECIAL_PRISM})
+	assert_int(engine.special_clear_indices(3).size()).is_equal(6)
+	engine.grid.set_tile(5, {"id": 6, "kind": 0, "special": PuzzleGrid.SPECIAL_SPARK, "energy_value": 5})
+	assert_int(engine.special_clear_indices(5).size()).is_equal(1)

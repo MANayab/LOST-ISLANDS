@@ -2,7 +2,7 @@ class_name PuzzleGenerator
 extends RefCounted
 static func generate(rows: int, columns: int, tile_types: int, seed_value: int, spark_indices: Array = []) -> PuzzleGrid:
 	var grid := PuzzleGrid.new(rows, columns)
-	if not grid.is_valid() or tile_types < 4 or tile_types > 8:
+	if not grid.is_valid() or tile_types < 6 or tile_types > 8:
 		return PuzzleGrid.new(0, 0)
 	var rng := PuzzleRng.new(seed_value)
 	var anchor_kind := rng.next_int(tile_types)
