@@ -129,3 +129,40 @@ Run these checks on an actual Android phone using the PR #12 build. Do not mark 
 - [ ] Confirm touch targets are comfortable and practical to tap throughout the screens.
 
 **Owner result record:** NOT RECORDED — awaiting owner report with phone model, Android version, date, and pass/fail notes for each item. Until then, all checklist items remain NOT VERIFIED.
+
+
+## Phase 3A pure puzzle core acceptance matrix
+
+Exact implementation head: `1c981b82f03200fcc376321b89f8292f00fe5a8d`.
+
+| Module | GdUnit4 test functions | Verified behavior |
+|---|---:|---|
+| PuzzleGrid | 2 | 6–9 bounds, row-major indexing, diagonal neighbor lookup, independent deep clone. |
+| ChainValidator | 2 | Diagonal valid chain; non-adjacent, mixed-type, reused, too-short and out-of-bounds rejection. |
+| PuzzleGenerator / PuzzleRng | 2 | 1,000 seeds each produce valid dimensions, no initial horizontal/vertical 3+ line and at least one connected chain; same seed yields same cells. |
+| LevelDataValidator | 2 | Malformed level rejection, all six objective type/status entries, and all five JSON sample fixtures. |
+| PuzzleEngine | 7 | Load/run without scene attachment, special thresholds, energy/move/star scoring, deterministic event list, shuffle/refill, deferred-objective completion guard, preservation/activation of existing endpoint Spark. |
+| Special clear rules | 5 | Burst row/column, Bloom type-wide clear, Prism center/corner/edge bounds, Spark single-cell behavior and combined edge/corner regression. |
+| **New Phase 3A total** | **20** | **All passed.** |
+| Existing Phase 2 regression | 57 | All prior tests retained and passed. |
+| **Combined total** | **77** | **0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans.** |
+
+No coverage percentage is claimed.
+
+### CI evidence on exact head
+
+- Push Godot CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49674884250
+- PR Godot CI: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49674894164
+- PR Android debug APK: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49674894080
+- Android debug APK artifact: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49674894080/artifacts/16943131990
+- Identity scan in push and PR Godot logs: 66 tracked files, zero hits.
+- Pure-engine static dependency check: 6 tracked puzzle GDScript files scanned, no Node/SceneTree dependency.
+- Standalone MainLoop probe: passed; output confirms PuzzleEngine and PuzzleGrid load and run without a SceneTree.
+
+### Scope and NOT VERIFIED
+
+- Collect energy is implemented. Break crystals, clear vines, match runes, free creatures and connect water are data-only and explicitly deferred to Phase 3C.
+- Five JSON levels are schema-validated sample fixtures, not the first 20 real levels.
+- Phase 3B rendering, animation and UI are not implemented.
+- Phase 3C progression/reward integration is not implemented. The engine grants no rewards.
+- Physical-device gameplay, touch/drag feel, frame pacing, balance, accessibility and Android lifecycle behavior are NOT VERIFIED. No device test is claimed.

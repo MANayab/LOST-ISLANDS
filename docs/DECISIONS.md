@@ -147,3 +147,19 @@
   The profile is applied immediately at runtime and persisted in the existing settings.cfg settings file. The 2D UI remains at native viewport scale.
 - **Consequences:** These are provisional quality/performance trade-offs, not device-certified recommendations. Phase 11 must profile representative supported devices and may revise the mapping with evidence. No frame-rate or low-end-device performance claim is made.
 - **Schema:** No save-schema field or migration is added; settings remain in ConfigFile.
+
+
+## D-012 — Phase 3A pure puzzle engine contract
+
+- **Date:** 2026-12-16
+- **Status:** Accepted for Phase 3A; implementation and CI verified on the PR head recorded in `docs/CONTINUITY.md`.
+- **Context:** The connect-chain mechanic must be deterministic and independently testable before Phase 3B adds rendering, animation and UI. Gameplay must not grant rewards directly.
+- **Decision:** Implement the puzzle core as six GDScript `RefCounted` classes under `scripts/puzzle/`: `PuzzleRng`, `PuzzleGrid`, `ChainValidator`, `LevelDataValidator`, `PuzzleGenerator` and `PuzzleEngine`. None inherits from Node or references a scene, SceneTree, UI, rendering or animation API.
+- **Grid/generation:** Dimensions are 6–9 in each axis; tile types are 6–8. A deterministic 32-bit LCG (multiplier 1,664,525; increment 1,013,904,223; zero seed normalized to one) supplies generation, refill and shuffle values. Initial generation contains a bent same-type chain of three and no automatic horizontal/vertical run of three or more.
+- **Chain contract:** At least three unique, in-bounds, non-empty, equal-type tiles; every consecutive pair must be 8-neighbor adjacent. Diagonal adjacency is valid.
+- **Resolution contract:** 4 → Burst, 5 → Bloom, 6+ → Prism, placed at the final selected cell unless it already contains a special. Selected existing specials activate. Collateral-cleared specials do not chain-react. Spark is an authored seeded bonus tile that contributes 5 energy when selected and cleared.
+- **Event contract:** `submit_chain()` returns an ordered array of `{type, data}` events. Event kinds include `move_accepted`, `special_created`, `special_triggered`, `tile_cleared`, `objective_progress`, `gravity`, `refill`, `cascade_started`, `cascade_completed`, `cascade_limit_reached`, `shuffle`, `score_changed` and `move_limit_reached`. Events are data only; the view layer owns presentation and timing.
+- **Level contract:** JSON schema v1; validator checks dimensions, tile types, seed, move limit, three ascending star thresholds, objective types/targets/status markers and Spark indices. Five sample levels are fixtures only.
+- **Objective/reward boundary:** collect energy is the only implemented objective. The other five objective types remain explicitly deferred to Phase 3C. PuzzleEngine never grants rewards or calls EconomyManager; a later caller must use a unique transaction ID with the existing EconomyManager transaction API.
+- **No SceneTree enforcement:** `scripts/ci/puzzle_no_node_check.sh` statically scans all tracked puzzle GDScript files for Node/SceneTree dependencies. Godot CI also launches a standalone `MainLoop` probe that instantiates and uses the engine without a SceneTree. This complements, rather than replaces, the GdUnit tests.
+- **Consequences:** The engine can be tested and balanced independently. Phase 3B must consume the ordered event contract without adding presentation dependencies to these classes. Phase 3C owns the deferred objective logic, real level set and reward integration. Save schema remains v2; no migration is required.

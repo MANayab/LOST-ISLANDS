@@ -337,3 +337,36 @@ No physical-device test is claimed. The following require owner-run validation o
 ### D-011 status and scope boundary
 
 D-011 remains **provisional**. Low (0.67 scale / MSAA off), Medium (0.85 / MSAA 2x), and High (1.0 / MSAA 4x) are implementation mappings only; no device-performance certification is claimed. Re-evaluate in Phase 11 with representative Android profiling. No Phase 3 work is started or authorized by this closeout.
+
+
+## Phase 3A — pure puzzle core implementation status (2026-12-16)
+
+### Branch and PR
+- Owner accepted the Phase 3A preflight: main base is the PR #12 regular merge commit `d7d6db100c767fbf832de5c04d381d8b07767dfc`; main Godot 57/57 and Android debug APK run 49340201252 success.
+- Feature branch: `feature/phase3a-puzzle-core`, created from that exact base.
+- Draft PR #13: https://github.com/MANayab/LOST-ISLANDS/pull/13. It remains DRAFT for owner review. No merge.
+- Identity-check false-positive correction was restricted to the one owner-authorized checklist line at the then-current `docs/CONTINUITY.md:319`. No exclusions were added to the identity script; its self-exclusion remains the only exclusion.
+- Corrected identity check push run [49673720123](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49673720123) passed: 52 tracked files scanned, zero hits; 57/57 existing tests passed.
+- First Phase 3A implementation head `52820684b0cbd25646decdc1ec8611d7fc378218` passed push Godot [49674308846](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49674308846), PR Godot [49674316300](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49674316300) and PR Android [49674316392](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49674316392); 74/74 tests. Android artifact ID `16943256304`.
+- Final implementation head before this documentation closeout: `1c981b82f03200fcc376321b89f8292f00fe5a8d`. Push Godot [49674884250](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49674884250), PR Godot [49674894164](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49674894164) and PR Android [49674894080](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49674894080) all passed. Combined GdUnit4 result: 77/77, 0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans. Android artifact ID `16943131990`.
+- On final implementation head, identity logs reported 66 tracked files and zero hits. Static pure-engine check reported 6 tracked puzzle GDScript files with no Node/SceneTree dependencies. Standalone MainLoop probe passed without a SceneTree.
+
+### Phase 3A delivered scope
+- Six RefCounted classes under `scripts/puzzle/`: PuzzleRng, PuzzleGrid, ChainValidator, LevelDataValidator, PuzzleGenerator and PuzzleEngine.
+- Five sample level JSON fixtures under `data/levels/`.
+- GdUnit4 tests: PuzzleGrid 2; ChainValidator 2; Generator/RNG 2; LevelDataValidator 2; PuzzleEngine 7; special clear rules 5; total 20 new plus 57 retained Phase 2 tests = 77.
+- CI includes identity check, static no-Node dependency check and standalone MainLoop/no-SceneTree probe. Android workflow configuration was not changed.
+- D-012 records the engine contract and event list. Puzzle rules and special triggers are documented in GAME_DESIGN.md.
+- Collect energy is implemented. The five remaining objective types are accepted data entries marked `logic in Phase 3C`; they are not complete. The first 20 production levels remain Phase 3C work.
+- Engine does not grant rewards or call EconomyManager. Future reward integration must use unique EconomyManager transaction IDs.
+- Save schema remains v2. No new dependencies, secrets, paid services, rendering, animation or UI were added.
+
+### Risks and NOT VERIFIED
+- No physical-device gameplay or drag/touch validation; no device test is claimed.
+- Balance tuning, difficulty curve, accessibility and production-level content are NOT VERIFIED.
+- Phase 3B view/UI/animation integration is not implemented.
+- Phase 3C deferred objective logic, first 20 real levels and reward integration are not implemented.
+- MainLoop probe and static source scan prove the engine is not attached to a scene tree and contains no detected Node/SceneTree references; they do not replace later interactive/device validation.
+
+### NEXT EXACT TASK
+Owner review of draft PR #13 at its final documentation-head SHA after all three exact-head CI checks pass. Do not merge. After owner review/acceptance, Phase 3B may begin under a separate owner instruction.
