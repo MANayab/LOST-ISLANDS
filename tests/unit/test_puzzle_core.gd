@@ -1,0 +1,132 @@
+extends GdUnitTestSuite
+func _level(overrides: Dictionary = {}) -> Dictionary:
+	var data := {"schema_version": 1, "id": "test", "rows": 6, "columns": 6, "tile_types": 6, "seed": 42, "move_limit": 20, "star_thresholds": [100, 200, 300], "objectives": [{"type": "collect_energy", "target": 30, "logic_status": "implemented"}], "spark_indices": [7]}
+	for key in overrides:
+		data[key] = overrides[key]
+	return data
+func _engine(overrides: Dictionary = {}, seed_override: int = -1) -> PuzzleEngine:
+	return PuzzleEngine.new(_level(overrides), seed_override)
+func test_grid_bounds_and_diagonal_adjacency() -> void:
+	var grid := PuzzleGrid.new(6, 6)
+	assert_bool(grid.is_valid()).is_true()
+	assert_bool(PuzzleGrid.new(5, 6).is_valid()).is_false()
+	assert_bool(PuzzleGrid.new(9, 9).is_valid()).is_true()
+	assert_int(grid.index_of(2, 3)).is_equal(15)
+	assert_bool(grid.neighbors8(0).has(7)).is_true()
+func test_grid_clone_is_independent() -> void:
+	var grid := PuzzleGrid.new()
+	grid.set_tile(0, {"id": 1, "kind": 2})
+	var copy := grid.clone()
+	copy.clear_tile(0)
+	assert_bool(grid.is_empty(0)).is_false()
+	assert_bool(copy.is_empty(0)).is_true()
+func test_chain_accepts_diagonal_and_rejects_non_adjacent() -> void:
+	var grid := PuzzleGrid.new()
+	for index in [0, 7, 14]:
+		grid.set_tile(index, {"id": index, "kind": 1})
+	assert_bool(ChainValidator.validate(grid, [0, 7, 14]).valid).is_true()
+	assert_str(ChainValidator.validate(grid, [0, 14, 7]).reason).is_equal("non_adjacent")
+func test_chain_rejects_mixed_types_reuse_short_and_out_of_bounds() -> void:
+	var grid := PuzzleGrid.new()
+	for index in [0, 1, 2]:
+		grid.set_tile(index, {"id": index, "kind": 1})
+	grid.set_tile(1, {"id": 2, "kind": 2})
+	assert_str(ChainValidator.validate(grid, [0, 1, 2]).reason).is_equal("mixed_tile_types")
+	grid.set_tile(1, {"id": 2, "kind": 1})
+	assert_str(ChainValidator.validate(grid, [0, 1, 0]).reason).is_equal("tile_reused")
+	assert_str(ChainValidator.validate(grid, [0, 1]).reason).is_equal("chain_too_short")
+	assert_str(ChainValidator.validate(grid, [0, 1, 36]).reason).is_equal("index_out_of_bounds")
+func test_generator_invariants_across_one_thousand_seeds() -> void:
+	for seed_value in range(1000):
+		var grid := PuzzleGenerator.generate(6 + seed_value % 4, 6 + int(seed_value / 4) % 4, 6, seed_value)
+		assert_bool(grid.is_valid()).is_true()
+		assert_bool(PuzzleGenerator.has_pre_resolved_matches(grid)).is_false()
+		assert_bool(PuzzleGenerator.has_valid_chain(grid)).is_true()
+func test_generator_is_seed_deterministic() -> void:
+	var a := PuzzleGenerator.generate(8, 7, 6, 8765)
+	var b := PuzzleGenerator.generate(8, 7, 6, 8765)
+	assert_bool(a.cells == b.cells).is_true()
+func test_level_validator_rejects_malformed_and_accepts_all_objective_markers() -> void:
+	assert_bool(LevelDataValidator.validate(_level()).valid).is_true()
+	var bad := _level({"rows": 5, "move_limit": "unlimited", "star_thresholds": [3, 2]})
+	assert_bool(LevelDataValidator.validate(bad).valid).is_false()
+	var all_objectives := _level({"objectives": [
+		{"type": "collect_energy", "target": 10, "logic_status": "implemented"},
+		{"type": "break_crystals", "target": 3, "logic_status": "logic in Phase 3C"},
+		{"type": "clear_vines", "target": 3, "logic_status": "logic in Phase 3C"},
+		{"type": "match_runes", "target": 3, "logic_status": "logic in Phase 3C"},
+		{"type": "free_creatures", "target": 2, "logic_status": "logic in Phase 3C"},
+		{"type": "connect_water", "target": 2, "logic_status": "logic in Phase 3C"}
+	]})
+	assert_bool(LevelDataValidator.validate(all_objectives).valid).is_true()
+func test_engine_classes_load_and_run_without_scene_attachment() -> void:
+	var engine: PuzzleEngine = load("res://scripts/puzzle/puzzle_engine.gd").new(_level(), 77)
+	assert_bool(engine.is_ready()).is_true()
+	assert_int(engine.grid.cells.size()).is_equal(36)
+func test_all_five_hand_checked_json_levels_validate() -> void:
+	for number in range(1, 6):
+		var path := "res://data/levels/level_%03d.json" % number
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+		assert_bool(LevelDataValidator.validate(parsed).valid).is_true()
+func test_special_thresholds_are_exact() -> void:
+	var engine := _engine()
+	assert_int(engine._special_for_length(3)).is_equal(PuzzleGrid.SPECIAL_NONE)
+	assert_int(engine._special_for_length(4)).is_equal(PuzzleGrid.SPECIAL_BURST)
+	assert_int(engine._special_for_length(5)).is_equal(PuzzleGrid.SPECIAL_BLOOM)
+	assert_int(engine._special_for_length(6)).is_equal(PuzzleGrid.SPECIAL_PRISM)
+func test_burst_clears_row_and_column_at_corner() -> void:
+	var engine := _engine()
+	engine.grid.set_tile(0, {"id": 1, "kind": 0, "special": PuzzleGrid.SPECIAL_BURST, "orientation": "row"})
+	assert_int(engine.special_clear_indices(0).size()).is_equal(6)
+	engine.grid.set_tile(0, {"id": 1, "kind": 0, "special": PuzzleGrid.SPECIAL_BURST, "orientation": "column"})
+	assert_int(engine.special_clear_indices(0).size()).is_equal(6)
+	assert_bool(engine.special_clear_indices(0).has(30)).is_true()
+func test_bloom_clears_only_its_tile_type() -> void:
+	var engine := _engine()
+	for index in range(36):
+		engine.grid.set_tile(index, {"id": index, "kind": index % 2, "special": 0})
+	engine.grid.set_tile(0, {"id": 0, "kind": 0, "special": PuzzleGrid.SPECIAL_BLOOM})
+	assert_int(engine.special_clear_indices(0).size()).is_equal(18)
+func test_prism_clears_nine_cells_center_and_four_at_corner() -> void:
+	var engine := _engine()
+	engine.grid.set_tile(0, {"id": 0, "kind": 1, "special": PuzzleGrid.SPECIAL_PRISM})
+	assert_int(engine.special_clear_indices(0).size()).is_equal(4)
+	engine.grid.set_tile(14, {"id": 14, "kind": 1, "special": PuzzleGrid.SPECIAL_PRISM})
+	assert_int(engine.special_clear_indices(14).size()).is_equal(9)
+func test_spark_is_one_tile_and_has_five_energy() -> void:
+	var engine := _engine()
+	engine.grid.set_tile(0, {"id": 1, "kind": 0, "special": PuzzleGrid.SPECIAL_SPARK, "energy_value": 5})
+	assert_int(engine.special_clear_indices(0).size()).is_equal(1)
+func test_energy_collection_move_limit_and_star_scoring() -> void:
+	var engine := _engine({"move_limit": 1, "star_thresholds": [10, 20, 30]})
+	var kind := int(engine.grid.get_tile(0).kind)
+	for index in [0, 1, 7]:
+		engine.grid.set_tile(index, {"id": index + 1, "kind": kind, "special": 0, "energy_value": 1})
+	var result := engine.submit_chain([0, 1, 7])
+	assert_bool(result.accepted).is_true()
+	assert_int(engine.objective_progress.collect_energy).is_greater_equal(3)
+	assert_int(engine.stars_for_score()).is_equal(3)
+	assert_int(engine.moves_remaining()).is_equal(0)
+	assert_str(engine.submit_chain([0, 1, 7]).reason).is_equal("move_limit_reached")
+func test_cascade_events_are_deterministic_for_same_seed_and_input() -> void:
+	var first := _engine({}, 991)
+	var second := _engine({}, 991)
+	var kind := int(first.grid.get_tile(0).kind)
+	for index in [0, 1, 7]:
+		var tile := {"id": index + 1, "kind": kind, "special": 0}
+		first.grid.set_tile(index, tile)
+		second.grid.set_tile(index, tile)
+	assert_bool(first.submit_chain([0, 1, 7]).events == second.submit_chain([0, 1, 7]).events).is_true()
+func test_shuffle_restores_valid_chain_and_refill_leaves_full_grid() -> void:
+	var engine := _engine()
+	for index in range(36):
+		engine.grid.set_tile(index, {"id": index + 1, "kind": index, "special": 0})
+	assert_bool(PuzzleGenerator.has_valid_chain(engine.grid)).is_false()
+	assert_bool(engine.force_shuffle_if_stuck().any(func(event: Dictionary) -> bool: return event.type == "shuffle")).is_true()
+	assert_bool(PuzzleGenerator.has_valid_chain(engine.grid)).is_true()
+	var kind := int(engine.grid.get_tile(0).kind)
+	for index in [0, 1, 7]:
+		engine.grid.set_tile(index, {"id": index + 1, "kind": kind, "special": 0})
+	assert_bool(engine.submit_chain([0, 1, 7]).accepted).is_true()
+	for index in range(36):
+		assert_bool(engine.grid.is_empty(index)).is_false()

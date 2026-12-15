@@ -19,6 +19,8 @@ jobs:
           submodules: recursive
       - name: Check repository identity tokens
         run: bash scripts/ci/identity_check.sh
+      - name: Enforce pure puzzle engine has no scene-tree dependencies
+        run: bash scripts/ci/puzzle_no_node_check.sh
       - name: Download and verify Godot 4.8 stable
         run: |
           curl --fail --location --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o /tmp/godot.zip

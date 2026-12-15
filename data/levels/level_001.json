@@ -1,0 +1,1 @@
+{"schema_version":1,"id":"verdant_001","rows":6,"columns":6,"tile_types":6,"seed":101,"move_limit":20,"star_thresholds":[300,500,800],"objectives":[{"type":"collect_energy","target":45,"logic_status":"implemented"}],"spark_indices":[7,28]}
