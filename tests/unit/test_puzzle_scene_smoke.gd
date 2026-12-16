@@ -32,7 +32,7 @@ func test_puzzle_scene_plays_valid_chain_through_real_engine() -> void:
 	assert_bool(screen.board_view is PuzzleBoardView).is_true()
 	var chain := _find_valid_chain(screen.engine.grid)
 	assert_int(chain.size()).is_greater_equal(3)
-	var old_score := screen.engine.score
+	var old_score: int = int(screen.engine.score)
 	await screen._on_chain_submitted(chain)
 	assert_int(screen.engine.moves_used).is_equal(1)
 	assert_int(screen.engine.score).is_greater(old_score)
