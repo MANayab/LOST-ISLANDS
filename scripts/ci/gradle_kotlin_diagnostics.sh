@@ -7,7 +7,7 @@ echo "UTC timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 echo "Java version:"
 java -version 2>&1 || true
 
-wrapper="$(find android -type f -name gradlew -print -quit 2>/dev/null || true)"
+wrapper="$(find . -type f -name gradlew -not -path "./.git/*" -print -quit 2>/dev/null || true)"
 if [ -n "$wrapper" ]; then
   echo "Gradle wrapper: $wrapper"
   echo "Gradle version:"
