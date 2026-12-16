@@ -391,3 +391,16 @@ Owner review of draft PR #13 at its final documentation-head SHA after all three
 - This branch is diagnostic-only: it records Java/Gradle versions, HTTP status and response time for the Kotlin 2.1.21 marker POM at Plugin Portal, Maven Central and Google Maven, curl DNS/TLS/transport errors, attempt start timestamps and elapsed time between retry starts. The final internal attempt alone adds Gradle `--info`; diagnostics run again after exhaustion.
 - No dependency versions, repositories, Kotlin plugin version, retry count, or caching behavior are changed. No proposed fix is applied. Potential follow-up decisions (for example cache strategy or longer backoff) require separate owner approval after reviewing the diagnostic evidence.
 - Phase 3B has not started. Physical-device gameplay, touch/drag, performance, accessibility and lifecycle items remain **NOT VERIFIED**. No phase is marked production-ready.
+
+
+
+## Android Kotlin diagnostics owner-authorized follow-up — 2026-12-16
+
+- Owner accepted the earlier observations as evidence only: Maven Central marker probe returned HTTP 429 at probe time, Gradle Plugin Portal returned HTTP 200, Google Maven returned HTTP 404 for this marker, and retry-start intervals were 25.7s and 27.7s. These observations do **not** prove a root cause.
+- The final --info wrapper instrumentation has been removed. The preflight and post-failure diagnostics now capture and print the complete curl response-header stream for the Kotlin 2.1.21 marker POM from each repository, including any Retry-After header; response status/time and transport stderr remain recorded.
+- Android export retains exactly three attempts. Inter-attempt waits use exponential backoff with random jitter: approximately 30s then 90s; 180s is the configured maximum backoff cap. With three total attempts there are only two inter-attempt waits, so the 180s tier is not reached in this run. No fourth attempt is introduced.
+- Gradle cache is limited to ~/.gradle/caches and ~/.gradle/wrapper. Its key includes runner OS, the Gradle wrapper version extracted from the Godot Android template, and SHA-256 of that template's build.gradle. No project dependency/plugin/Kotlin versions or repository declarations are changed.
+- GitHub Actions cache scope: PR workflows may restore a matching cache from base main or the same PR merge-ref scope, but cannot write to the main cache scope. A cold first PR run cannot use a cache that has not yet been saved by main; it can save a PR-scoped cache for later runs of that PR. Main cannot consume a PR-only cache.
+- Shell syntax and absent-generated-wrapper path checks were performed before this commit. The CI preflight repeats bash -n and checks the diagnostics script exists before invoking it. The generated wrapper lookup is repository-root-safe and does not assume an android/ directory exists.
+- This is one batched commit covering only .github/workflows/android-debug.yml, scripts/ci/gradle_kotlin_diagnostics.sh, docs/CONTINUITY.md and docs/QA_PLAN.md. Godot CI, puzzle code, dependency/plugin/Kotlin versions, repositories and secrets are untouched.
+- PR #14 remains draft and unmerged. Phase 3B has not started. Physical-device acceptance remains NOT VERIFIED.

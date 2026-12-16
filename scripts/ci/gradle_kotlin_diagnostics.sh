@@ -15,7 +15,7 @@ if [ -n "$wrapper" ]; then
 else
   template_zip="$(find "$HOME/.local/share/godot/export_templates/4.8.stable" -type f -name android_source.zip -print -quit 2>/dev/null || true)"
   if [ -n "$template_zip" ]; then
-    wrapper_entry="$(unzip -Z1 "$template_zip" | grep -m1 'gradle-wrapper.properties$' || true)"
+    wrapper_entry="$(unzip -Z1 "$template_zip" | grep -E -m1 '(^|/)gradle-wrapper.properties$' || true)"
     if [ -n "$wrapper_entry" ]; then
       echo "Gradle wrapper version from Android template:"
       unzip -p "$template_zip" "$wrapper_entry" | grep -E '^(distributionUrl|distributionSha256Sum)=' || true
@@ -39,15 +39,22 @@ urls=(
 for entry in "${urls[@]}"; do
   name="${entry%%|*}"
   url="${entry#*|}"
+  headers_file="$(mktemp)"
   err_file="$(mktemp)"
-  metrics="$(curl --location --silent --show-error --connect-timeout 10 --max-time 25 --output /dev/null --write-out 'HTTP_STATUS=%{http_code} RESPONSE_TIME_SECONDS=%{time_total}' "$url" 2>"$err_file")"
+  metrics="$(curl --location --silent --show-error --connect-timeout 10 --max-time 25 --dump-header "$headers_file" --output /dev/null --write-out 'HTTP_STATUS=%{http_code} RESPONSE_TIME_SECONDS=%{time_total}' "$url" 2>"$err_file")"
   curl_status=$?
   echo "$name: $metrics CURL_EXIT=$curl_status"
+  echo "$name full response headers (including Retry-After, if present):"
+  if [ -s "$headers_file" ]; then
+    cat "$headers_file"
+  else
+    echo "(no response headers captured)"
+  fi
   if [ -s "$err_file" ]; then
     echo "$name DNS/TLS/transport diagnostics:"
     cat "$err_file"
   fi
-  rm -f "$err_file"
+  rm -f "$headers_file" "$err_file"
 done
 
 echo "=== End diagnostics: ${phase} ==="
