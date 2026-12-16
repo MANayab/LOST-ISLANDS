@@ -39,35 +39,6 @@ jobs:
           template_root="$(find /tmp/godot-export-templates -type f -name android_source.zip -printf '%h\n' | head -n 1)"
           test -n "$template_root"
           cp "$template_root"/* "$HOME/.local/share/godot/export_templates/4.8.stable/"
-      - name: Prepare Gradle cache key from Android template
-        shell: bash
-        run: |
-          set -euo pipefail
-          template_zip="$(find "$HOME/.local/share/godot/export_templates/4.8.stable" -type f -name android_source.zip -print -quit)"
-          test -n "$template_zip"
-          test -f "$template_zip"
-          wrapper_entry="$(unzip -Z1 "$template_zip" | grep -E -m1 '(^|/)gradle-wrapper.properties$')"
-          build_gradle_entry="$(unzip -Z1 "$template_zip" | grep -E -m1 '(^|/)build.gradle$')"
-          test -n "$wrapper_entry"
-          test -n "$build_gradle_entry"
-          wrapper_properties="$(unzip -p "$template_zip" "$wrapper_entry")"
-          wrapper_version="$(printf '%s\n' "$wrapper_properties" | sed -n 's#^distributionUrl=.*gradle-\([0-9][0-9.]*\)-[^/]*\.zip.*#\1#p' | head -n 1)"
-          test -n "$wrapper_version"
-          template_build_hash="$(unzip -p "$template_zip" "$build_gradle_entry" | sha256sum | awk '{print $1}')"
-          test -n "$template_build_hash"
-          echo "Gradle wrapper version: $wrapper_version"
-          echo "Android template build.gradle SHA-256: $template_build_hash"
-          {
-            echo "GRADLE_WRAPPER_VERSION=$wrapper_version"
-            echo "ANDROID_TEMPLATE_BUILD_GRADLE_HASH=$template_build_hash"
-          } >> "$GITHUB_ENV"
-      - name: Restore or save Gradle dependency cache
-        uses: actions/cache@0c45773b623bea8c8e75f6c82b208c3cf94ea4f9
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ env.GRADLE_WRAPPER_VERSION }}-${{ env.ANDROID_TEMPLATE_GRADLE_HASH }}
       - name: Install Android SDK packages
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
@@ -82,49 +53,56 @@ jobs:
           export/android/java_sdk_path = "$JAVA_HOME"
           export/android/android_sdk_path = "$ANDROID_HOME"
           EOF
-      - name: Configure Godot Android SDK paths
+      - name: Import project
+        run: Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --import
+      - name: Create ephemeral debug signing key
         run: |
-          mkdir -p "$HOME/.config/godot"
-          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
-          [gd_resource type="EditorSettings" format=3]
-          [resource]
-          export/android/java_sdk_path = "$JAVA_HOME"
-          export/android/android_sdk_path = "$ANDROID_HOME"
-          EOF
-      - name: Configure Godot Android SDK paths
+          mkdir -p "$HOME/.android"
+          DEBUG_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$DEBUG_PASSWORD"
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass "$DEBUG_PASSWORD" -alias androiddebugkey -keypass "$DEBUG_PASSWORD" -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          {
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/.android/debug.keystore"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=$DEBUG_PASSWORD"
+          } >> "$GITHUB_ENV"
+      - name: Install Gradle template and export debug APK (retry transient Kotlin plugin resolution)
         run: |
-          mkdir -p "$HOME/.config/godot"
-          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
-          [gd_resource type="EditorSettings" format=3]
-          [resource]
-          export/android/java_sdk_path = "$JAVA_HOME"
-          export/android/android_sdk_path = "$ANDROID_HOME"
-          EOF
-      - name: Configure Godot Android SDK paths
+          mkdir -p build/android
+          log_file="$RUNNER_TEMP/android-export.log"
+          for attempt in 1 2 3; do
+            echo "Android export attempt $attempt/3"
+            set +e
+            Godot_v4.8-stable_linux.x86_64 --headless --path . --install-android-build-template --export-debug "Android" build/android/LOST-ISLANDS-debug.apk >"$log_file" 2>&1
+            export_status=$?
+            set -e
+            cat "$log_file"
+            if [ "$export_status" -eq 0 ]; then
+              exit 0
+            fi
+            if ! grep -Fq "Plugin [id: 'org.jetbrains.kotlin.android', version: '2.1.21'] was not found" "$log_file"; then
+              echo "Android export failed for a reason outside the known transient Kotlin plugin-resolution signature; not retrying."
+              exit "$export_status"
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              delay=$((attempt * 10))
+              echo "Detected known Kotlin plugin-resolution failure; retrying after ${delay}s."
+              sleep "$delay"
+            fi
+          done
+          echo "Android export still fails with the known Kotlin plugin-resolution signature after 3 attempts."
+          exit 1
+      - name: Verify Gradle debug AAB output (not release-signed)
         run: |
-          mkdir -p "$HOME/.config/godot"
-          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
-          [gd_resource type="EditorSettings" format=3]
-          [resource]
-          export/android/java_sdk_path = "$JAVA_HOME"
-          export/android/android_sdk_path = "$ANDROID_HOME"
-          EOF
-      - name: Configure Godot Android SDK paths
-        run: |
-          mkdir -p "$HOME/.config/godot"
-          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
-          [gd_resource type="EditorSettings" format=3]
-          [resource]
-          export/android/java_sdk_path = "$JAVA_HOME"
-          export/android/android_sdk_path = "$ANDROID_HOME"
-          EOF
-      - name: Configure Godot Android SDK paths
-        run: |
-          mkdir -p "$HOME/.config/godot"
-          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
-          [gd_resource type="EditorSettings" format=3]
-          [resource]
-          export/android/java_sdk_path = "$JAVA_HOME"
-          export/android/android_sdk_path = "$ANDROID_HOME"
-          EOF
-      - name: Invalid stub note
+          cp export_presets.cfg /tmp/export_presets.cfg
+          trap 'cp /tmp/export_presets.cfg export_presets.cfg; rm -f build/android/LOST-ISLANDS-debug-verification.aab' EXIT
+          sed -i 's#gradle_build/export_format=0#gradle_build/export_format=1#' export_presets.cfg
+          grep -q 'gradle_build/export_format=1' export_presets.cfg
+          Godot_v4.8-stable_linux.x86_64 --headless --path . --export-debug "Android" build/android/LOST-ISLANDS-debug-verification.aab
+          test -s build/android/LOST-ISLANDS-debug-verification.aab
+      - name: Upload debug APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lost-islands-android-debug
+          path: build/android/LOST-ISLANDS-debug.apk
+          if-no-files-found: error
