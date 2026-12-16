@@ -1,0 +1,1 @@
+{"schema_version":1,"id":"woods_001","rows":8,"columns":8,"tile_types":7,"seed":303,"move_limit":26,"star_thresholds":[600,900,1300],"objectives":[{"type":"collect_energy","target":85,"logic_status":"implemented"},{"type":"clear_vines","target":15,"logic_status":"logic in Phase 3C"}],"spark_indices":[12,48]}

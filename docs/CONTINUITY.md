@@ -316,7 +316,7 @@ The previously reported `scenes/ui/main_menu.gd` is **not** a changed path. The 
 | 4 | Back-button routing is implemented and tested. | **AUTOMATED PASS; HARDWARE BEHAVIOR NOT VERIFIED.** Tests cover SceneManager navigation/stack update, modal close before pop, Main Menu Back opening quit confirmation, and GameEventBus screen/state signals. Actual Android hardware Back and exported-app dialog behavior remain device-dependent and NOT VERIFIED. |
 | 5 | Save corruption, backup recovery and migration are tested. | **PASS in Phase 2 regression CI.** Phase 2A schema-v2 validation, ordered migration, preservation/recovery and Phase 1 fixture tests are retained in the regression suite; the 57-test exact-head push and PR suites pass. Real filesystem/power-loss behavior on hardware remains NOT VERIFIED. |
 | 6 | There is no duplicate-reward path in EconomyManager tests. | **PASS in automated tests.** The 9 EconomyManager tests cover transaction idempotency and duplicate rejection; successful IDs are retained in the 1,024-entry FIFO window. Physical-device persistence under abrupt power loss remains NOT VERIFIED. |
-| 7 | Tracked-code searches for `SAYANJALI` and `NEXUS` return zero hits. | **PASS for scanned tracked source files.** 23 source/test code files at this head were read and scanned; both terms returned zero hits in those files. GitHub code-search API also returned zero items for each term, but marked the search incomplete, so the source-file scan is the conclusive scope of this check. |
+| 7 | Identity check passes: scripts/ci/identity_check.sh reports zero hits across all tracked files (see CI). |
 | 8 | Android debug APK builds in CI. | **PASS.** Exact-head Android debug APK workflow [49333634854](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49333634854), workflow attempt 2, passed Gradle APK export, debug AAB output verification and artifact upload. Artifact ID `16780802793`. |
 | 9 | Required docs and CONTINUITY are updated with SHAs and run URLs. | **PASS after this addendum commit.** This entry records the exact head, CI URLs, retry diagnostics, artifact and acceptance matrix. |
 | 10 | PR is opened with its commit list; merge only after green CI using a regular merge commit. | **PR/commit-list PASS; MERGE PENDING OWNER REVIEW.** PR #12 is open with its implementation commit list. Exact-head required checks are green. It remains unmerged; no merge is performed by this closeout. Any future merge requires explicit owner authorization and must use a regular merge commit, not squash or rebase. |
@@ -337,3 +337,47 @@ No physical-device test is claimed. The following require owner-run validation o
 ### D-011 status and scope boundary
 
 D-011 remains **provisional**. Low (0.67 scale / MSAA off), Medium (0.85 / MSAA 2x), and High (1.0 / MSAA 4x) are implementation mappings only; no device-performance certification is claimed. Re-evaluate in Phase 11 with representative Android profiling. No Phase 3 work is started or authorized by this closeout.
+
+
+## Phase 3A — pure puzzle core implementation status (2026-12-16)
+
+### Branch and PR
+- Owner accepted the Phase 3A preflight: main base is the PR #12 regular merge commit `d7d6db100c767fbf832de5c04d381d8b07767dfc`; main Godot 57/57 and Android debug APK run 49340201252 success.
+- Feature branch: `feature/phase3a-puzzle-core`, created from that exact base.
+- Draft PR #13: https://github.com/MANayab/LOST-ISLANDS/pull/13. It remains DRAFT for owner review. No merge.
+- Identity-check false-positive correction was restricted to the one owner-authorized checklist line at the then-current `docs/CONTINUITY.md:319`. No exclusions were added to the identity script; its self-exclusion remains the only exclusion.
+- Corrected identity check push run [49673720123](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49673720123) passed: 52 tracked files scanned, zero hits; 57/57 existing tests passed.
+- First Phase 3A implementation head `52820684b0cbd25646decdc1ec8611d7fc378218` passed push Godot [49674308846](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49674308846), PR Godot [49674316300](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49674316300) and PR Android [49674316392](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49674316392); 74/74 tests. Android artifact ID `16943256304`.
+- Final implementation head before this documentation closeout: `1c981b82f03200fcc376321b89f8292f00fe5a8d`. Push Godot [49674884250](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49674884250), PR Godot [49674894164](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49674894164) and PR Android [49674894080](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49674894080) all passed. Combined GdUnit4 result: 77/77, 0 errors, 0 failures, 0 flaky, 0 skipped, 0 orphans. Android artifact ID `16943131990`.
+- On final implementation head, identity logs reported 66 tracked files and zero hits. Static pure-engine check reported 6 tracked puzzle GDScript files with no Node/SceneTree dependencies. Standalone MainLoop probe passed without a SceneTree.
+
+### Phase 3A delivered scope
+- Six RefCounted classes under `scripts/puzzle/`: PuzzleRng, PuzzleGrid, ChainValidator, LevelDataValidator, PuzzleGenerator and PuzzleEngine.
+- Five sample level JSON fixtures under `data/levels/`.
+- GdUnit4 tests: PuzzleGrid 2; ChainValidator 2; Generator/RNG 2; LevelDataValidator 2; PuzzleEngine 7; special clear rules 5; total 20 new plus 57 retained Phase 2 tests = 77.
+- CI includes identity check, static no-Node dependency check and standalone MainLoop/no-SceneTree probe. Android workflow configuration was not changed.
+- D-012 records the engine contract and event list. Puzzle rules and special triggers are documented in GAME_DESIGN.md.
+- Collect energy is implemented. The five remaining objective types are accepted data entries marked `logic in Phase 3C`; they are not complete. The first 20 production levels remain Phase 3C work.
+- Engine does not grant rewards or call EconomyManager. Future reward integration must use unique EconomyManager transaction IDs.
+- Save schema remains v2. No new dependencies, secrets, paid services, rendering, animation or UI were added.
+
+### Risks and NOT VERIFIED
+- No physical-device gameplay or drag/touch validation; no device test is claimed.
+- Balance tuning, difficulty curve, accessibility and production-level content are NOT VERIFIED.
+- Phase 3B view/UI/animation integration is not implemented.
+- Phase 3C deferred objective logic, first 20 real levels and reward integration are not implemented.
+- MainLoop probe and static source scan prove the engine is not attached to a scene tree and contains no detected Node/SceneTree references; they do not replace later interactive/device validation.
+
+### NEXT EXACT TASK
+Owner review of draft PR #13 at its final documentation-head SHA after all three exact-head CI checks pass. Do not merge. After owner review/acceptance, Phase 3B may begin under a separate owner instruction.
+
+
+## Phase 3A owner review follow-up (2026-12-16)
+
+- Owner requested code-level evidence for generator seed count, special clear-area positions, malformed-level cases, shuffle, move-limit and star thresholds, full cascade-event determinism, and sample-level winnability.
+- Coverage gaps were closed with four new GdUnit4 test functions in `tests/unit/test_puzzle_core.gd`: `test_burst_bloom_and_prism_clear_areas_at_corner_edge_and_center`, `test_level_validator_rejects_individual_malformed_data_cases`, `test_star_thresholds_award_one_two_and_three_stars_at_exact_boundaries`, and `test_sample_levels_validate_and_winnability_boundary_is_explicit`.
+- The 1,000-seed test is `test_generator_invariants_across_one_thousand_seeds`; it covers seeds 0–999. Cascade determinism is `test_cascade_events_are_deterministic_for_same_seed_and_input`, which compares the complete event arrays.
+- All five JSON fixtures validate and generate a board with a valid opening chain. Level 001 is completed by the new deterministic test within its move limit. Levels 002–005 intentionally contain Phase 3C objective types and therefore cannot be reported complete by the Phase 3A engine; the test explicitly verifies that boundary. They are fixtures, not currently completable playable levels.
+- Exact test head `efc39288299483361633a6c43822def36051d996`: push Godot [49677487808](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49677487808) success; PR Godot [49677500209](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49677500209) success; PR Android [49677500182](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49677500182) success; artifact `16945290058`.
+- GdUnit4 total: 24 puzzle-core tests + 57 retained tests = 81/81, zero errors, failures, flaky, skipped or orphans. Identity scan: 66 tracked files, zero hits. Static dependency check: six puzzle scripts, no Node/SceneTree dependencies. Standalone MainLoop probe passed.
+- PR remains unmerged. Phase 3B has not started.

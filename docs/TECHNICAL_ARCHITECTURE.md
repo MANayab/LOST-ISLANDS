@@ -135,3 +135,44 @@ The final code-head CI verification is recorded in docs/CONTINUITY.md. Godot 4.8
 
 
 - AnalyticsManager is an explicit no-op adapter. Consent is false by default; track_event returns false and performs no storage, network request or third-party SDK call. The Phase 10 privacy/data-consent UI remains disabled.
+
+
+## Phase 3A — pure puzzle core
+
+The puzzle engine is an isolated domain layer, not an autoload and not a scene component. Its scripts are all `RefCounted`:
+
+| Script | Responsibility |
+|---|---|
+| `puzzle_rng.gd` | Deterministic 32-bit LCG; explicit seed; stable next-value sequence. |
+| `puzzle_grid.gd` | 6–9 row/column grid, tile storage, bounds, index conversion, eight-neighbor lookup and deep clone. |
+| `chain_validator.gd` | Ordered drag-chain validation: minimum length, bounds, occupancy, type equality, adjacency and no reuse. |
+| `level_data_validator.gd` | JSON level schema-v1 shape, range and objective marker validation. |
+| `puzzle_generator.gd` | Seeded initial board, no initial horizontal/vertical 3+ line, guaranteed bent connected chain, valid-chain scan. |
+| `puzzle_engine.gd` | Move accounting, score/stars, selected-chain resolution, specials, energy objective, gravity/refill, line cascades, shuffle and ordered events. |
+
+No puzzle script inherits from Node or calls SceneTree, node lookup, scene loading, rendering, animation or UI APIs. The enforcement is two-part:
+1. CI runs `scripts/ci/puzzle_no_node_check.sh`, which scans the tracked `scripts/puzzle/*.gd` files for forbidden scene-tree dependency patterns and prints the number scanned.
+2. CI runs `tests/puzzle/pure_logic_main_loop.gd` as a standalone `MainLoop` script. It loads a sample JSON level, instantiates PuzzleEngine and validates the grid without creating a SceneTree.
+
+### Data and resolution flow
+
+1. Read a JSON level fixture and validate it with LevelDataValidator.
+2. Construct PuzzleEngine with level data and an optional deterministic seed override.
+3. PuzzleGenerator creates a valid grid. PuzzleGrid stores row-major tile dictionaries.
+4. ChainValidator validates the ordered selected cell indices.
+5. PuzzleEngine emits move/special/clear/objective events in deterministic order, applies gravity and seeded refill, resolves straight-line cascades, then checks whether shuffle is required.
+6. A later view layer consumes events. It must not move presentation code into the puzzle scripts.
+
+### Event payload shape
+
+Each event is a dictionary with `type: String` and `data: Dictionary`. The list order is authoritative: move accepted; special creation/activation; sorted tile clears and objective progress; gravity/refill; each cascade start/clear/end; optional shuffle; score/stars; optional move-limit event. Refill IDs and kinds are generated from the same seeded RNG stream, so identical level data, seed and input chain produce the same resulting grid and event list.
+
+### Level JSON v1
+
+Required fields: `schema_version`, `id`, `rows`, `columns`, `tile_types`, `seed`, `move_limit`, `star_thresholds` (three ascending integer thresholds) and `objectives`. Optional `spark_indices` selects authored Spark bonus cells. Board dimensions are 6–9 and tile types 6–8. The five files under `data/levels/` are validator fixtures, not production level content.
+
+### Objective and economy boundary
+
+Collect energy is the only objective whose progress is updated. The validator accepts break crystals, clear vines, match runes, free creatures and connect water only with the exact `logic in Phase 3C` marker; PuzzleEngine deliberately refuses to report a level complete while any deferred objective exists. The engine has no EconomyManager dependency and cannot grant rewards. A later progression layer must issue an idempotent EconomyManager transaction with a unique transaction ID after it verifies all required objectives and stars.
+
+No save-schema fields were added. The existing save schema remains v2.

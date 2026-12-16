@@ -17,6 +17,10 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           submodules: recursive
+      - name: Check repository identity tokens
+        run: bash scripts/ci/identity_check.sh
+      - name: Enforce pure puzzle engine has no scene-tree dependencies
+        run: bash scripts/ci/puzzle_no_node_check.sh
       - name: Download and verify Godot 4.8 stable
         run: |
           curl --fail --location --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o /tmp/godot.zip
@@ -28,6 +32,8 @@ jobs:
         run: bash scripts/dev/install_test_framework.sh
       - name: Import project headlessly
         run: Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --import
+      - name: Run pure puzzle core under MainLoop without a SceneTree
+        run: Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/puzzle/pure_logic_main_loop.gd
       - name: Smoke-test boot flow and main menu startup
         run: Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 30
       - name: Run GdUnit4 tests

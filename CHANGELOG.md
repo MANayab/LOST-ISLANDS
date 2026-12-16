@@ -63,3 +63,13 @@ GitHub Actions verified Godot 4.8 headless import, boot/menu startup and all eig
 - Added settings validation, persistence, reset-to-default confirmation, AudioManager bus application, shared text-size theme, reduced-motion integration, and provisional graphics runtime mapping (D-011).
 - Added dedicated GameEventBus signal tests and SceneManager navigation/modal/quit-confirmation integration coverage. Added consent-gated default-off no-op analytics; settings corruption/default and boot-to-settings restart persistence regression tests.
 - No save schema migration, external SDK, paid service, gameplay feature or Phase 3+ implementation.
+
+
+## Unreleased — Phase 3A pure puzzle core
+
+- Added a pure RefCounted puzzle model, seeded RNG, deterministic generator, chain validator, level schema validator and event-driven puzzle engine.
+- Added chain resolution, Burst/Bloom/Prism creation, authored Spark bonus tiles, gravity/refill, deterministic straight-line cascades, move/score/star accounting and shuffle when no valid connected chain remains.
+- Implemented collect-energy objective progress. Other objective types remain explicitly marked `logic in Phase 3C`; no rewards are granted by the engine.
+- Added five schema-validated JSON level fixtures, 1,000-seed generator invariant testing, deterministic event testing, special-area edge/corner tests and a standalone MainLoop probe.
+- Added CI enforcement for zero Node/SceneTree dependencies in puzzle scripts. Save schema remains v2; no new dependencies or Android workflow changes.
+- Exact-head CI evidence and per-module counts are recorded in `docs/QA_PLAN.md` and `docs/CONTINUITY.md`.

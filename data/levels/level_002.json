@@ -1,0 +1,1 @@
+{"schema_version":1,"id":"verdant_002","rows":7,"columns":7,"tile_types":6,"seed":202,"move_limit":24,"star_thresholds":[450,700,1000],"objectives":[{"type":"collect_energy","target":65,"logic_status":"implemented"},{"type":"break_crystals","target":12,"logic_status":"logic in Phase 3C"}],"spark_indices":[9,33]}
