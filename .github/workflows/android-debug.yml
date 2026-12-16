@@ -66,8 +66,6 @@ jobs:
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey"
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=$DEBUG_PASSWORD"
           } >> "$GITHUB_ENV"
-      - name: Install Gradle template
-        run: Godot_v4.8-stable_linux.x86_64 --headless --path . --install-android-build-template
       - name: Diagnose Kotlin marker resolution before export
         run: bash scripts/ci/gradle_kotlin_diagnostics.sh pre-export
       - name: Export Android debug APK (retry transient Kotlin plugin resolution)
@@ -97,7 +95,7 @@ jobs:
               echo "Final attempt only: Gradle wrapper invoked with --info."
             fi
             set +e
-            Godot_v4.8-stable_linux.x86_64 --headless --path . --export-debug "Android" build/android/LOST-ISLANDS-debug.apk >"$log_file" 2>&1
+            Godot_v4.8-stable_linux.x86_64 --headless --path . --install-android-build-template --export-debug "Android" build/android/LOST-ISLANDS-debug.apk >"$log_file" 2>&1
             export_status=$?
             set -e
             cat "$log_file"
