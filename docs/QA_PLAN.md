@@ -191,3 +191,12 @@ Exact-head CI:
 - Standalone MainLoop probe passed without a SceneTree.
 
 No device testing is claimed. Phase 3B and Phase 3C remain out of scope for this PR.
+
+## Phase 3A merged / Android Kotlin diagnostics follow-up (2026-12-16)
+
+- Current main base: `4e66f09792d239f7f377a7981b6eaf3324daf7e8` (PR #13 regular merge commit).
+- Phase 3A suite: **81/81 passed** (24 puzzle-core + 57 retained); 0 errors, failures, flaky, skipped or orphans. Main Godot CI: [run 49679268597](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49679268597), success on the merge SHA.
+- Main Android run: [49679268682](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49679268682). Initial attempt failed after three internal retries with Kotlin plugin marker resolution failure; owner authorized one manual rerun, **result PENDING at diagnostics branch creation** (update after completion).
+- Diagnostics-only PR adds marker POM HTTP status/response-time checks for Gradle Plugin Portal, Maven Central and Google Maven, captures DNS/TLS/transport errors, reports Java and Gradle versions, timestamps retry starts and elapsed intervals, and enables Gradle `--info` only on the final internal attempt. It repeats repository diagnostics after final failure.
+- No dependency, repository, plugin version, retry count or cache changes. Any proposed fix is a separate owner decision.
+- Phase 3B not started. Physical-device checks (device launch/navigation, safe areas, touch, lifecycle, performance, accessibility and gameplay feel) remain **NOT VERIFIED**. No phase is production-ready.

@@ -381,3 +381,12 @@ Owner review of draft PR #13 at its final documentation-head SHA after all three
 - Exact test head `efc39288299483361633a6c43822def36051d996`: push Godot [49677487808](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49677487808) success; PR Godot [49677500209](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49677500209) success; PR Android [49677500182](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49677500182) success; artifact `16945290058`.
 - GdUnit4 total: 24 puzzle-core tests + 57 retained tests = 81/81, zero errors, failures, flaky, skipped or orphans. Identity scan: 66 tracked files, zero hits. Static dependency check: six puzzle scripts, no Node/SceneTree dependencies. Standalone MainLoop probe passed.
 - PR remains unmerged. Phase 3B has not started.
+
+## Phase 3A merge and Android Kotlin diagnostics follow-up (2026-12-16)
+
+- Phase 3A PR #13 is merged by regular merge commit `4e66f09792d239f7f377a7981b6eaf3324daf7e8`; current main base for this diagnostics branch is that SHA.
+- Phase 3A automated suite remains **81/81** (24 puzzle-core + 57 retained), with zero errors, failures, flaky, skipped or orphaned tests. Main Godot CI run [49679268597](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49679268597) passed on the merge SHA.
+- Main Android run [49679268682](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49679268682) initially failed with the Kotlin 2.1.21 marker-not-found signature after all three internal attempts. Owner authorized exactly one manual rerun; result: **PENDING at diagnostics branch creation** (update this record after the authorized rerun completes).
+- This branch is diagnostic-only: it records Java/Gradle versions, HTTP status and response time for the Kotlin 2.1.21 marker POM at Plugin Portal, Maven Central and Google Maven, curl DNS/TLS/transport errors, attempt start timestamps and elapsed time between retry starts. The final internal attempt alone adds Gradle `--info`; diagnostics run again after exhaustion.
+- No dependency versions, repositories, Kotlin plugin version, retry count, or caching behavior are changed. No proposed fix is applied. Potential follow-up decisions (for example cache strategy or longer backoff) require separate owner approval after reviewing the diagnostic evidence.
+- Phase 3B has not started. Physical-device gameplay, touch/drag, performance, accessibility and lifecycle items remain **NOT VERIFIED**. No phase is marked production-ready.

@@ -66,14 +66,38 @@ jobs:
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey"
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=$DEBUG_PASSWORD"
           } >> "$GITHUB_ENV"
-      - name: Install Gradle template and export debug APK (retry transient Kotlin plugin resolution)
+      - name: Install Gradle template
+        run: Godot_v4.8-stable_linux.x86_64 --headless --path . --install-android-build-template
+      - name: Diagnose Kotlin marker resolution before export
+        run: bash scripts/ci/gradle_kotlin_diagnostics.sh pre-export
+      - name: Export Android debug APK (retry transient Kotlin plugin resolution)
         run: |
           mkdir -p build/android
           log_file="$RUNNER_TEMP/android-export.log"
+          previous_attempt_ms=""
           for attempt in 1 2 3; do
-            echo "Android export attempt $attempt/3"
+            attempt_started_ms="$(date +%s%3N)"
+            echo "Android export attempt $attempt/3 started at $(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)"
+            if [ -n "$previous_attempt_ms" ]; then
+              echo "Elapsed time between attempt starts: $((attempt_started_ms - previous_attempt_ms))ms"
+            fi
+            previous_attempt_ms="$attempt_started_ms"
+            wrapper="$(find android -type f -name gradlew -print -quit)"
+            wrapper_backup=""
+            if [ "$attempt" -eq 3 ] && [ -n "$wrapper" ]; then
+              wrapper_backup="$RUNNER_TEMP/gradlew.original"
+              cp "$wrapper" "$wrapper_backup"
+              sed -i 's/org.gradle.wrapper.GradleWrapperMain "$@"/org.gradle.wrapper.GradleWrapperMain --info "$@"/' "$wrapper"
+              if ! grep -Fq 'GradleWrapperMain --info "$@"' "$wrapper"; then
+                cp "$wrapper_backup" "$wrapper"
+                echo "Could not safely add --info to the final-attempt Gradle invocation."
+                exit 1
+              fi
+              trap 'if [ -n "$wrapper_backup" ] && [ -f "$wrapper_backup" ]; then cp "$wrapper_backup" "$wrapper"; fi' EXIT
+              echo "Final attempt only: Gradle wrapper invoked with --info."
+            fi
             set +e
-            Godot_v4.8-stable_linux.x86_64 --headless --path . --install-android-build-template --export-debug "Android" build/android/LOST-ISLANDS-debug.apk >"$log_file" 2>&1
+            Godot_v4.8-stable_linux.x86_64 --headless --path . --export-debug "Android" build/android/LOST-ISLANDS-debug.apk >"$log_file" 2>&1
             export_status=$?
             set -e
             cat "$log_file"
@@ -86,11 +110,12 @@ jobs:
             fi
             if [ "$attempt" -lt 3 ]; then
               delay=$((attempt * 10))
-              echo "Detected known Kotlin plugin-resolution failure; retrying after ${delay}s."
+              echo "Detected known Kotlin plugin-resolution failure; configured retry sleep ${delay}s."
               sleep "$delay"
             fi
           done
           echo "Android export still fails with the known Kotlin plugin-resolution signature after 3 attempts."
+          bash scripts/ci/gradle_kotlin_diagnostics.sh post-failure
           exit 1
       - name: Verify Gradle debug AAB output (not release-signed)
         run: |
