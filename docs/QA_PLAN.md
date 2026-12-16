@@ -191,3 +191,26 @@ Exact-head CI:
 - Standalone MainLoop probe passed without a SceneTree.
 
 No device testing is claimed. Phase 3B and Phase 3C remain out of scope for this PR.
+
+## Phase 3A merged / Android Kotlin diagnostics follow-up (2026-12-16)
+
+- Current main base: `4e66f09792d239f7f377a7981b6eaf3324daf7e8` (PR #13 regular merge commit).
+- Phase 3A suite: **81/81 passed** (24 puzzle-core + 57 retained); 0 errors, failures, flaky, skipped or orphans. Main Godot CI: [run 49679268597](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49679268597), success on the merge SHA.
+- Main Android run [49679268682](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49679268682): first attempt failed after three internal retries; the one owner-authorized manual rerun **passed on attempt 1**, including APK export, debug AAB non-empty verification and artifact upload [16945008654](https://github.com/MANayab/LOST-ISLANDS/actions/runs/49679268682/artifacts/16945008654).
+- Original failing-run attempt-start intervals: 26.456s (00:01:36.134 → 00:02:02.590 UTC) and 27.701s (00:02:02.590 → 00:02:30.291 UTC). Given the 10s/20s configured sleeps plus short failure runtimes, these attempts could share one brief outage; this is plausible, not proven.
+- Diagnostics-only PR adds marker POM HTTP status/response-time checks for Gradle Plugin Portal, Maven Central and Google Maven, captures DNS/TLS/transport errors, reports Java and Gradle versions, timestamps retry starts and elapsed intervals, and enables Gradle `--info` only on the final internal attempt. It repeats repository diagnostics after final failure.
+- No dependency, repository, plugin version, retry count or cache changes. Any proposed fix is a separate owner decision.
+- Phase 3B not started. Physical-device checks (device launch/navigation, safe areas, touch, lifecycle, performance, accessibility and gameplay feel) remain **NOT VERIFIED**. No phase is production-ready.
+
+
+
+## Android Kotlin resolution diagnostics — owner-authorized cache/backoff batch (2026-12-16)
+
+- Exact PR #14 head before this batch: 7db30dc260adbf95743104053054ab4725096499.
+- Evidence baseline is not a root-cause finding: Maven Central marker probe HTTP 429, Plugin Portal HTTP 200, Google Maven HTTP 404 for the marker, retry-start intervals 25.7s and 27.7s. These are point-in-time observations only.
+- The failed final-attempt --info instrumentation was removed. Preflight and post-failure probes now print full response headers for the Kotlin 2.1.21 marker at all three repositories, including Retry-After when supplied. HTTP status, response time, curl exit and DNS/TLS/transport stderr are retained.
+- Exactly three Android export attempts remain. Exponential backoff uses base intervals of 30s then 90s with random jitter; 180s is the configured cap for a later interval, but a three-attempt run has only two inter-attempt waits. No manual rerun is authorized by this change.
+- Gradle cache paths are only ~/.gradle/caches and ~/.gradle/wrapper; key includes OS, wrapper version parsed from the Godot Android template and SHA-256 of the template build.gradle. PR runs can restore a main cache if one exists, and subsequent runs of the same PR can restore its PR-scoped cache. PR runs cannot save to main; a cold first PR run cannot benefit from a not-yet-existing main cache.
+- Pre-push static checks: bash -n passed for the revised diagnostics script; safe root-level generated-wrapper search returned cleanly when no wrapper or android/ directory existed. CI repeats syntax and script-path checks before diagnostics.
+- Android outcome for this head: NOT YET RUN at documentation time. The push is expected to trigger one fresh PR workflow run; no manual rerun is authorized. If it fails with the known signature, capture the Android log plus new header diagnostics and STOP.
+- Godot CI workflow and puzzle code are unchanged. Physical-device tests remain NOT VERIFIED; Phase 3B has not started.
