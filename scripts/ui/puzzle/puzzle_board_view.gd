@@ -52,7 +52,7 @@ func _draw() -> void:
 		draw_line(_center(active_chain[i-1],side),_center(active_chain[i],side),Color("#FFF4B8"),maxf(4,side*0.09),true)
 func _draw_symbol(tile: Dictionary, rect: Rect2) -> void:
 	var font:=ThemeDB.fallback_font
-	var symbol:=SYMBOLS[posmod(int(tile.get("kind",0)),SYMBOLS.size())]
+	var symbol: String = SYMBOLS[posmod(int(tile.get("kind",0)),SYMBOLS.size())]
 	var fs:=int(rect.size.y*0.43)
 	var ts:=font.get_string_size(symbol,HORIZONTAL_ALIGNMENT_LEFT,-1,fs)
 	draw_string(font,rect.position+(rect.size-ts)*0.5+Vector2(0,ts.y*0.78),symbol,HORIZONTAL_ALIGNMENT_LEFT,-1,fs,Color("#102B37"))
