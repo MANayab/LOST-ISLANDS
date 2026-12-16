@@ -25,9 +25,15 @@ func _ready() -> void:
 	resized.connect(queue_redraw)
 func _notification(what: int) -> void:
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_WM_WINDOW_FOCUS_OUT:
-		input_state.cancel()
-		active_chain.clear()
-		queue_redraw()
+		cancel_active_input()
+func cancel_active_input() -> void:
+	input_state.cancel()
+	active_chain.clear()
+	queue_redraw()
+func effective_reduced_motion() -> bool:
+	return bool(SettingsManager.settings.get("reduced_motion", reduced_motion))
+func event_duration(kind: String) -> float:
+	return TIMING.duration_for(kind, effective_reduced_motion())
 func _draw() -> void:
 	if grid==null or not grid.is_valid(): return
 	var side:=minf(size.x/float(grid.columns),size.y/float(grid.rows))
@@ -43,8 +49,8 @@ func _draw() -> void:
 			continue
 		var color:Color=COLORS[posmod(int(tile.get("kind",0)),COLORS.size())]
 		var rect:=cell.grow(-gap*0.5)
-		draw_rect(rect,color.darkened(0.22),true,true,9)
-		draw_rect(rect.grow(-2),color,true,true,8)
+		draw_rect(rect.grow(-2),color.darkened(0.22),true,true,9)
+		draw_rect(rect.grow(-4),color,true,true,8)
 		_draw_symbol(tile,rect.grow(-2))
 		if active_chain.has(index): draw_rect(rect.grow(-1.5),Color("#FFF4B8"),false,true,4)
 		if event_cells.has(index): draw_rect(rect.grow(-2),event_color,false,true,3)
@@ -66,8 +72,7 @@ func _center(index:int,side:float)->Vector2:
 func _gui_input(event:InputEvent)->void:
 	if playing_back or grid==null:return
 	if event is InputEventScreenTouch:
-		if event.pressed:_begin(event.index,event.position)
-		else:_release(event.index)
+		handle_screen_touch(event)
 		accept_event()
 	elif event is InputEventScreenDrag:
 		_update(event.index,event.position);accept_event()
@@ -77,6 +82,13 @@ func _gui_input(event:InputEvent)->void:
 		accept_event()
 	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_update(0,event.position);accept_event()
+func handle_screen_touch(event: InputEventScreenTouch) -> void:
+	if event.canceled:
+		if input_state.owns_pointer(event.index):
+			cancel_active_input()
+		return
+	if event.pressed:_begin(event.index,event.position)
+	else:_release(event.index)
 func _begin(pointer:int,point:Vector2)->void:
 	var cell:=HIT.cell_at(point,board_rect,grid.rows,grid.columns)
 	if input_state.begin(pointer,cell,grid):
@@ -112,7 +124,7 @@ func play_events(events:Array[Dictionary])->void:
 				event_color=Color("#C7B8FF")
 			_:continue
 		event_cells.erase(-1);queue_redraw()
-		var duration:=TIMING.duration_for(kind,reduced_motion)
+		var duration:=event_duration(kind)
 		if duration>0:await get_tree().create_timer(duration).timeout
 	event_cells.clear();queue_redraw();playing_back=false
 func is_playback_active()->bool:return playing_back

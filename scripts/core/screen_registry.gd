@@ -5,7 +5,8 @@ const SCREENS := {
 	"boot": "res://scenes/boot/Boot.tscn",
 	"main_menu": "res://scenes/ui/main_menu.tscn",
 	"settings": "res://scenes/ui/settings.tscn",
-	"world_map": "res://scenes/world/world_map.tscn"
+	"world_map": "res://scenes/world/world_map.tscn",
+	"puzzle": "res://scenes/puzzle/puzzle_screen.tscn"
 }
 
 static func has_screen(screen_id: String) -> bool:
