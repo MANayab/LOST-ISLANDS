@@ -67,7 +67,9 @@ jobs:
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=$DEBUG_PASSWORD"
           } >> "$GITHUB_ENV"
       - name: Diagnose Kotlin marker resolution before export
-        run: bash scripts/ci/gradle_kotlin_diagnostics.sh pre-export
+        run: |
+          bash -n scripts/ci/gradle_kotlin_diagnostics.sh
+          bash scripts/ci/gradle_kotlin_diagnostics.sh pre-export
       - name: Export Android debug APK (retry transient Kotlin plugin resolution)
         run: |
           mkdir -p build/android
