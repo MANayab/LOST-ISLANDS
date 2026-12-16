@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -u
 
-phase="\${1:-diagnostic}"
-echo "=== Gradle Kotlin marker diagnostics: \${phase} ==="
+phase="${1:-diagnostic}"
+echo "=== Gradle Kotlin marker diagnostics: ${phase} ==="
 echo "UTC timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 echo "Java version:"
 java -version 2>&1 || true
@@ -36,9 +36,9 @@ urls=(
   "Maven Central|https://repo.maven.apache.org/maven2/$group_path"
   "Google Maven|https://dl.google.com/dl/android/maven2/$group_path"
 )
-for entry in "\${urls[@]}"; do
-  name="\${entry%%|*}"
-  url="\${entry#*|}"
+for entry in "${urls[@]}"; do
+  name="${entry%%|*}"
+  url="${entry#*|}"
   err_file="$(mktemp)"
   metrics="$(curl --location --silent --show-error --connect-timeout 10 --max-time 25 --output /dev/null --write-out 'HTTP_STATUS=%{http_code} RESPONSE_TIME_SECONDS=%{time_total}' "$url" 2>"$err_file")"
   curl_status=$?
@@ -50,4 +50,4 @@ for entry in "\${urls[@]}"; do
   rm -f "$err_file"
 done
 
-echo "=== End diagnostics: \${phase} ==="
+echo "=== End diagnostics: ${phase} ==="
