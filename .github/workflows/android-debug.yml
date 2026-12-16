@@ -82,7 +82,7 @@ jobs:
               echo "Elapsed time between attempt starts: $((attempt_started_ms - previous_attempt_ms))ms"
             fi
             previous_attempt_ms="$attempt_started_ms"
-            wrapper="$(find android -type f -name gradlew -print -quit)"
+            wrapper="$(find . -type f -name gradlew -not -path "./.git/*" -print -quit 2>/dev/null || true)"
             wrapper_backup=""
             if [ "$attempt" -eq 3 ] && [ -n "$wrapper" ]; then
               wrapper_backup="$RUNNER_TEMP/gradlew.original"
