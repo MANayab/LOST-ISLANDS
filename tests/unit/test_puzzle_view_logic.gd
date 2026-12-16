@@ -1,0 +1,65 @@
+extends GdUnitTestSuite
+
+func _grid() -> PuzzleGrid:
+	var grid := PuzzleGrid.new(6, 6)
+	for index in range(36):
+		grid.set_tile(index, {"id": index + 1, "kind": 1, "special": 0})
+	return grid
+
+func test_hit_test_maps_inner_cell_centres_and_edge_cells() -> void:
+	var board := Rect2(Vector2(10, 20), Vector2(600, 600))
+	assert_int(PuzzleGridHitTest.cell_at(Vector2(60, 70), board, 6, 6)).is_equal(0)
+	assert_int(PuzzleGridHitTest.cell_at(Vector2(560, 570), board, 6, 6)).is_equal(35)
+
+func test_hit_test_rejects_outer_gutter_and_outside_points() -> void:
+	var board := Rect2(Vector2.ZERO, Vector2(600, 600))
+	assert_int(PuzzleGridHitTest.cell_at(Vector2(2, 50), board, 6, 6)).is_equal(-1)
+	assert_int(PuzzleGridHitTest.cell_at(Vector2(601, 50), board, 6, 6)).is_equal(-1)
+	assert_int(PuzzleGridHitTest.cell_at(Vector2(50, -1), board, 6, 6)).is_equal(-1)
+
+func test_chain_input_accepts_diagonal_path_and_previews_live() -> void:
+	var state := PuzzleChainInputState.new()
+	assert_bool(state.begin(4, 0, _grid())).is_true()
+	assert_bool(state.add_cell(4, 7)).is_true()
+	assert_bool(state.add_cell(4, 14)).is_true()
+	assert_array(state.chain()).is_equal([0, 7, 14])
+
+func test_chain_input_drag_back_undoes_previous_tile() -> void:
+	var state := PuzzleChainInputState.new()
+	state.begin(2, 0, _grid())
+	state.add_cell(2, 1)
+	state.add_cell(2, 2)
+	assert_bool(state.add_cell(2, 1)).is_true()
+	assert_array(state.chain()).is_equal([0, 1])
+
+func test_chain_input_rejects_non_adjacent_reuse_and_extra_pointer() -> void:
+	var state := PuzzleChainInputState.new()
+	state.begin(7, 0, _grid())
+	assert_bool(state.begin(8, 1, _grid())).is_false()
+	assert_bool(state.add_cell(8, 1)).is_false()
+	assert_bool(state.add_cell(7, 14)).is_false()
+	assert_bool(state.add_cell(7, 0)).is_false()
+
+func test_short_chain_release_cancels_without_submission() -> void:
+	var state := PuzzleChainInputState.new()
+	state.begin(1, 0, _grid())
+	state.add_cell(1, 1)
+	assert_array(state.release(1)).is_empty()
+	assert_bool(state.is_active()).is_false()
+
+func test_release_submits_valid_chain_and_cancel_clears_pointer() -> void:
+	var state := PuzzleChainInputState.new()
+	state.begin(3, 0, _grid())
+	state.add_cell(3, 1)
+	state.add_cell(3, 7)
+	assert_array(state.release(3)).is_equal([0, 1, 7])
+	assert_bool(state.is_active()).is_false()
+	state.begin(9, 0, _grid())
+	assert_bool(state.cancel(9)).is_true()
+	assert_bool(state.is_active()).is_false()
+
+func test_animation_timing_has_single_source_and_reduced_motion_scale() -> void:
+	assert_float(PuzzleAnimationTiming.duration_for("clear", false)).is_equal(0.16)
+	assert_float(PuzzleAnimationTiming.duration_for("clear", true)).is_equal(0.032)
+	assert_float(PuzzleAnimationTiming.duration_for("unknown", false)).is_equal(0.0)
+	assert_bool(PuzzleAnimationTiming.DURATIONS.has("gravity")).is_true()
