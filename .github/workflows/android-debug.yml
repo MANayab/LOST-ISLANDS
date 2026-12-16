@@ -39,6 +39,13 @@ jobs:
           template_root="$(find /tmp/godot-export-templates -type f -name android_source.zip -printf '%h\n' | head -n 1)"
           test -n "$template_root"
           cp "$template_root"/* "$HOME/.local/share/godot/export_templates/4.8.stable/"
+      - name: Restore or save Gradle cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-8.14.5-v1
       - name: Install Android SDK packages
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
@@ -67,31 +74,7 @@ jobs:
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=$DEBUG_PASSWORD"
           } >> "$GITHUB_ENV"
       - name: Install Gradle template and export debug APK (retry transient Kotlin plugin resolution)
-        run: |
-          mkdir -p build/android
-          log_file="$RUNNER_TEMP/android-export.log"
-          for attempt in 1 2 3; do
-            echo "Android export attempt $attempt/3"
-            set +e
-            Godot_v4.8-stable_linux.x86_64 --headless --path . --install-android-build-template --export-debug "Android" build/android/LOST-ISLANDS-debug.apk >"$log_file" 2>&1
-            export_status=$?
-            set -e
-            cat "$log_file"
-            if [ "$export_status" -eq 0 ]; then
-              exit 0
-            fi
-            if ! grep -Fq "Plugin [id: 'org.jetbrains.kotlin.android', version: '2.1.21'] was not found" "$log_file"; then
-              echo "Android export failed for a reason outside the known transient Kotlin plugin-resolution signature; not retrying."
-              exit "$export_status"
-            fi
-            if [ "$attempt" -lt 3 ]; then
-              delay=$((attempt * 10))
-              echo "Detected known Kotlin plugin-resolution failure; retrying after ${delay}s."
-              sleep "$delay"
-            fi
-          done
-          echo "Android export still fails with the known Kotlin plugin-resolution signature after 3 attempts."
-          exit 1
+        run: bash scripts/ci/android_export_with_retry.sh
       - name: Verify Gradle debug AAB output (not release-signed)
         run: |
           cp export_presets.cfg /tmp/export_presets.cfg
