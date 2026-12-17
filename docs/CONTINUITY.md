@@ -404,3 +404,36 @@ Owner review of draft PR #13 at its final documentation-head SHA after all three
 - Gradle cache paths: `~/.gradle/caches` and `~/.gradle/wrapper`; key: `gradle-${{ runner.os }}-8.14.5-v1`. PR runs may restore a matching default-branch cache; PR-created caches remain scoped to that PR and are not available to main.
 - Full Maven Central response headers, including `Retry-After` when present, are printed by the existing diagnostics script. Diagnostics failure is non-blocking and does not suppress the Android export.
 - Phase 3B has not started. Physical-device acceptance remains **NOT VERIFIED**. No production-ready claim is made.
+
+
+## Phase 3B — puzzle view/input implementation closeout (2026-12-17)
+
+### Branch, scope and commits
+- PR #16: https://github.com/MANayab/LOST-ISLANDS/pull/16
+- Branch: `feature/phase3b-puzzle-view`; base/main: `61508483a307f93e511e60e800c10e65dbd09816`.
+- Code head before documentation closeout: `286ac28ec1630e43e9790a6650b945e3f83ef146`.
+- Seven implementation/test commits, in order: `a3ce409087d635aa9cabc03b4b3661925953806d`, `0f9fccfc1563ba558761d239a30a85ed434fa7e3`, `27fbc3b0fcee892b61a07df2b6d11ec60c8f465d`, `7e03b99f9efb273185b9db6f0f0d1f1772bc0c44`, `a2da34d5f041062f011958087c91ca3198b20620`, `e722dffdbc959e62c52427b1ee908928514e224b`, `286ac28ec1630e43e9790a6650b945e3f83ef146`.
+- Commit C navigation registry path: `scripts/core/screen_registry.gd`; it adds the `puzzle` ID mapped to `res://scenes/puzzle/puzzle_screen.tscn`. No workflow, puzzle-engine, level-data or save-schema file was changed in the reviewed implementation diffs.
+- Commit E is documentation-only: GAME_DESIGN, D-013, TECHNICAL_ARCHITECTURE, QA_PLAN, CHANGELOG and this CONTINUITY record.
+
+### Exact-head automated evidence
+- Latest code-head push Godot run: https://github.com/MANayab/LOST-ISLANDS/actions/runs/49926155463 — success, **96/96**.
+- Earlier push Godot runs by implementation commit: A [49918505632] (89/89); B [49921548898] (89/89); type fix [49923543964] (89/89); C [49924524527] (91/91); touch/load-guard tests [49924884159] (94/94); initial scene-smoke commit [49925120542] (failed at test discovery due to untyped `old_score`); typed fix [49926155463] (96/96).
+- Test breakdown on the final green code head: 57 retained foundation/navigation/settings/economy + 24 puzzle core + 11 view/input + 2 UI load/instantiate guards + 2 scene smoke/reward-boundary = **96/96**.
+- The D parse error was fixed by declaring `var old_score: int = int(screen.engine.score)` in `tests/unit/test_puzzle_scene_smoke.gd`. Final push log scan found no `SCRIPT ERROR` or `Parse Error` lines.
+- Exact-head PR Godot and PR Android APK checks for the post-Commit-E head are pending at the time this documentation commit is prepared. Do not mark PR ready until both, plus push Godot on the final head, are green and their logs have been inspected. Record their run URLs, conclusions, counts and log-scan results in the owner closeout report.
+
+### Known-issue warnings
+1. Kotlin Gradle plugin marker resolution for `org.jetbrains.kotlin.android:2.1.21` has failed in prior Android CI. The retry mitigation is narrow and does not prove the underlying cause is resolved.
+2. An earlier Android export invocation on the puzzle-view branch reported an untyped `symbol` inference error before a later invocation passed; the code later received an explicit `String` annotation. Historical first-invocation failure remains part of the evidence.
+3. GitHub Actions emitted a Node.js 20 deprecation warning. This is a runner/action maintenance warning and should be addressed before GitHub removes Node.js 20 support.
+
+The Kotlin diagnostic retry intervals previously observed (25.711s and 27.709s) could have shared one brief repository incident; this remains an unproven hypothesis. Do not claim the Kotlin resolution flake is fully mitigated based on a small number of clean runs.
+
+### Device acceptance and risks — NOT VERIFIED
+No physical-device test is claimed. Owner checklist: touch cell-centre/edge/corner accuracy; diagonal and straight chains; drag-back undo; invalid jumps/repeats and multi-touch ignore; short-chain release; touch cancel/focus-loss recovery; playback input lock; reduced-motion comparison; Android Back modal-close then World Map; notch/safe-area clipping; 48 dp touch targets/readable text; win/fail Retry and World Map; animation feel, frame pacing and thermal behavior. Every result must include device model, Android version and test date.
+
+No reward grant is implemented. Puzzle UI must remain independent of EconomyManager. Save schema remains v2. No Phase 3C work is authorized or started. No production-ready claim is made.
+
+### Next exact task
+Owner review of PR #16 after all three required checks are green on the exact final head. Do not merge without explicit owner approval.

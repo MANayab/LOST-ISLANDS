@@ -163,3 +163,20 @@
 - **Objective/reward boundary:** collect energy is the only implemented objective. The other five objective types remain explicitly deferred to Phase 3C. PuzzleEngine never grants rewards or calls EconomyManager; a later caller must use a unique transaction ID with the existing EconomyManager transaction API.
 - **No SceneTree enforcement:** `scripts/ci/puzzle_no_node_check.sh` statically scans all tracked puzzle GDScript files for Node/SceneTree dependencies. Godot CI also launches a standalone `MainLoop` probe that instantiates and uses the engine without a SceneTree. This complements, rather than replaces, the GdUnit tests.
 - **Consequences:** The engine can be tested and balanced independently. Phase 3B must consume the ordered event contract without adding presentation dependencies to these classes. Phase 3C owns the deferred objective logic, real level set and reward integration. Save schema remains v2; no migration is required.
+
+
+## D-013 — Phase 3B puzzle view and touch-input contract
+
+- **Date:** 2026-12-17
+- **Status:** Accepted for Phase 3B implementation; automated validation is recorded in `docs/CONTINUITY.md`. Physical-device acceptance remains NOT VERIFIED.
+- **Context:** Phase 3A provides a deterministic, scene-independent puzzle engine. Phase 3B adds a presentation and input layer without moving rendering, animation, navigation or economy dependencies into the engine.
+- **Decision:**
+  - Keep all Phase 3A engine scripts unchanged and isolate view/input code under `scripts/ui/puzzle/`, with the puzzle scene at `scenes/puzzle/puzzle_screen.tscn`.
+  - Render tiles procedurally and pair colour with a symbol. Give Burst, Bloom, Prism and Spark distinct markers.
+  - Use inner-cell hit testing. A single owning pointer draws a chain through eight-neighbour cells; dragging to the immediately previous cell undoes one step. Ignore other pointers, invalid jumps and repeated cells.
+  - Submit only valid chains of at least three on release. A short/invalid release, touch cancellation or focus loss cancels the preview without a move.
+  - Consume engine events in their emitted order. Use one animation-duration table and shorten timings under the existing reduced-motion setting. Lock input during playback.
+  - Show moves, score, star progress, objective progress and pause controls; respect safe-area insets and a 48 dp minimum touch-target baseline.
+  - Route Android Back according to D-010: close a modal first, otherwise pop to World Map. Results expose Retry and World Map.
+  - Do not award rewards or call EconomyManager from the puzzle view. No engine, workflow, level-data or save-schema change is part of this decision.
+- **Consequences:** View/input behavior can be tested separately from the pure engine. CI smoke tests do not establish physical touch accuracy, animation feel, frame rate, safe-area behavior or Android hardware Back behavior. Those remain owner device checks with device model, Android version and test date.

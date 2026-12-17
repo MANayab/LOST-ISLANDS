@@ -88,3 +88,30 @@ Detailed puzzle rules, island level layouts, creature roster, character dialogue
 - JSON schema version 1 stores the level ID, board dimensions, tile-type count, seed, move limit, three star thresholds, objective entries and optional Spark cell indices.
 - `LevelDataValidator` validates the structure, ranges and objective implementation markers before a `PuzzleEngine` instance is initialized.
 - Five authored JSON examples live in `data/levels/level_001.json` through `level_005.json`. They are fixtures, not the first 20 production levels; the first 20 real levels remain Phase 3C work.
+
+
+## Phase 3B — puzzle view and touch presentation
+
+### Board presentation
+- The puzzle screen presents the Phase 3A engine grid as procedural tile shapes; no external art assets or new dependencies are required.
+- Every ordinary tile combines a distinct colour with a visible symbol so tile identity is not conveyed by colour alone. Special tiles carry their own visible marker: Burst (B), Bloom (flower), Prism (sparkle) and Spark (lightning).
+- The view displays the ordered chain preview while dragging. Hit testing uses an inset inner region within each cell to reduce accidental edge/diagonal selection.
+
+### Touch-chain contract
+- A chain begins on a non-empty tile when the first pointer presses. The same pointer may drag through any of the eight adjacent cells, including diagonals.
+- A drag back onto the immediately previous cell removes that last cell from the chain. Other repeated cells and non-adjacent jumps are ignored.
+- Only the pointer that began the chain can extend, cancel or release it. Additional fingers are ignored.
+- Releasing a valid chain of at least three tiles submits it to PuzzleEngine. Releasing a shorter or invalid chain cancels it without consuming a move.
+- A platform touch-cancel event or application/window focus loss clears the active chain. Mouse input follows the same chain rules for desktop/headless interaction.
+
+### Event playback and reduced motion
+- The view consumes the engine's ordered events; the engine remains presentation-independent. Clear, special, gravity and refill events are presented in the order emitted by PuzzleEngine.
+- Animation durations come from the single PuzzleAnimationTiming table. The reduced-motion preference scales those durations to a short transition; device-level motion quality still requires owner testing.
+- Input remains locked while event playback is active and is released after playback completes. The view does not call EconomyManager or grant rewards.
+
+### HUD, navigation and result states
+- The HUD shows remaining moves, score, star-threshold progress, objective progress and a pause control. Content is inset using the existing safe-area approach; interactive controls use at least 48 dp minimum targets where implemented.
+- The World Map stub exposes “Play level 1”, which opens `data/levels/level_001.json` through the registered puzzle screen.
+- Android Back follows D-010: an open modal closes first; otherwise the puzzle screen returns to the previous World Map screen. Pause provides Resume and Return to World Map.
+- Win/fail result panels show score and stars and provide Retry and World Map actions.
+- Results do not award Heartlight or any other economy reward. Reward integration remains outside Phase 3B and requires a later owner-approved phase and unique EconomyManager transaction IDs.
