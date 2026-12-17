@@ -4,6 +4,9 @@ const BOARD_SCRIPT := preload("res://scripts/ui/puzzle/puzzle_board_view.gd")
 var engine: PuzzleEngine
 var board_view: PuzzleBoardView
 var _safe_root: MarginContainer
+var _board_host: VBoxContainer
+var _safe_margins := Vector4i(16, 24, 16, 24)
+var _layout_diagnostic_printed := false
 var _hud_moves: Label
 var _hud_score: Label
 var _star_progress: ProgressBar
@@ -23,6 +26,7 @@ func _build_interface() -> void:
 	_apply_safe_area()
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 12)
+	_board_host = layout
 	_safe_root.add_child(layout)
 	var hud := HBoxContainer.new()
 	hud.custom_minimum_size.y = 56
@@ -43,15 +47,11 @@ func _build_interface() -> void:
 	pause.custom_minimum_size = Vector2(56, 56)
 	pause.pressed.connect(_open_pause_modal)
 	hud.add_child(pause)
-	var board_host := CenterContainer.new()
-	board_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	board_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	layout.add_child(board_host)
 	board_view = BOARD_SCRIPT.new()
 	board_view.name = "PuzzleBoard"
 	board_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	board_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	board_host.add_child(board_view)
+	layout.add_child(board_view)
 	board_view.chain_submitted.connect(_on_chain_submitted)
 	_objective = _make_label("Collect energy: --")
 	_objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -82,18 +82,25 @@ func _apply_safe_area() -> void:
 	var screen_size := DisplayServer.screen_get_size()
 	var safe := DisplayServer.get_display_safe_area()
 	if screen_size.x <= 0 or screen_size.y <= 0 or safe.size.x <= 0 or safe.size.y <= 0:
-		_safe_root.add_theme_constant_override("margin_left", 16)
-		_safe_root.add_theme_constant_override("margin_right", 16)
-		_safe_root.add_theme_constant_override("margin_top", 24)
-		_safe_root.add_theme_constant_override("margin_bottom", 24)
+		_safe_margins = Vector4i(16, 24, 16, 24)
+		_safe_root.add_theme_constant_override("margin_left", _safe_margins.x)
+		_safe_root.add_theme_constant_override("margin_top", _safe_margins.y)
+		_safe_root.add_theme_constant_override("margin_right", _safe_margins.z)
+		_safe_root.add_theme_constant_override("margin_bottom", _safe_margins.w)
 		return
 	var viewport_size := get_viewport_rect().size
 	var sx := viewport_size.x / float(screen_size.x)
 	var sy := viewport_size.y / float(screen_size.y)
-	_safe_root.add_theme_constant_override("margin_left", maxi(16, int(safe.position.x * sx)))
-	_safe_root.add_theme_constant_override("margin_top", maxi(24, int(safe.position.y * sy)))
-	_safe_root.add_theme_constant_override("margin_right", maxi(16, int((screen_size.x - safe.end.x) * sx)))
-	_safe_root.add_theme_constant_override("margin_bottom", maxi(24, int((screen_size.y - safe.end.y) * sy)))
+	_safe_margins = Vector4i(
+		maxi(16, int(safe.position.x * sx)),
+		maxi(24, int(safe.position.y * sy)),
+		maxi(16, int((screen_size.x - safe.end.x) * sx)),
+		maxi(24, int((screen_size.y - safe.end.y) * sy))
+	)
+	_safe_root.add_theme_constant_override("margin_left", _safe_margins.x)
+	_safe_root.add_theme_constant_override("margin_top", _safe_margins.y)
+	_safe_root.add_theme_constant_override("margin_right", _safe_margins.z)
+	_safe_root.add_theme_constant_override("margin_bottom", _safe_margins.w)
 
 func _load_level() -> void:
 	var file := FileAccess.open(LEVEL_PATH, FileAccess.READ)
@@ -110,6 +117,18 @@ func _load_level() -> void:
 		return
 	board_view.configure(engine.grid, bool(SettingsManager.settings.get("reduced_motion", false)))
 	_refresh_hud()
+	if not _layout_diagnostic_printed:
+		_layout_diagnostic_printed = true
+		call_deferred("_print_layout_diagnostic")
+
+func _print_layout_diagnostic() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	print("[PuzzleLayout] viewport=%s safe_margins=(L:%d,T:%d,R:%d,B:%d) board_host_vbox=%s board_view=%s" % [
+		get_viewport_rect().size,
+		_safe_margins.x, _safe_margins.y, _safe_margins.z, _safe_margins.w,
+		_board_host.size, board_view.size
+	])
 
 func _refresh_hud() -> void:
 	if engine == null or not engine.is_ready(): return

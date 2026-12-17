@@ -35,8 +35,12 @@ func effective_reduced_motion() -> bool:
 func event_duration(kind: String) -> float:
 	return TIMING.duration_for(kind, effective_reduced_motion())
 func _draw() -> void:
-	if grid==null or not grid.is_valid(): return
-	var side:=minf(size.x/float(grid.columns),size.y/float(grid.rows))
+	board_rect = Rect2()
+	if grid == null or not grid.is_valid() or size.x <= 0.0 or size.y <= 0.0:
+		return
+	var side := minf(size.x / float(grid.columns), size.y / float(grid.rows))
+	if side <= 0.0:
+		return
 	var board_size:=Vector2(side*grid.columns,side*grid.rows)
 	board_rect=Rect2((size-board_size)*0.5,board_size)
 	draw_rect(board_rect.grow(8),Color("#102B37"),true,true,14)
