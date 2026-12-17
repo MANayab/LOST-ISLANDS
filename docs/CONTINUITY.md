@@ -437,3 +437,4 @@ No reward grant is implemented. Puzzle UI must remain independent of EconomyMana
 
 ### Next exact task
 Owner review of PR #16 after all three required checks are green on the exact final head. Do not merge without explicit owner approval.
+- Additional observed CI diagnostics, not investigated: the headless import and passing corrupt-settings recovery test report the `user://settings.cfg:0` ConfigFile unexpected-EOF parse diagnostic; Android export logs report the `export/android/shutdown_adb_on_exit` EditorSettings-not-instantiated diagnostic, `Scan thread aborted`, and `1 ObjectDB instance was leaked at exit`. Android exports still succeed.
