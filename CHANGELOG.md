@@ -73,3 +73,13 @@ GitHub Actions verified Godot 4.8 headless import, boot/menu startup and all eig
 - Added five schema-validated JSON level fixtures, 1,000-seed generator invariant testing, deterministic event testing, special-area edge/corner tests and a standalone MainLoop probe.
 - Added CI enforcement for zero Node/SceneTree dependencies in puzzle scripts. Save schema remains v2; no new dependencies or Android workflow changes.
 - Exact-head CI evidence and per-module counts are recorded in `docs/QA_PLAN.md` and `docs/CONTINUITY.md`.
+
+
+## Unreleased — Phase 3B puzzle view and touch input
+
+- Added the puzzle screen scene and procedural colour-plus-symbol board rendering, including distinct Burst, Bloom, Prism and Spark markers.
+- Added inner-region cell hit testing, single-pointer chain input, diagonal adjacency, live preview, one-step drag-back undo, short-chain cancellation, touch-cancel and focus-loss handling.
+- Added ordered engine-event playback using one animation-duration table and the existing reduced-motion setting; input is locked during playback.
+- Added moves/score/stars/objective HUD, safe-area-aware layout, pause/result panels, World Map “Play level 1” navigation and D-010 Back routing.
+- Added view/input unit coverage, UI load/instantiate guards and a headless scene smoke test through the real engine. No engine logic, workflow, level data, save schema, dependency or reward integration was changed.
+- Physical-device touch accuracy, Android Back, safe-area behavior, animation feel and frame rate remain NOT VERIFIED.

@@ -176,3 +176,27 @@ Required fields: `schema_version`, `id`, `rows`, `columns`, `tile_types`, `seed`
 Collect energy is the only objective whose progress is updated. The validator accepts break crystals, clear vines, match runes, free creatures and connect water only with the exact `logic in Phase 3C` marker; PuzzleEngine deliberately refuses to report a level complete while any deferred objective exists. The engine has no EconomyManager dependency and cannot grant rewards. A later progression layer must issue an idempotent EconomyManager transaction with a unique transaction ID after it verifies all required objectives and stars.
 
 No save-schema fields were added. The existing save schema remains v2.
+
+
+## Phase 3B — puzzle view and input layer
+
+The Phase 3B presentation layer is isolated from the Phase 3A domain engine:
+
+| Path | Responsibility |
+|---|---|
+| `scenes/puzzle/puzzle_screen.tscn` | Puzzle screen entry scene. |
+| `scripts/ui/puzzle/puzzle_screen.gd` | Level-001 loading, HUD, safe-area layout, pause/result panels and engine/view orchestration. |
+| `scripts/ui/puzzle/puzzle_board_view.gd` | Procedural board drawing, symbol/special markers, chain preview and ordered event playback. |
+| `scripts/ui/puzzle/grid_hit_test.gd` | Pure point-to-cell mapping with an inset hit region. |
+| `scripts/ui/puzzle/chain_input_state.gd` | Pointer ownership, adjacent-chain state, drag-back undo, validation, release and cancellation. |
+| `scripts/ui/puzzle/animation_timing.gd` | Single event-duration table and reduced-motion scaling. |
+
+The screen registry adds the `puzzle` screen ID at `scripts/core/screen_registry.gd`. The World Map stub pushes that registered screen. The puzzle screen loads the existing `data/levels/level_001.json` fixture; no level fixture or schema was changed.
+
+The board view receives the engine grid and renders it with procedural shapes. Each tile uses both colour and a symbol; special tiles have distinct markers. Input is single-pointer-owned and eight-neighbour adjacent, with an inner-cell hit region and one-step drag-back undo. Touch cancel and application/window focus loss clear the active chain. Invalid short releases do not call the engine.
+
+PuzzleEngine remains the sole authority for move validation, score, objectives, deterministic resolution and ordered events. The view plays those events in order using PuzzleAnimationTiming and blocks input until playback ends. The existing reduced-motion setting shortens event durations. No view script calls EconomyManager; Phase 3B does not grant rewards.
+
+The HUD and modal layer are built at runtime. The content root applies safe-area insets; the pause control and modal actions have 48 dp or larger minimum dimensions in the implementation. D-010 governs Back: close an open modal before popping the puzzle screen to World Map. Result panels offer retry and World Map navigation.
+
+Automated checks include pure hit-test/chain/timing tests, UI script load guards, headless scene instantiate/smoke tests and a scripted valid chain through the real PuzzleEngine. These checks do not establish physical-device touch accuracy, notch layout, Android hardware Back, animation feel or frame rate. Those remain NOT VERIFIED pending owner testing on a named device, Android version and date.

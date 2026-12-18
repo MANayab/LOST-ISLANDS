@@ -214,3 +214,45 @@ No device testing is claimed. Phase 3B and Phase 3C remain out of scope for this
 - Export retries remain exactly three attempts and only retry the known Kotlin 2.1.21 plugin-marker resolution signature. Jittered inter-attempt waits use 30s then 90s base delays (up to 20% positive jitter). Other failures stop immediately.
 - Gradle cache paths are only `~/.gradle/caches` and `~/.gradle/wrapper`. Static key: `gradle-${{ runner.os }}-8.14.5-v1`. A PR run can restore a matching cache saved on the default branch and can save a cache scoped to its PR merge ref; main cannot restore a PR-only cache. A first PR run without a default-branch cache starts cold.
 - No dependency, plugin, Kotlin version, repository, retry count, or Godot CI changes. Physical-device checks remain **NOT VERIFIED**. Phase 3B has not started.
+
+
+## Phase 3B — puzzle view/input acceptance matrix
+
+### Automated module coverage (exact green push head before docs closeout: `286ac28ec1630e43e9790a6650b945e3f83ef146`)
+| Module | Cases | Coverage focus |
+|---|---:|---|
+| Retained foundation/navigation/settings/economy | 57 | Phase 2 regression baseline. |
+| Puzzle core | 24 | Deterministic model, chain validation, level data, specials, objectives and event contract. |
+| View/input | 11 | Inner-region hit testing, edge/outside rejection, diagonal preview, drag-back undo, invalid/repeated/non-adjacent input, pointer ownership, short-chain cancellation, release, touch cancel, focus loss and reduced-motion timing. |
+| UI load/instantiate guards | 2 | All puzzle UI scripts load; puzzle scene loads and instantiates headlessly. |
+| Scene smoke/reward boundary | 2 | Real scene boots and submits a valid chain through PuzzleEngine; puzzle UI scripts do not reference EconomyManager. |
+| **Total** | **96** | **96/96 passed** in push Godot CI on the exact code head. |
+
+The test suite totals above reconcile to 96. Do not substitute earlier stale totals or infer that device checks have passed.
+
+### Owner physical-device checklist — NOT VERIFIED
+Record **device model, Android version and test date** with every device result. No physical-device test is claimed by this PR.
+
+- [ ] Launch from the World Map using “Play level 1”; confirm level 001 appears.
+- [ ] Touch cell centres and near cell edges, including all four board corners; confirm inner-region hit testing selects the intended cell and gutters/outside points do not.
+- [ ] Draw horizontal, vertical and diagonal chains; confirm live preview follows the finger and only adjacent cells are accepted.
+- [ ] Drag back onto the previous tile; confirm exactly one chain step is undone.
+- [ ] Attempt a non-adjacent jump, repeated tile and second finger; confirm they do not corrupt or submit the active chain.
+- [ ] Release a chain shorter than three; confirm it cancels and does not consume a move.
+- [ ] Trigger OS touch cancellation and app focus loss mid-drag; confirm the preview clears and input can begin again.
+- [ ] During clear/special/gravity/refill playback, confirm input is locked and becomes available afterward.
+- [ ] Compare normal and reduced-motion settings; confirm the reduced-motion playback is visibly shorter and usable.
+- [ ] Open Pause; confirm Resume closes the modal. Use Android system Back with the modal open and confirm it closes first; press Back again and confirm return to World Map per D-010.
+- [ ] Check notch/cutout/system-bar safe areas in portrait and confirm HUD, board and modal controls are not clipped.
+- [ ] Confirm every interactive target is at least 48 dp and text remains readable at supported display/text scales.
+- [ ] Observe animation feel, frame pacing and thermal behavior during repeated moves; report measurements rather than claiming a target frame rate without evidence.
+- [ ] Confirm win/fail panel actions (Retry and World Map) and verify that no Heartlight/reward is granted by this view layer.
+
+### Known-issue warnings — do not interpret as release blockers resolved
+1. **Kotlin Gradle plugin resolution:** CI has previously failed resolving `org.jetbrains.kotlin.android:2.1.21`. The Android workflow mitigation retries only that known signature; a successful single export does not prove the underlying repository/network cause is fixed.
+2. **Android export type-inference diagnostic:** an earlier PR Android export invocation reported an untyped `symbol` inference error; a later invocation in that workflow succeeded, and the view code subsequently received an explicit `String` annotation. Preserve the earlier failure in the history; do not describe that historical run as a clean first-attempt export.
+3. **GitHub Actions Node.js 20 deprecation:** the runner emitted a Node.js 20 deprecation warning. This is a runner/tooling maintenance warning, not a Godot test failure; update the affected action/runtime before GitHub removes Node.js 20 support.
+
+Separately, the historical Kotlin retry start intervals of 25.711s and 27.709s could have overlapped one brief repository incident; this is a hypothesis only, not a proven outage cause. Physical-device touch, Back, safe-area, animation and frame-rate acceptance remains NOT VERIFIED.
+4. **Corrupt-settings ConfigFile diagnostic:** the headless import log reports `ConfigFile parse error at user://settings.cfg:0: Unexpected EOF while parsing simple tag`. The same diagnostic also appears during the passing corrupt-settings recovery test. This was not investigated; the suite passes.
+5. **Android export diagnostics:** the export log reports `EditorSettings not instantiated yet when getting setting "export/android/shutdown_adb_on_exit"`, `Scan thread aborted`, and `1 ObjectDB instance was leaked at exit`. Android exports still succeed. These diagnostics were not investigated.
