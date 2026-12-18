@@ -58,11 +58,18 @@ func test_release_submits_valid_chain_and_cancel_clears_pointer() -> void:
 	assert_bool(state.cancel(9)).is_true()
 	assert_bool(state.is_active()).is_false()
 
-func test_animation_timing_has_single_source_and_reduced_motion_scale() -> void:
-	assert_float(PuzzleAnimationTiming.duration_for("clear", false)).is_equal(0.16)
-	assert_float(PuzzleAnimationTiming.duration_for("clear", true)).is_equal(0.032)
-	assert_float(PuzzleAnimationTiming.duration_for("unknown", false)).is_equal(0.0)
-	assert_bool(PuzzleAnimationTiming.DURATIONS.has("gravity")).is_true()
+func test_animation_timing_maps_real_engine_events_and_reduced_motion() -> void:
+	var event_types := ["tile_cleared","special_created","special_triggered","gravity","refill","cascade_started","cascade_completed","shuffle"]
+	for event_type in event_types:
+		var normal := PuzzleAnimationTiming.duration_for(event_type,false)
+		var reduced := PuzzleAnimationTiming.duration_for(event_type,true)
+		assert_float(normal).is_greater(0.0)
+		assert_float(reduced).is_greater(0.0)
+		assert_float(reduced).is_less(normal)
+	assert_float(PuzzleAnimationTiming.duration_for("tile_cleared",false)).is_equal(0.32)
+	assert_float(PuzzleAnimationTiming.duration_for("tile_cleared",true)).is_equal(0.08)
+	assert_float(PuzzleAnimationTiming.duration_for("special_triggered",false)).is_equal(0.38)
+	assert_float(PuzzleAnimationTiming.duration_for("unknown",false)).is_equal(0.0)
 
 func test_screen_touch_cancel_clears_active_drag() -> void:
 	var board := PuzzleBoardView.new()
@@ -92,9 +99,9 @@ func test_reduced_motion_setting_selects_short_playback_duration() -> void:
 	var board := PuzzleBoardView.new()
 	board.configure(_grid(), false)
 	SettingsManager.settings["reduced_motion"] = false
-	assert_float(board.event_duration("clear")).is_equal(0.16)
+	assert_float(board.event_duration("gravity")).is_equal(0.42)
 	SettingsManager.settings["reduced_motion"] = true
 	assert_bool(board.effective_reduced_motion()).is_true()
-	assert_float(board.event_duration("clear")).is_equal(0.032)
+	assert_float(board.event_duration("gravity")).is_equal(0.105)
 	SettingsManager.settings["reduced_motion"] = previous
 	board.free()
